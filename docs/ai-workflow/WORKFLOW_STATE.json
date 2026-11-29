@@ -8473,8 +8473,13 @@
       "base_commit": "38c3a32f222a6b345a4c3d3612db84444f6287ff",
       "reviewed_implementation_head": null,
       "current_checkpoint_id": null,
-      "last_completed_checkpoint_id": null,
-      "checkpoints": {},
+      "last_completed_checkpoint_id": "CP1",
+      "checkpoints": {
+        "CP1": {
+          "status": "COMPLETE",
+          "start_commit": "6822366cc9b2eb9027514892398aca4dbcd76dee"
+        }
+      },
       "current_bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
       "plan_approval": {
         "status": "CURRENT",
@@ -8601,8 +8606,8 @@
           "external": 0
         }
       },
-      "state_revision": 9,
-      "last_transition": "2026-11-29T00:13:26Z",
+      "state_revision": 11,
+      "last_transition": "2026-11-29T00:16:58Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",

@@ -1,5 +1,22 @@
 # Active Milestone
 
+## In progress: ss-04-server-skeleton — Add the server skeleton with a health endpoint
+
+M5.5 slice 4. A `server/` package (Node 24 standard library, no runtime
+dependencies) that starts, answers `GET /api/health`, logs without logging
+data, and shuts down cleanly. Two checkpoints.
+
+- **CP1 (complete):** the package, config, logger, identity, handler, server
+  and `main.ts`, with six test files. From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass (33 tests). Each deliberate break (type
+  error, unused variable, bad format, `console.log(req.url)`) fails its check
+  and was reverted. Two findings from the plan's tests are worth knowing: the
+  `Connection: close` header is set when the response head is written, not when
+  the request arrives, so a request already in flight still closes its socket;
+  and `tsc` uses `esnext`/`bundler` module settings, like `shared/`, because
+  `shared/` has no `package.json` and `nodenext` would read it as CommonJS.
+- **CP2 (pending):** the `server` CI job and the docs.
+
 ## Last completed: ss-03-shared-domain — Share the domain types and validators in one package
 
 M5.5 slice 3. Behaviour-neutral move of five modules into `shared/` at the
