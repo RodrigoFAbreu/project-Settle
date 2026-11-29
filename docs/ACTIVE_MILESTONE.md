@@ -1,6 +1,24 @@
 # Active Milestone
 
-## Last completed: ss-03-shared-domain — Share the domain types and validators in one package
+## Last completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
+
+M5.5 slice 4. A `server/` package (Node 24 standard library, no runtime
+dependencies) that starts, answers `GET /api/health`, logs without logging
+data, and shuts down cleanly. Two checkpoints. Accepted on 2026-11-29, by policy.
+
+- **CP1:** the package, config, logger, identity, handler, server and `main.ts`,
+  with six test files (33 tests). From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass.
+- **CP2:** a `server` job in `.github/workflows/tests.yml`; `ci.yml` is
+  unchanged. `CLAUDE.md`'s testing line and `shared/README.md` mention `server/`.
+- **Verification:** eight functional flows passed; the app's four checks pass
+  with unchanged counts; PR #18 checks are green.
+- **Optional findings:** twelve. Four fixed in the code and tests, eight dropped
+  with reasons (plan and classification bookkeeping, wrapping, two small test
+  gaps). See `docs/milestones/completed/ss-04-server-skeleton-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-04-server-skeleton-PLAN.md`.
+
+## Previously completed: ss-03-shared-domain — Share the domain types and validators in one package
 
 M5.5 slice 3. Behaviour-neutral move of five modules into `shared/` at the
 repository root, imported by relative path (`money`, `bill`, `household`,
@@ -68,8 +86,8 @@ No app code changes. Accepted on 2026-11-22.
 
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-04-server-skeleton` (add the
-server skeleton with a health endpoint). M5.5 is cut into slices (`ss-01` to
+`/milestone-plan` takes the next backlog item: `ss-05-server-image` (publish the
+server image). M5.5 is cut into slices (`ss-01` to
 `ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them in order, each
 is one milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops
 work, not a Controller item.
@@ -159,62 +177,67 @@ None.
 
 ## Active plan
 
-None. The last plan, `ss-03-shared-domain`'s, is archived at
-`docs/milestones/completed/ss-03-shared-domain-PLAN.md`.
+None. The last plan, `ss-04-server-skeleton`'s, is archived at
+`docs/milestones/completed/ss-04-server-skeleton-PLAN.md`.
 
 ## Functional review checklist
 
-Item `ss-03-shared-domain` (behaviour-neutral refactor: five modules move into
-`shared/` at the repository root; the user sees no change). Everything below
-except flows 6-7 runs offline, with no network, `gh`, `claude`, `codex` or
-`ssh`, and writes nothing inside the clone (flows 5 and 6 build into a
-throwaway directory).
+Item `ss-04-server-skeleton` (new `server/` package: Node 24 standard library,
+no runtime dependencies; starts, answers `GET /api/health`, logs without data,
+shuts down cleanly). The app is unchanged. Every flow runs offline on
+`127.0.0.1`, with no `gh`, `claude`, `codex` or `ssh`, and writes nothing inside
+the clone. The server needs no Chromium.
 
-**Setup:** branch `feature/ss-03-shared-domain`, clean tree. In `app/`:
-`npm ci` (once). Browser flows (6-7) also need `npm run dev` or
-`npm run build && npm run preview` and Chromium. No feature flags.
+**Setup:** branch `feature/ss-04-server-skeleton`, clean tree, Node 24. In
+`server/`: `npm ci` (once; needs the npm cache or network, or an existing
+`server/node_modules`). No feature flags, no database.
 
-**Test data:** none for flows 1-5. For flows 6-7 a fresh browser profile, and
-optionally one profile created on `main` that holds a household with members,
-expenses and a settlement (to prove nothing was lost).
+**Test data:** none. Use `PORT=0` (any free port; the port is printed in the
+`listening` log line) so nothing clashes. Run the server with
+`PORT=0 node src/main.ts > /dev/null` style redirection to a scratch file
+outside the clone (for example `$TMPDIR/settle.log`) and note its pid.
 
 **Flows**
 
-1. **Automated checks.** In `app/`: `npm run typecheck` (runs `tsc -b` and
-   `tsc -p ../shared`), `npm run lint`, `npm run format:check`, `npm test`.
-   Expected: all pass; 100 files, 1697 tests passed, 1 skipped.
-2. **Layout.** `ls shared/src` shows `bill.ts draft.ts household.ts money.ts
-   records.ts`. `git diff -M 559631680862076e8e7822ddb363ff1417384d0c..HEAD
-   --stat` shows `money`, `household`, `records` and `bill` as renames and
-   `draft` as a split (pure readers in `shared/src/draft.ts`,
-   `loadDraft`/`saveDraft` left in `app/src/features/split/draft.ts`).
-3. **The boundary guard holds.** `npx vitest run src/data/sharedBoundary.test.ts`
-   in `app/`. Expected: 3 tests pass. Then add `import 'react'` (or a path into
-   `app/`) to a file under `shared/src/` and re-run: the test fails naming
-   that file. Revert the change.
-4. **`shared/` stays free of browser and app code.** Add `document.title;` to a
-   `shared/src` file: `npm run typecheck` fails. Add a `fetch(...)` call:
-   `npm run lint` fails. Revert both.
-5. **Build is unchanged.** From the repo root `scripts/release/build.sh
-   0.0.0-local` then `scripts/release/verify.sh` (or `npm run build` in `app/`
-   and `node scripts/check-build.mjs`). Expected: pass; the file list and
-   sizes equal a build of `main`, only the content hash in the `browserImport`,
-   `index` and `pdf` file names differs.
-6. **Household flows in the browser (no change from before).** Create a
-   household, add two members, add an expense (quick and full form), edit,
-   delete it, record a settlement, view Overview balances. Expected: as on
-   `main`; balances exact, settling up zeroes them. Reload and reopen the
-   household: all data is still there, including a profile made on `main`.
-7. **Split page and draft.** On the Split page enter a bill, reload (the draft
-   restores), then "save to household". Expected: the draft survives the
-   reload and the expense appears in that household's Expenses.
+1. **Automated checks.** In `server/`: `npm run typecheck`, `npm run lint`,
+   `npm run format:check`, `npm test`. Expected: all pass; 33 tests in 6 files. Also in `app/`: the same four commands
+   still pass (100 files, 1697 passed, 1 skipped).
+2. **Starts and logs.** `PORT=0 npm start` (no build step). Expected: one JSON
+   line on stdout, `{"level":"info","msg":"listening",...,"port":<n>,"version":"0.0.0-dev"}`.
+3. **Health.** `curl -i http://127.0.0.1:<n>/api/health`. Expected: `200`,
+   `Content-Type: application/json`, `Cache-Control: no-store`, body
+   `{"status":"ok","version":"0.0.0-dev"}`. With `SETTLE_VERSION=1.2.3` at
+   start, the body says `1.2.3`.
+4. **Other requests.** `GET /nope` gives `404 {"error":"not_found"}`;
+   `POST /api/health` gives `405 {"error":"method_not_allowed"}` with
+   `Allow: GET`. A query string (`/api/health?x=1`) still answers 200.
+5. **Logs carry no data.** After flow 3-4 requests with a distinctive query
+   (`/api/health?secret=SENTINEL`), a header (`-H 'X-Test: SENTINEL'`) and a
+   body (`-d SENTINEL`), `grep -c SENTINEL` on the log file prints 0. Each
+   request is one line with `method`, `status`, `durationMs` and, for health,
+   `route":"health"`, never a URL. `DATABASE_URL=postgres://u:SENTINEL@h/db`
+   at start is also absent from the log.
+6. **Bad configuration.** `PORT=abc npm start`, `PORT=70000 npm start` and
+   `PORT=3.5 npm start`: each prints one message on stderr naming `PORT`
+   and exits with status 1; nothing is listening. `PORT=` (empty) counts as
+   unset and starts on 3000 (stop it afterwards).
+7. **Clean shutdown.** `kill -TERM <pid>`. Expected: logs `shutting down`
+   then `stopped`, exit status 0. Same with `SIGINT` (Ctrl-C). A second signal
+   while stopping (for example while a slow client holds a connection open)
+   exits 1 at once; after 10 seconds anything left is cut off.
+8. **CI job (read-only).** `.github/workflows/tests.yml` has a `server` job
+   (checkout, `setup-node` from `app/.nvmrc`, cache on
+   `server/package-lock.json`, `npm ci`, the four checks from `server/`);
+   `ci.yml` is unchanged. The job itself runs for real only on the pull
+   request.
 
-**Known limitations / out of scope:** no server, API, schema or deployment
-change, no store-selection config, and no stored-data change, so no migration
-(the draft storage key and version are unchanged). `shared/` is imported by
-relative path, not as a package. The browser flows (6-7) were not run by the
-implementer (no Chromium in the sandbox); a sandbox without Chromium or
-network reports them as not run.
+**Known limitations / out of scope:** no database, ledger route,
+authentication, container image or deployment; `DATABASE_URL` is read and kept
+but unused; `SETTLE_VERSION` defaults to `0.0.0-dev` until the image sets it.
+`shared/` is imported by relative path. Flow 8's job is proven only on the PR.
+A sandbox with no network cannot run `npm ci` unless `server/node_modules`
+exists (it does in this clone), and a read-only clone must keep the log
+outside it.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is

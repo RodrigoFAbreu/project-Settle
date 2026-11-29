@@ -7,6 +7,9 @@ name: Tests
 #          checks run from app/ and cover both): typecheck, lint, format, unit
 #          tests, build and the browser smoke test. workflow-conformance.yml, which covers the workflow
 #          tooling at the repository root, is separate.
+#   server the Node server (server/), which imports shared/ the same way:
+#          typecheck, lint, format and unit tests, run from server/. No
+#          browser, no build and no sudo.
 #   image  the container image (container/), built as the release builds it but
 #          from this commit's own app build instead of a published ZIP, on a
 #          native ARM64 runner, then smoke-tested under the homelab web-app
@@ -101,6 +104,27 @@ jobs:
               report.cspViolations.length === 0
             if (!onlyTheBill) { console.error(JSON.stringify(report.expectBill)); process.exit(1) }
           "
+
+  server:
+    name: Server (checks)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
 
   image:
     name: Image (ARM64 build and smoke test)

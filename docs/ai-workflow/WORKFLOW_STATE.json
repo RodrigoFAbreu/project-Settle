@@ -8456,6 +8456,839 @@
         "evaluated_at": "2026-11-27T01:52:25Z",
         "workflow_release": "2.29.10"
       }
+    },
+    "ss-04-server-skeleton": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-04-server-skeleton",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-04-server-skeleton-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-04-server-skeleton-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-04-server-skeleton-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "MILESTONE_COMPLETE",
+      "plan_revision": 2,
+      "implementation_revision": 1,
+      "functional_review_round": null,
+      "base_commit": "38c3a32f222a6b345a4c3d3612db84444f6287ff",
+      "reviewed_implementation_head": "6d16ff89e05d349ebe2170c3b54beab83394f236",
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": "CP2",
+      "checkpoints": {
+        "CP1": {
+          "status": "COMPLETE",
+          "start_commit": "6822366cc9b2eb9027514892398aca4dbcd76dee"
+        },
+        "CP2": {
+          "status": "COMPLETE",
+          "start_commit": "81b5cbc521f0e956e3749e77851994470fe75620"
+        }
+      },
+      "current_bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+        "approved_review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-04-server-skeleton-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "d6650f079bc418f4d5cc144c76f1338579dc05d5"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-04-server-skeleton-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "436e1b61dc8263c7ca9522948d019ca8535082c3"
+          },
+          {
+            "path": "docs/milestones/ss-04-server-skeleton-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "677ae1cc1fb6712269955ec37ff9feb1a2fa705e"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-11-29T00:13:26Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+            "ledger": {
+              "local": {
+                "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "31b3b4124eba71246576be7769093637e89353538a5a82ee82ce8fe2be3cebd4",
+                "ledger_entry_sha256": "1ccbce1adbc145152ecbf0315218225bd629a88ae2ffd01dfdddbbb61489110b",
+                "run_ref": "session:local .ai-review/ss-04-server-skeleton/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "9592188649d1eab1192272854543a974fcb2d53497cbe8ecf06cbe536520239e",
+                "ledger_entry_sha256": "bce86d1c65578e120901f1f094c2d886f20abff44d29747f3f4d7ea12f0017b7",
+                "run_ref": "codex:20261129T000932Z-188b9e7e",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-11-29T00:13:26Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "008ec7d61c34e9b43222b2b486040f57ae426ab38d696210e580104bf12bd033",
+        "approved_review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-04-server-skeleton-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a6141f52a89e48b5cba31be913460c55ad479f13"
+          },
+          {
+            "path": "server/.gitignore",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ba2a97b57acafe13673b76a624a59ebceadb2849"
+          },
+          {
+            "path": "server/.prettierrc.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "b2095be81e4e40b736dfc9b3559d0250e4becd02"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "164ad4c438f646ecdabb296e2d69f8512c5803bc"
+          },
+          {
+            "path": "server/eslint.config.js",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ef6c0d8f2f36e595422bff0a1ba1edc8b544560e"
+          },
+          {
+            "path": "server/package-lock.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "b38f031c4f8975b58d96664ff2795098c5c15fcb"
+          },
+          {
+            "path": "server/package.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "092ccd258479902525ef3b35da8bcb676369c304"
+          },
+          {
+            "path": "server/src/config.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "da89637f1d48554173558dca01858f15a14d5b59"
+          },
+          {
+            "path": "server/src/config.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f355bde6e0e848183546bb0581f7ded9f5398095"
+          },
+          {
+            "path": "server/src/handler.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6470310a7ee0d7e43f549b1d88d99148cd8be3f2"
+          },
+          {
+            "path": "server/src/handler.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "90a99073d3f2b2bb33defb798d75c65fd345367b"
+          },
+          {
+            "path": "server/src/identity.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "19f2702c05212c37cef76bec56f5ff0c92a5ca59"
+          },
+          {
+            "path": "server/src/log.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c28c522c6ef5101817744d6148794f98c3f1170f"
+          },
+          {
+            "path": "server/src/log.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "1f1ec365ea9467ab0cbbccd4e6f52d51d5b46bbf"
+          },
+          {
+            "path": "server/src/main.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "60f3e54a481868858db429683acfea5063c60392"
+          },
+          {
+            "path": "server/src/main.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "32304cfedc8078c4242482704ff590d7e9e64fc5"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fa25586d6bd106d121e50e8fc53f3919f585045f"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "00647e116f9c6e83714607d19d35bdad7894f359"
+          },
+          {
+            "path": "server/src/sharedWiring.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a8190b2a098474cf355998f7c34f27aff8f6996e"
+          },
+          {
+            "path": "server/tsconfig.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "b40ea38e305738e51b7c098b9733fde72bfaa1ea"
+          },
+          {
+            "path": "shared/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "351d8c4956bd87736f6a222b6b3cb814d4a54326"
+          }
+        ],
+        "reviewed_content_commit": "6d16ff89e05d349ebe2170c3b54beab83394f236",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-11-29T00:37:04Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "ledger": {
+              "local": {
+                "bundle_id": "008ec7d61c34e9b43222b2b486040f57ae426ab38d696210e580104bf12bd033",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "ae6bc15fdc3ae6c007a1e62df94d7859e7bb9d265d133991f96dd4ce24a1fbae",
+                "ledger_entry_sha256": "339417bfd15d0a71ab69e0b24c43d53ef3077717ef7e1fe00ba6f97a791beb45",
+                "run_ref": "session:local .ai-review/ss-04-server-skeleton/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "008ec7d61c34e9b43222b2b486040f57ae426ab38d696210e580104bf12bd033",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "6f2e202312687d28165a9cb666b57483897ea23eaf4baf4a82b22dc6ded782e7",
+                "ledger_entry_sha256": "4391702a754494b3b364c7da7cd0fbded507f9fd9d8702f5d622d66d292dd4a9",
+                "run_ref": "codex:20261129T003223Z-a088da28",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-11-29T00:37:04Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-11-29T00:08:39Z",
+          "verdict_sha256": "31b3b4124eba71246576be7769093637e89353538a5a82ee82ce8fe2be3cebd4",
+          "run_ref": "session:local .ai-review/ss-04-server-skeleton/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-11-29T00:11:11Z",
+          "verdict_sha256": "9592188649d1eab1192272854543a974fcb2d53497cbe8ecf06cbe536520239e",
+          "run_ref": "codex:20261129T000932Z-188b9e7e",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 1
+        },
+        "implementation": {
+          "local": 1,
+          "external": 1
+        }
+      },
+      "state_revision": 18,
+      "last_transition": "2026-11-29T10:33:46Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-11-29T00:06:20Z",
+        "consumed": {
+          "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+          "plan_revision": 2
+        },
+        "bound": {
+          "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+          "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+          "plan_revision": 2
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914"
+      ],
+      "optional_findings": {
+        "F-f8b28390ea02": {
+          "digest": "f8b28390ea02e2b7c8136a8d5ce3b6442dbcb142aa4a22c1b344c534e9c25220",
+          "text": "**LOCAL-R1-O1: the `DATABASE_URL` marker in `handler.test.ts` proves nothing.** `createHandler({ version, logger })` never receives the configuration, so a marker in `DATABASE_URL` cannot reach the handler's log lines. The place where the configuration is in scope and could be logged is `main.ts` (and `startServer`'s start-up). Suggest that `main.test.ts` starts the child with `DATABASE_URL=postgres://user:SECRET-MARKER-123@db/x` and asserts that the marker appears nowhere in its stdout or stderr, on the clean run and on the `PORT=abc` run.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-9ad5cfff1b5b": {
+          "digest": "9ad5cfff1b5b5598df1be8e9cf0769613a26a143e3abaa96c4fb008c9317e756",
+          "text": "**LOCAL-R1-O2: no behaviour is defined for a handler that throws.** An exception in the request handler would crash the process and print its error (which can quote input) to stderr. Suggest that the handler catches, answers 500 with a fixed body, and logs a fixed message with no error text, plus one test for it.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-60df97a012f1": {
+          "digest": "60df97a012f180bb4ad1457570bafcd4f04b26a65adf80b55062b7b3b8c51b04",
+          "text": "**LOCAL-R1-O3: \"a second signal during shutdown exits 1 at once\" has no test.** `main.test.ts` could send `SIGTERM` while a request is held, then a second one, and expect exit code 1.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-76a6edf4d6cf": {
+          "digest": "76a6edf4d6cfef6e1273b88f4fd0ad20158655adb719cbeb98da832c3d1c2307",
+          "text": "**LOCAL-R1-O4: the dev-tool list in Decisions omits the ESLint packages** that `eslint.config.js` \"modelled on the app's\" needs (`@eslint/js`, `typescript-eslint`, `globals`, `eslint-config-prettier`). This is bookkeeping only.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-4f881bffc40c": {
+          "digest": "4f881bffc40cf5caef436c22ba6a3d9dcef789443b4bc8207eef2f13783600d5",
+          "text": "**LOCAL-R2-O1: the tests need a way to inject a route, and the plan's signatures do not provide one.** `handler.test.ts` injects a throwing route, and `server.test.ts` needs a route of about 200 ms. But `createHandler({ version, logger })` and `startServer(config, logger)` both take only the production route. Suggest a test-only `routes` option on `createHandler` that `startServer` passes through. The real child in `main.test.ts` has only `/api/health`, so its \"held request\" for the double-`SIGTERM` test cannot be a slow route. It can be a raw `node:net` socket that sends half a request's headers. I checked this on Node v24.14.0: such a connection survives `server.close()` plus `closeIdleConnections()`, so shutdown really is pending when the second signal arrives. Naming this keeps the test from racing a shutdown that has already finished.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:08:39Z"
+            }
+          ]
+        },
+        "F-800112a309f0": {
+          "digest": "800112a309f0643c521d34be18bb0b0fcbccfd7e9d6cdc0e49d090d82b76bfd9",
+          "text": "**LOCAL-R2-O2: `.github/workflows/tests.yml` is a deliverable but is excluded at the implementation stage.** CP2's `server` job is what REQ-4 delivers, yet `.github/` sits in `implementation_stage.excluded_prefixes`, so a later edit to the job would not stale technical approval. That prefix's own reason says a path that really is the item's deliverable must move into `implementation_stage.protected_paths`. Suggest adding `.github/workflows/tests.yml` there. This is classification bookkeeping, and the code is not wrong.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:08:39Z"
+            }
+          ]
+        },
+        "F-aa5c0ab46ffb": {
+          "digest": "aa5c0ab46ffb99ea283a165bca7513e75ce17078af9ea1feffdbfc2a76b39d3b",
+          "text": "**LOCAL-R2-O3: `SIGINT` has no test.** The Decisions say the server shuts down on both `SIGTERM` and `SIGINT`, but `main.test.ts` sends only `SIGTERM`. One extra case with `SIGINT`, expecting exit code 0, would cover the second wiring.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:08:39Z"
+            }
+          ]
+        },
+        "F-03feb458b277": {
+          "digest": "03feb458b277d7e990fc7c895c21dd1e5850e199e120067375410d934f54e4ce",
+          "text": "In `docs/ai-workflow/registry/ss-04-server-skeleton-artifacts.json:104`, the implementation-stage `.github/` exclusion covers CP2’s deliverable, `.github/workflows/tests.yml`. Confirmed with the repository’s classifier. Consider protecting that exact path so later edits to the server CI job invalidate technical approval.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:11:11Z"
+            }
+          ]
+        },
+        "F-0200b53e8c80": {
+          "digest": "0200b53e8c802d15cb9e016b15bc44ab10277c1756fbd1a179986e6ba06b7f82",
+          "text": "**OPT-1: `handler.test.ts` leaves out two cases the plan lists.** The plan's\n  CP1 test list asks for 404 on `/`, `/api/ledger` and `/api/health/x`, and an\n  assertion that `identify` is called once per request. The test covers only\n  `/nope` and never checks `identify`. The code is right (`route.path === path`\n  is an exact match, so `/api/health/x` gets 404, and `identify(req)` is called\n  once, on a matched route only). What could go wrong later: a change to prefix\n  matching would answer `/api/health/x` with 200 and no test would fail. Add\n  the three paths to the 404 test and spy on `identify` (`server/src/handler.test.ts:98`).",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:31:56Z"
+            }
+          ]
+        },
+        "F-e12a201c6e2f": {
+          "digest": "e12a201c6e2f7814e48ee2365174024d3ac56f9a84744e5d54b460cf30a4d83b",
+          "text": "**OPT-2: `config.test.ts` never checks that the `PORT` error leaves out\n  `DATABASE_URL`'s value**, which the plan's config test asks for. The message\n  is a fixed string, and `main.test.ts:363` already proves the marker in\n  `DATABASE_URL` does not reach stdout or stderr on `PORT=abc`. So the rule is\n  enforced; the in-process assertion is just missing (`server/src/config.test.ts:38`).",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:31:56Z"
+            }
+          ]
+        },
+        "F-db666dea896d": {
+          "digest": "db666dea896dae01bf663885da1acdf1f75630cdb60dff2a1a107ad2db30dce0",
+          "text": "**OPT-3: `shared/README.md` lines 3 and 20 are no longer wrapped** like the\n  rest of the file after the edit. This is wording and layout only.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:31:56Z"
+            }
+          ]
+        },
+        "F-1d4141a5e55e": {
+          "digest": "1d4141a5e55eeb75dd421bbfc6c7f6151468a9d0c715b74b784bd99d5a01524f",
+          "text": "`server/src/server.test.ts:82`: the in-flight shutdown test waits 50 ms without confirming the route has started. Under load, shutdown can precede request acceptance. Signal route entry explicitly before calling `shutdown()` to avoid intermittent CI failures.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:36:17Z"
+            }
+          ]
+        }
+      },
+      "implementation_review_stages": {
+        "review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "008ec7d61c34e9b43222b2b486040f57ae426ab38d696210e580104bf12bd033",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-11-29T00:31:56Z",
+          "verdict_sha256": "ae6bc15fdc3ae6c007a1e62df94d7859e7bb9d265d133991f96dd4ce24a1fbae",
+          "run_ref": "session:local .ai-review/ss-04-server-skeleton/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "008ec7d61c34e9b43222b2b486040f57ae426ab38d696210e580104bf12bd033",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-11-29T00:36:17Z",
+          "verdict_sha256": "6f2e202312687d28165a9cb666b57483897ea23eaf4baf4a82b22dc6ded782e7",
+          "run_ref": "codex:20261129T003223Z-a088da28",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T10:33:02Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "On the host (node 24): server/ typecheck, lint, format:check and npm test pass (6 files, 33 tests); app/ the same four pass (100 files, 1697 passed, 1 skipped)."
+            },
+            "log_digest": "0f2e61f14e70350709f22acdf1c62f67739b3d9c11e8758923e42204870db791",
+            "run_ref": "manual:host-rerun-2026-11-29",
+            "reporter": "orchestrator host rerun (settle session)",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T10:33:03Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:21Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "PORT=0 npm start printed one JSON line: listening with port and version 0.0.0-dev (plus time/level). Ran on node 22 with no build."
+            },
+            "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:21Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:21Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "200, Content-Type application/json, Cache-Control no-store, body {\"status\":\"ok\",\"version\":\"0.0.0-dev\"}; SETTLE_VERSION=1.2.3 gives 1.2.3."
+            },
+            "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:21Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:21Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "/nope 404 {error:not_found}; POST /api/health 405 {error:method_not_allowed} with Allow: GET; /api/health?x=1 200."
+            },
+            "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:22Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:22Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "With secret query, header, body and DATABASE_URL containing SENTINEL, grep -c SENTINEL is 0. Each request is one line with method/status/durationMs, route health for health, no URL."
+            },
+            "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:22Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:22Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "PORT=abc, 70000 and 3.5 each print 'PORT must be a whole number from 0 to 65535' on stderr and exit 1. Empty PORT starts on 3000."
+            },
+            "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:22Z"
+          },
+          "flow-7": {
+            "flow_id": "flow-7",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:22Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "SIGTERM and SIGINT log shutting down then stopped, exit 0. With a slow client held open, shutdown was cut off after 10s (exit 0); a second signal logs an error and exits 1 at once."
+            },
+            "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:22Z"
+          },
+          "flow-8": {
+            "flow_id": "flow-8",
+            "status": "passed",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "ran_at": "2026-11-29T00:40:22Z",
+            "summary": {
+              "checklist_blob": "4d2073398b5acbc827ced65e6b83dfe19a2fd85f",
+              "text": "tests.yml has the server job with the expected steps and working-directory server; ci.yml unchanged on the branch (only touched by earlier commits)."
+            },
+            "log_digest": "93640c4b8749863e5af5e2aac546a35e5f3e7dcd513da921bb9acf44d818eeaf",
+            "run_ref": "controller:20261129T003855Z-78650973",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:40:22Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 18,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/18"
+          },
+          "state": "open",
+          "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+          "observed_at": "2026-11-29T10:33:46Z",
+          "ingest_seq": 1,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "6d16ff89e05d349ebe2170c3b54beab83394f236",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-11-29T10:33:46Z",
+            "raw_sha256": "2f25637a32e0d31475356839bd5e0ba45c17ac5f5528fd11bbbcc781dd77b08a",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "978350509c2883379c95475668f0173a838512fa57d52a0dde4a0579be7c1cbb"
+          },
+          "fact_id": "6150c0c444faffc426233e14b6d3fb0b37341d7fb5bf8d01faf17810bb715cbc"
+        },
+        "pr_reported": null,
+        "pr_keys": {
+          "reopened_for": [],
+          "applied": [],
+          "ingest_seq": 1
+        }
+      },
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6', 'flow-7', 'flow-8'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #18 at 426e591f6f7e02d23de308f7dd7dd599f833c3a4 is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "6d16ff89e05d349ebe2170c3b54beab83394f236",
+          "anchor_identity": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "02ff92dcc549cb6fac1a479ccc548685bda8b1070499758a3ac89934a8c574b0",
+            "recorded_at": "2026-11-29T00:37:04Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "ec3459fd1a732b40d3d6d478448ed59567b5cf29c6d4fbe4c6a094cdd4910066",
+              "log_digest": "0f2e61f14e70350709f22acdf1c62f67739b3d9c11e8758923e42204870db791",
+              "run_ref": "manual:host-rerun-2026-11-29"
+            },
+            "flow-2": {
+              "evidence_id": "5d98ad99a632ca84d8639a40040a3b7b25d390284c5e37c128ac35d614e104ba",
+              "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            },
+            "flow-3": {
+              "evidence_id": "1ae021a6a1dd8d903cea9442ca68cf5a36ef8f191858756203f0bac9d2401c50",
+              "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            },
+            "flow-4": {
+              "evidence_id": "6f8caeaf00d3b633d79934904fd752e394f4e287328953512726857c7c71fda7",
+              "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            },
+            "flow-5": {
+              "evidence_id": "17897264f42db9aeff952dfaffa42f0d3fcb3d1ecbe3e9b10990b425b0fc672e",
+              "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            },
+            "flow-6": {
+              "evidence_id": "92f3dec9cb83a121a3c0cacc7cc61af67719518afa2481558da2e85f0e2dd8d3",
+              "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            },
+            "flow-7": {
+              "evidence_id": "0308a7d6d38d6b3056d27bcdf4b4a1da2e28e9eae583c4a802f18561697b4018",
+              "log_digest": "c04a4c85e51a83bc96acf99c426b3f94e908cfc7689d64bc5d40ea8426e4431b",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            },
+            "flow-8": {
+              "evidence_id": "8a5e91e2df2b6a21b70bd55cfcf5eb5a190cdb44e0ddbceba89f656e690856ca",
+              "log_digest": "93640c4b8749863e5af5e2aac546a35e5f3e7dcd513da921bb9acf44d818eeaf",
+              "run_ref": "controller:20261129T003855Z-78650973"
+            }
+          },
+          "pr": {
+            "fact_id": "6150c0c444faffc426233e14b6d3fb0b37341d7fb5bf8d01faf17810bb715cbc",
+            "head": "426e591f6f7e02d23de308f7dd7dd599f833c3a4",
+            "provenance": "workflow_gh",
+            "raw_sha256": "2f25637a32e0d31475356839bd5e0ba45c17ac5f5528fd11bbbcc781dd77b08a"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-11-29T10:33:46Z",
+        "workflow_release": "2.29.10"
+      }
     }
   },
   "gate_policy_adoption": {

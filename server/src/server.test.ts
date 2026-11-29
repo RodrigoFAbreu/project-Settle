@@ -1,0 +1,124 @@
+import { Agent, get, request } from 'node:http'
+import { createConnection } from 'node:net'
+import { describe, expect, it } from 'vitest'
+import type { Route } from './handler.ts'
+import { createLogger } from './log.ts'
+import { startServer } from './server.ts'
+
+const logger = createLogger(() => {})
+const config = { port: 0, databaseUrl: undefined, version: '1.0.0' }
+
+const slow = (ms: number): Route => ({
+  name: 'slow',
+  method: 'GET',
+  path: '/slow',
+  handle: (_req, res) =>
+    new Promise<void>((resolve) =>
+      setTimeout(() => {
+        res.end('done')
+        resolve()
+      }, ms),
+    ),
+})
+
+const never: Route = {
+  name: 'never',
+  method: 'GET',
+  path: '/never',
+  handle: () => new Promise<void>(() => {}),
+}
+
+function fetchHealth(port: number, agent?: Agent) {
+  return new Promise<{ status: number; body: string }>((resolve, reject) => {
+    get({ host: '127.0.0.1', port, path: '/api/health', agent }, (res) => {
+      let body = ''
+      res.on('data', (c: Buffer) => (body += c.toString()))
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, body }))
+    }).on('error', reject)
+  })
+}
+
+describe('startServer', () => {
+  it('starts, answers over a real socket and stops', async () => {
+    const running = await startServer(config, logger)
+    expect(running.port).toBeGreaterThan(0)
+    const r = await fetchHealth(running.port)
+    expect(r.status).toBe(200)
+    expect(JSON.parse(r.body)).toEqual({ status: 'ok', version: '1.0.0' })
+    await running.shutdown()
+    await expect(fetchHealth(running.port)).rejects.toThrow()
+  })
+
+  it('shuts down with an idle keep-alive connection open', async () => {
+    const running = await startServer(config, logger)
+    const agent = new Agent({ keepAlive: true })
+    await fetchHealth(running.port, agent)
+    const t = Date.now()
+    await running.shutdown()
+    expect(Date.now() - t).toBeLessThan(1000)
+    agent.destroy()
+  })
+
+  it('lets an in-flight request finish with Connection: close, well before the grace period', async () => {
+    const running = await startServer(config, logger, {
+      graceMs: 5000,
+      routes: [slow(200)],
+    })
+    const agent = new Agent({ keepAlive: true })
+    const reply = new Promise<{ connection: string | undefined; body: string }>(
+      (resolve, reject) => {
+        get(
+          { host: '127.0.0.1', port: running.port, path: '/slow', agent },
+          (res) => {
+            let body = ''
+            res.on('data', (c: Buffer) => (body += c.toString()))
+            res.on('end', () =>
+              resolve({ connection: res.headers.connection, body }),
+            )
+          },
+        ).on('error', reject)
+      },
+    )
+    await new Promise((r) => setTimeout(r, 50))
+    const stopping = running.shutdown()
+    const r = await reply
+    const t = Date.now()
+    await stopping
+    expect(Date.now() - t).toBeLessThan(1000)
+    expect(r).toEqual({ connection: 'close', body: 'done' })
+    agent.destroy()
+  })
+
+  it('cuts off a request that never finishes after the grace period', async () => {
+    const running = await startServer(config, logger, {
+      graceMs: 50,
+      routes: [never],
+    })
+    const outcome = new Promise<string>((resolve) => {
+      const req = request({
+        host: '127.0.0.1',
+        port: running.port,
+        path: '/never',
+        agent: false,
+      })
+      req.on('error', () => resolve('cut'))
+      req.on('response', () => resolve('response'))
+      req.end()
+    })
+    await new Promise((r) => setTimeout(r, 50))
+    await running.shutdown()
+    expect(await outcome).toBe('cut')
+  })
+
+  it('keeps a half-sent request open until the grace period', async () => {
+    const running = await startServer(config, logger, { graceMs: 100 })
+    const socket = createConnection(running.port, '127.0.0.1')
+    await new Promise((r) => socket.once('connect', r))
+    socket.write('GET /api/health HTTP/1.1\r\nHost: x\r\n')
+    await new Promise((r) => setTimeout(r, 30))
+    const t = Date.now()
+    await running.shutdown()
+    expect(Date.now() - t).toBeGreaterThanOrEqual(50)
+    socket.destroy()
+  })
+})
