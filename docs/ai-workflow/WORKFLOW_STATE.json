@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": null,
+  "active_work_item_id": "ss-04-server-skeleton",
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -8455,6 +8455,289 @@
         },
         "evaluated_at": "2026-11-27T01:52:25Z",
         "workflow_release": "2.29.10"
+      }
+    },
+    "ss-04-server-skeleton": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-04-server-skeleton",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-04-server-skeleton-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-04-server-skeleton-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-04-server-skeleton-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "IMPLEMENTING",
+      "plan_revision": 2,
+      "implementation_revision": null,
+      "functional_review_round": null,
+      "base_commit": "38c3a32f222a6b345a4c3d3612db84444f6287ff",
+      "reviewed_implementation_head": null,
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": null,
+      "checkpoints": {},
+      "current_bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+        "approved_review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-04-server-skeleton-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "d6650f079bc418f4d5cc144c76f1338579dc05d5"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-04-server-skeleton-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "436e1b61dc8263c7ca9522948d019ca8535082c3"
+          },
+          {
+            "path": "docs/milestones/ss-04-server-skeleton-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "677ae1cc1fb6712269955ec37ff9feb1a2fa705e"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-11-29T00:13:26Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+            "ledger": {
+              "local": {
+                "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "31b3b4124eba71246576be7769093637e89353538a5a82ee82ce8fe2be3cebd4",
+                "ledger_entry_sha256": "1ccbce1adbc145152ecbf0315218225bd629a88ae2ffd01dfdddbbb61489110b",
+                "run_ref": "session:local .ai-review/ss-04-server-skeleton/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "9592188649d1eab1192272854543a974fcb2d53497cbe8ecf06cbe536520239e",
+                "ledger_entry_sha256": "bce86d1c65578e120901f1f094c2d886f20abff44d29747f3f4d7ea12f0017b7",
+                "run_ref": "codex:20261129T000932Z-188b9e7e",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-11-29T00:13:26Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_approval": null,
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-11-29T00:08:39Z",
+          "verdict_sha256": "31b3b4124eba71246576be7769093637e89353538a5a82ee82ce8fe2be3cebd4",
+          "run_ref": "session:local .ai-review/ss-04-server-skeleton/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-11-29T00:11:11Z",
+          "verdict_sha256": "9592188649d1eab1192272854543a974fcb2d53497cbe8ecf06cbe536520239e",
+          "run_ref": "codex:20261129T000932Z-188b9e7e",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 1
+        },
+        "implementation": {
+          "local": 0,
+          "external": 0
+        }
+      },
+      "state_revision": 9,
+      "last_transition": "2026-11-29T00:13:26Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-11-29T00:06:20Z",
+        "consumed": {
+          "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+          "plan_revision": 2
+        },
+        "bound": {
+          "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+          "bundle_id": "d64fecaadbae6c5e1e864454575f4b2cb234dc0afe703c36936889045308ad74",
+          "plan_revision": 2
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914"
+      ],
+      "optional_findings": {
+        "F-f8b28390ea02": {
+          "digest": "f8b28390ea02e2b7c8136a8d5ce3b6442dbcb142aa4a22c1b344c534e9c25220",
+          "text": "**LOCAL-R1-O1: the `DATABASE_URL` marker in `handler.test.ts` proves nothing.** `createHandler({ version, logger })` never receives the configuration, so a marker in `DATABASE_URL` cannot reach the handler's log lines. The place where the configuration is in scope and could be logged is `main.ts` (and `startServer`'s start-up). Suggest that `main.test.ts` starts the child with `DATABASE_URL=postgres://user:SECRET-MARKER-123@db/x` and asserts that the marker appears nowhere in its stdout or stderr, on the clean run and on the `PORT=abc` run.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-9ad5cfff1b5b": {
+          "digest": "9ad5cfff1b5b5598df1be8e9cf0769613a26a143e3abaa96c4fb008c9317e756",
+          "text": "**LOCAL-R1-O2: no behaviour is defined for a handler that throws.** An exception in the request handler would crash the process and print its error (which can quote input) to stderr. Suggest that the handler catches, answers 500 with a fixed body, and logs a fixed message with no error text, plus one test for it.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-60df97a012f1": {
+          "digest": "60df97a012f180bb4ad1457570bafcd4f04b26a65adf80b55062b7b3b8c51b04",
+          "text": "**LOCAL-R1-O3: \"a second signal during shutdown exits 1 at once\" has no test.** `main.test.ts` could send `SIGTERM` while a request is held, then a second one, and expect exit code 1.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-76a6edf4d6cf": {
+          "digest": "76a6edf4d6cfef6e1273b88f4fd0ad20158655adb719cbeb98da832c3d1c2307",
+          "text": "**LOCAL-R1-O4: the dev-tool list in Decisions omits the ESLint packages** that `eslint.config.js` \"modelled on the app's\" needs (`@eslint/js`, `typescript-eslint`, `globals`, `eslint-config-prettier`). This is bookkeeping only.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "6cb70e7949720714d0526ccb2f38002202ba9cfbff3020f207354b3489729914",
+              "verdict": "REVISE",
+              "at": "2026-11-29T00:04:53Z"
+            }
+          ]
+        },
+        "F-4f881bffc40c": {
+          "digest": "4f881bffc40cf5caef436c22ba6a3d9dcef789443b4bc8207eef2f13783600d5",
+          "text": "**LOCAL-R2-O1: the tests need a way to inject a route, and the plan's signatures do not provide one.** `handler.test.ts` injects a throwing route, and `server.test.ts` needs a route of about 200 ms. But `createHandler({ version, logger })` and `startServer(config, logger)` both take only the production route. Suggest a test-only `routes` option on `createHandler` that `startServer` passes through. The real child in `main.test.ts` has only `/api/health`, so its \"held request\" for the double-`SIGTERM` test cannot be a slow route. It can be a raw `node:net` socket that sends half a request's headers. I checked this on Node v24.14.0: such a connection survives `server.close()` plus `closeIdleConnections()`, so shutdown really is pending when the second signal arrives. Naming this keeps the test from racing a shutdown that has already finished.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:08:39Z"
+            }
+          ]
+        },
+        "F-800112a309f0": {
+          "digest": "800112a309f0643c521d34be18bb0b0fcbccfd7e9d6cdc0e49d090d82b76bfd9",
+          "text": "**LOCAL-R2-O2: `.github/workflows/tests.yml` is a deliverable but is excluded at the implementation stage.** CP2's `server` job is what REQ-4 delivers, yet `.github/` sits in `implementation_stage.excluded_prefixes`, so a later edit to the job would not stale technical approval. That prefix's own reason says a path that really is the item's deliverable must move into `implementation_stage.protected_paths`. Suggest adding `.github/workflows/tests.yml` there. This is classification bookkeeping, and the code is not wrong.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:08:39Z"
+            }
+          ]
+        },
+        "F-aa5c0ab46ffb": {
+          "digest": "aa5c0ab46ffb99ea283a165bca7513e75ce17078af9ea1feffdbfc2a76b39d3b",
+          "text": "**LOCAL-R2-O3: `SIGINT` has no test.** The Decisions say the server shuts down on both `SIGTERM` and `SIGINT`, but `main.test.ts` sends only `SIGTERM`. One extra case with `SIGINT`, expecting exit code 0, would cover the second wiring.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:08:39Z"
+            }
+          ]
+        },
+        "F-03feb458b277": {
+          "digest": "03feb458b277d7e990fc7c895c21dd1e5850e199e120067375410d934f54e4ce",
+          "text": "In `docs/ai-workflow/registry/ss-04-server-skeleton-artifacts.json:104`, the implementation-stage `.github/` exclusion covers CP2’s deliverable, `.github/workflows/tests.yml`. Confirmed with the repository’s classifier. Consider protecting that exact path so later edits to the server CI job invalidate technical approval.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8ddbe34a7eafa8179c62a2220f19e76605b44664b56a7442337b607f8a8bc726",
+              "verdict": "APPROVE",
+              "at": "2026-11-29T00:11:11Z"
+            }
+          ]
+        }
       }
     }
   },

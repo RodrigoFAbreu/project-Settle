@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-04-server-skeleton",
+  "requirements": {
+    "REQ-1": {
+      "description": "A server/ package for Node starts from environment configuration (PORT, DATABASE_URL unused, SETTLE_VERSION), answers GET /api/health with the status and the version, answers 405 and 404 with fixed bodies, and shuts down gracefully on SIGTERM and SIGINT",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-2": {
+      "description": "The server never logs record contents, receipt data, URLs with queries, headers, bodies or configuration values: logs are structured JSON lines of fixed messages, enforced by a privacy test",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-3": {
+      "description": "The server imports the shared package by relative path and Node, tsc, Vitest and ESLint all resolve it; it has no runtime dependency, no database, no ledger endpoint and no authentication, only a fixed anonymous identity function",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-4": {
+      "description": "typecheck, lint, format:check and test for server/ run in a new job of tests.yml that the CI passed gate waits for; the docs name the new checks; the app, the release ZIP and the image are unchanged",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2"
+      ]
+    }
+  }
+}
