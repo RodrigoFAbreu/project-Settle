@@ -15,7 +15,15 @@ data, and shuts down cleanly. Two checkpoints.
   the request arrives, so a request already in flight still closes its socket;
   and `tsc` uses `esnext`/`bundler` module settings, like `shared/`, because
   `shared/` has no `package.json` and `nodenext` would read it as CommonJS.
-- **CP2 (pending):** the `server` CI job and the docs.
+- **CP2 (complete):** a `server` job in `.github/workflows/tests.yml` (checkout,
+  `setup-node` from `app/.nvmrc` with the cache on `server/package-lock.json`,
+  `npm ci`, then the four checks from `server/`); `ci.yml` is unchanged because
+  `CI passed` waits on the whole `tests` workflow. `CLAUDE.md`'s testing line
+  and `shared/README.md` now mention `server/`. The YAML parses; the four server
+  checks pass from a clean `npm ci` (33 tests); the app's four checks pass with
+  unchanged counts (100 files, 1697 passed, 1 skipped); `build.sh` and
+  `verify.sh` pass and the ZIP's 99-entry file list equals the one without the
+  CP2 changes. The job itself is proven on the pull request.
 
 ## Last completed: ss-03-shared-domain — Share the domain types and validators in one package
 
