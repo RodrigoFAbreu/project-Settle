@@ -1,31 +1,24 @@
 # Active Milestone
 
-## In progress: ss-04-server-skeleton — Add the server skeleton with a health endpoint
+## Last completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
 
 M5.5 slice 4. A `server/` package (Node 24 standard library, no runtime
 dependencies) that starts, answers `GET /api/health`, logs without logging
-data, and shuts down cleanly. Two checkpoints.
+data, and shuts down cleanly. Two checkpoints. Accepted on 2026-11-29, by policy.
 
-- **CP1 (complete):** the package, config, logger, identity, handler, server
-  and `main.ts`, with six test files. From `server/`, `typecheck`, `lint`,
-  `format:check` and `npm test` pass (33 tests). Each deliberate break (type
-  error, unused variable, bad format, `console.log(req.url)`) fails its check
-  and was reverted. Two findings from the plan's tests are worth knowing: the
-  `Connection: close` header is set when the response head is written, not when
-  the request arrives, so a request already in flight still closes its socket;
-  and `tsc` uses `esnext`/`bundler` module settings, like `shared/`, because
-  `shared/` has no `package.json` and `nodenext` would read it as CommonJS.
-- **CP2 (complete):** a `server` job in `.github/workflows/tests.yml` (checkout,
-  `setup-node` from `app/.nvmrc` with the cache on `server/package-lock.json`,
-  `npm ci`, then the four checks from `server/`); `ci.yml` is unchanged because
-  `CI passed` waits on the whole `tests` workflow. `CLAUDE.md`'s testing line
-  and `shared/README.md` now mention `server/`. The YAML parses; the four server
-  checks pass from a clean `npm ci` (33 tests); the app's four checks pass with
-  unchanged counts (100 files, 1697 passed, 1 skipped); `build.sh` and
-  `verify.sh` pass and the ZIP's 99-entry file list equals the one without the
-  CP2 changes. The job itself is proven on the pull request.
+- **CP1:** the package, config, logger, identity, handler, server and `main.ts`,
+  with six test files (33 tests). From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass.
+- **CP2:** a `server` job in `.github/workflows/tests.yml`; `ci.yml` is
+  unchanged. `CLAUDE.md`'s testing line and `shared/README.md` mention `server/`.
+- **Verification:** eight functional flows passed; the app's four checks pass
+  with unchanged counts; PR #18 checks are green.
+- **Optional findings:** twelve. Four fixed in the code and tests, eight dropped
+  with reasons (plan and classification bookkeeping, wrapping, two small test
+  gaps). See `docs/milestones/completed/ss-04-server-skeleton-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-04-server-skeleton-PLAN.md`.
 
-## Last completed: ss-03-shared-domain — Share the domain types and validators in one package
+## Previously completed: ss-03-shared-domain — Share the domain types and validators in one package
 
 M5.5 slice 3. Behaviour-neutral move of five modules into `shared/` at the
 repository root, imported by relative path (`money`, `bill`, `household`,
@@ -93,8 +86,8 @@ No app code changes. Accepted on 2026-11-22.
 
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-04-server-skeleton` (add the
-server skeleton with a health endpoint). M5.5 is cut into slices (`ss-01` to
+`/milestone-plan` takes the next backlog item: `ss-05-server-image` (publish the
+server image). M5.5 is cut into slices (`ss-01` to
 `ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them in order, each
 is one milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops
 work, not a Controller item.
@@ -184,8 +177,8 @@ None.
 
 ## Active plan
 
-None. The last plan, `ss-03-shared-domain`'s, is archived at
-`docs/milestones/completed/ss-03-shared-domain-PLAN.md`.
+None. The last plan, `ss-04-server-skeleton`'s, is archived at
+`docs/milestones/completed/ss-04-server-skeleton-PLAN.md`.
 
 ## Functional review checklist
 

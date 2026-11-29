@@ -60,7 +60,7 @@ items:
     detail: docs/items/ss-03-shared-domain.md
   - id: ss-04-server-skeleton
     title: "Add the server skeleton with a health endpoint"
-    status: next
+    status: done
     order: 12
     depends_on: [ss-03-shared-domain]
     size: 2

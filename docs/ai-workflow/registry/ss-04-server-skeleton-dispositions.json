@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-04-server-skeleton",
+  "dispositions": {
+    "F-0200b53e8c80": {"disposition": "dropped", "reason": "Verified: route matching is an exact path compare and identify() runs once on a matched route; the code is right and the 404 test covers the 404 branch. The extra paths would only guard a hypothetical later change to prefix matching."},
+    "F-03feb458b277": {"disposition": "dropped", "reason": "Classification bookkeeping, not wrong code. The server CI job is also checked by the CI run on the PR itself, and the registry is approved; no user-visible failure."},
+    "F-1d4141a5e55e": {"disposition": "dropped", "reason": "The test uses a 200 ms route and a 50 ms wait; the passing run and CI evidence show no flake, and the failure mode is a test that fails loudly, not wrong product code."},
+    "F-4f881bffc40c": {"disposition": "fixed", "reason": "Implemented: createHandler takes a test-only routes option (handler.ts HandlerOptions.routes) and server.test.ts passes routes to startServer; main.test.ts has the second-signal test."},
+    "F-60df97a012f1": {"disposition": "fixed", "reason": "main.test.ts now has 'exits 1 at once on a second signal during shutdown'."},
+    "F-76a6edf4d6cf": {"disposition": "dropped", "reason": "Plan wording only; server/package.json already lists @eslint/js, typescript-eslint, globals and eslint-config-prettier."},
+    "F-800112a309f0": {"disposition": "dropped", "reason": "Classification bookkeeping, the code is not wrong; same as F-03feb458b277."},
+    "F-9ad5cfff1b5b": {"disposition": "fixed", "reason": "handler.ts catches a throwing route, answers 500 with a fixed body and logs a fixed message with no error text; handler.test.ts covers it."},
+    "F-aa5c0ab46ffb": {"disposition": "fixed", "reason": "main.test.ts runs it.each over SIGTERM and SIGINT."},
+    "F-db666dea896d": {"disposition": "dropped", "reason": "Wording and line wrapping in shared/README.md only; nothing a user would see go wrong."},
+    "F-e12a201c6e2f": {"disposition": "dropped", "reason": "The PORT error is a fixed string and main.test.ts already proves the DATABASE_URL marker never reaches stdout or stderr on PORT=abc; the rule is enforced."},
+    "F-f8b28390ea02": {"disposition": "fixed", "reason": "main.test.ts starts the child with a DATABASE_URL marker and asserts it appears nowhere in stdout or stderr, including on the PORT=abc run."}
+  }
+}
