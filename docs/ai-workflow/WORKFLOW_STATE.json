@@ -9299,7 +9299,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "APPLYING_REVIEW_FEEDBACK",
       "plan_revision": 1,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -9439,12 +9439,12 @@
           "external": 2
         },
         "implementation": {
-          "local": 0,
-          "external": 0
+          "local": 1,
+          "external": 1
         }
       },
-      "state_revision": 15,
-      "last_transition": "2026-12-02T00:22:46Z",
+      "state_revision": 17,
+      "last_transition": "2026-12-02T00:30:55Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -9544,11 +9544,52 @@
               "at": "2026-12-02T00:06:16Z"
             }
           ]
+        },
+        "F-738effd0eb4f": {
+          "digest": "738effd0eb4f75b06b1e4abb054862bb199f2f13cc2c665d373a01d10d491068",
+          "text": "**A double-slash API path gets `index.html`, not the JSON 404**\n   (`server/src/handler.ts`, `isApiPath`). `isApiPath` tests the raw path, so\n   `GET //api/x` and `GET /api%2Fx` go to the site handler. They answer 200\n   `text/html` with `index.html` (verified live). The plan's routing rule 2\n   says a mistyped API call is \"a JSON 404, never `index.html`\". The bundle\n   discloses the percent-encoded case as a known limitation, but not the\n   double-slash case. The app's own calls use fixed `/api/...` paths, so a user\n   sees nothing today. A client bug that builds `base + '/api/...'` with a\n   trailing-slash base would get HTML with a 200 instead of a clear 404. One\n   possible fix is to test `isApiPath` against the decoded path with repeated\n   slashes collapsed.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "192226927579043c25f32c99ce667243512ae6d2922468216744d6595990fbdb",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:26:37Z"
+            }
+          ]
+        },
+        "F-93820b985d28": {
+          "digest": "93820b985d28b432736198f6fa19479cb330bc0b3a3373bae995bf7bf4f096db",
+          "text": "**The `images` input of `workflow_call` is a free string**\n   (`.github/workflows/build-and-publish.yml`). A caller's typo, such as\n   `settle_server`, satisfies both `!=` guards and builds both images. On a\n   retry, that fails the image that already succeeded at \"refuse to\n   overwrite\". The `workflow_dispatch` input is a `choice` and is safe, and\n   `ci.yml` passes no value. A first step that rejects any value other than\n   `all`, `settle` or `settle-server` would close this.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "192226927579043c25f32c99ce667243512ae6d2922468216744d6595990fbdb",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:26:37Z"
+            }
+          ]
         }
       },
       "consumed_plan_review_content_ids": [
         "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63"
-      ]
+      ],
+      "implementation_review_stages": {
+        "review_content_id": "192226927579043c25f32c99ce667243512ae6d2922468216744d6595990fbdb",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "4ca80103dea882d0b172fa1d901aca96d7186d725cbefc8ea425d8487dda862f",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-02T00:26:37Z",
+          "verdict_sha256": "025ece2db1628420fc5d75dc823d079bbf94e264c5e55039407a3b325839d035",
+          "run_ref": "session:local .ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": null
+      }
     }
   },
   "gate_policy_adoption": {
