@@ -60,6 +60,35 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp settle
 
 (`container/settle.zip` is git-ignored.)
 
+## Server image
+
+`ghcr.io/rodrigofabreu/settle-server` (linux/arm64) is the Settle server
+(`server/`) with the release's site: one process, one port (8080), the site and
+`/api` on one origin, so the app's same-origin Content-Security-Policy stays
+unchanged. Nothing deploys it yet (`ss-14`).
+
+- **Tags.** `X.Y.Z` and the commit SHA, pushed as one plain manifest by the
+  `server-image` job of `build-and-publish.yml`; `server-latest` promotes it to
+  `latest` through the same `promote-image.yml` as `settle`.
+- **Constraints.** It runs as `node` (1000:1000) with a read-only root, only
+  `/tmp` writable, and `PORT=8080`, `SITE_DIR=/app/site` and `SETTLE_VERSION`
+  set. It sets no `DATABASE_URL`: there is no database yet.
+- **Build.** `container/server/make-context.sh CONTEXT_DIR RELEASE.zip`
+  assembles the build context (the ZIP, `server/package.json`, the non-test
+  files of `server/src/` and `shared/src/`, and the Dockerfile); the pull
+  request job and the release job both use it. The server has no runtime
+  dependency, so there is no `npm install`.
+- **Test.** `container/server/smoke-test.sh IMAGE RELEASE.zip VERSION` is the
+  counterpart of `smoke-test.sh`, on port 18081. The `image` job of `tests.yml`
+  builds and runs it on every pull request.
+- **Retry.** The `images` input of **Build and publish** (`all`, `settle` or
+  `settle-server`) rebuilds one image: a published version cannot be rebuilt, so
+  retrying `all` would fail the image that already succeeded. The two images
+  are independent; neither job waits for the other.
+- **Registry access.** Like `settle`: make the package readable (or grant the
+  pulling account read access) once it exists.
+- **Known difference.** No compression and no `Range` requests (`server/README.md`).
+
 ## Registry access
 
 The workflow publishes with the repository's `GITHUB_TOKEN`. The package must

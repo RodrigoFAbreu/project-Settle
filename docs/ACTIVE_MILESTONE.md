@@ -9,7 +9,17 @@ Two checkpoints (plan: `docs/milestones/ss-05-server-image-PLAN.md`).
   `main.ts` exits 1 naming `SITE_DIR`). From `server/`, `typecheck`, `lint`,
   `format:check` and `npm test` pass (76 tests). A `console.log(req.url)` in
   `site.ts` made the privacy test fail and was reverted.
-- **CP2:** pending (image, smoke test, publication).
+- **CP2 (complete):** `container/server/` (Dockerfile, `make-context.sh`,
+  `smoke-test.sh`); `tests.yml`'s `image` job also builds and smoke-tests the
+  server image; `build-and-publish.yml` gains `server-image`, `server-latest`
+  and the `images` input; `container/README.md` has a "Server image" section.
+  Verified locally on amd64 (this host cannot run ARM64): the image builds and
+  the smoke test passes over all 88 release files; each of three deliberate
+  breaks (a dropped release file, fallback for a missing `/assets/` file, no
+  `/app/package.json`) fails the check the plan names. `shellcheck` is clean on
+  the three scripts and both workflows parse. The ARM64 build, the push and the
+  promotion are first exercised by the pull request's `Image` job and the first
+  release.
 
 ## Last completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
 

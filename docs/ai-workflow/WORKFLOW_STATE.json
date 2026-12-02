@@ -9299,18 +9299,22 @@
       "registry_path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "IMPLEMENTING",
+      "phase": "SELF_REVIEWING_IMPLEMENTATION",
       "plan_revision": 1,
       "implementation_revision": null,
       "functional_review_round": null,
       "base_commit": "4197d0e1977e846009e3381b4aeddade99d9b8d9",
       "reviewed_implementation_head": null,
       "current_checkpoint_id": null,
-      "last_completed_checkpoint_id": "CP1",
+      "last_completed_checkpoint_id": "CP2",
       "checkpoints": {
         "CP1": {
           "status": "COMPLETE",
           "start_commit": "25d56a4eef859764e2a16209e0330a3580556d69"
+        },
+        "CP2": {
+          "status": "COMPLETE",
+          "start_commit": "0ca92e080c2e0cabcb5f916da092db4e4372bb6a"
         }
       },
       "current_bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
@@ -9439,8 +9443,8 @@
           "external": 0
         }
       },
-      "state_revision": 12,
-      "last_transition": "2026-12-02T00:16:39Z",
+      "state_revision": 14,
+      "last_transition": "2026-12-02T00:19:40Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
