@@ -39,6 +39,7 @@ beforeAll(async () => {
   await mkdir(join(root, 'icons', 'sub'), { recursive: true })
   await writeFile(join(dir, 'marker.txt'), OUTSIDE)
   await symlink(join(dir, 'marker.txt'), join(root, 'assets', 'link.txt'))
+  await symlink(join(dir, 'marker.txt'), join(root, 'link.txt'))
   handlerFor = createSiteHandler(root)
   server = createServer((req, res) => {
     void handlerFor.handle(req, res)
@@ -218,6 +219,18 @@ describe('site handler', () => {
     const r = await send('GET', '/assets/link.txt')
     expect(r.status).toBe(404)
     expect(r.body.toString()).not.toContain(OUTSIDE)
+  })
+
+  it('answers 404, not the SPA, for an outside-root symlink on any prefix', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const r = await send(method, '/link.txt')
+      expect(r.status).toBe(404)
+      expect(r.body.toString()).not.toContain(OUTSIDE)
+      expect(r.body.toString()).not.toBe(INDEX)
+    }
+    const missing = await send('GET', '/some/app/route')
+    expect(missing.status).toBe(200)
+    expect(missing.body.toString()).toBe(INDEX)
   })
 
   it('ignores the query string', async () => {

@@ -93,12 +93,20 @@ function isClientGone(error: unknown): boolean {
   )
 }
 
+const OUTSIDE = Symbol('outside the site root')
+
 export function createSiteHandler(root: string): SiteHandler {
   let realRoot: Promise<string> | undefined
   const rootReal = () => (realRoot ??= realpath(root))
 
-  /** The file's real path when it is a regular file inside the root. */
-  async function locate(segments: string[]): Promise<string | undefined> {
+  /**
+   * The file's real path inside the root; undefined when nothing is there;
+   * OUTSIDE when the path resolves outside the root (a symlink out), which
+   * is a 404 whatever the prefix, never the SPA fallback.
+   */
+  async function locate(
+    segments: string[],
+  ): Promise<string | typeof OUTSIDE | undefined> {
     const base = await rootReal()
     let real: string
     try {
@@ -106,7 +114,7 @@ export function createSiteHandler(root: string): SiteHandler {
     } catch {
       return undefined
     }
-    if (real !== base && !real.startsWith(base + sep)) return undefined
+    if (real !== base && !real.startsWith(base + sep)) return OUTSIDE
     return real
   }
 
@@ -180,7 +188,8 @@ export function createSiteHandler(root: string): SiteHandler {
   return {
     async check() {
       const real = await locate(['index.html'])
-      const info = real === undefined ? undefined : await stat(real)
+      const info =
+        real === undefined || real === OUTSIDE ? undefined : await stat(real)
       if (!info?.isFile()) throw new Error('index.html is not in the site')
     },
 
@@ -201,6 +210,10 @@ export function createSiteHandler(root: string): SiteHandler {
       const real = await locate(
         segments.length === 0 ? ['index.html'] : segments,
       )
+      if (real === OUTSIDE) {
+        notFound(req, res, cacheControl)
+        return
+      }
       if (
         real !== undefined &&
         (await serve(req, res, real, publicPath, cacheControl))
@@ -214,6 +227,7 @@ export function createSiteHandler(root: string): SiteHandler {
       const index = await locate(['index.html'])
       if (
         index === undefined ||
+        index === OUTSIDE ||
         !(await serve(req, res, index, '/index.html', 'no-cache'))
       ) {
         notFound(req, res, 'no-cache')
