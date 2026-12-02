@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": null,
+  "active_work_item_id": "ss-05-server-image",
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -9289,6 +9289,257 @@
         "evaluated_at": "2026-11-29T10:33:46Z",
         "workflow_release": "2.29.10"
       }
+    },
+    "ss-05-server-image": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-05-server-image",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-05-server-image-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "IMPLEMENTING",
+      "plan_revision": 1,
+      "implementation_revision": null,
+      "functional_review_round": null,
+      "base_commit": "4197d0e1977e846009e3381b4aeddade99d9b8d9",
+      "reviewed_implementation_head": null,
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": null,
+      "checkpoints": {},
+      "current_bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+        "approved_review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a0b369700d23421a50f58f84daa6b6a00440c750"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9d19de8867f30dea3cebd22d2af149f95bd5256c"
+          },
+          {
+            "path": "docs/milestones/ss-05-server-image-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c0097fb7c9b2544525d6e315e701e10ff1b11064"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-02T00:13:37Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+            "ledger": {
+              "local": {
+                "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "b56d2b058b10ef8e7fcc2ab8d3007e45b9f5a085e2a373b671e116d9f85bc1ff",
+                "ledger_entry_sha256": "010427fa51e86743088f70c6994417280d23d122cd7a1c9053f781547ac4e018",
+                "run_ref": "session:local .ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "526fb3a11457b33b94cbde60e786c6f5abfd577ac127c43f17a66815666432ff",
+                "ledger_entry_sha256": "97fd8fd57328fcfa7260abca3c220e8ff309b8e8c2e838ecbaf6d11ba943741f",
+                "run_ref": "codex:20261202T000926Z-3c7e1863",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-02T00:13:37Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_approval": null,
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:09:30Z",
+          "verdict_sha256": "b56d2b058b10ef8e7fcc2ab8d3007e45b9f5a085e2a373b671e116d9f85bc1ff",
+          "run_ref": "session:local .ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:11:48Z",
+          "verdict_sha256": "526fb3a11457b33b94cbde60e786c6f5abfd577ac127c43f17a66815666432ff",
+          "run_ref": "codex:20261202T000926Z-3c7e1863",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 2
+        },
+        "implementation": {
+          "local": 0,
+          "external": 0
+        }
+      },
+      "state_revision": 10,
+      "last_transition": "2026-12-02T00:13:37Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-02T00:07:19Z",
+        "consumed": {
+          "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+          "plan_revision": 1
+        },
+        "bound": {
+          "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+          "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+          "plan_revision": 1
+        }
+      },
+      "optional_findings": {
+        "F-6e1530ee578a": {
+          "digest": "6e1530ee578a8f4f0920dd6b7e5002ef96a5a13920c8fa9671b92031d67236da",
+          "text": "CP1 `main.test.ts` / `server/src/main.ts`: `main.ts` catches `ConfigError` only around `loadConfig`; the new `index.html` check runs inside `startServer`, so as planned its `ConfigError` escapes as an unhandled top-level-await rejection. The test still passes (exit 1, the message names `SITE_DIR`), but a misconfigured container prints a stack trace instead of the one-line message the other config errors give. `main.ts` is not in CP1's **Files:**; either add it and catch `ConfigError` from `startServer` too, or do the check in `loadConfig` (synchronous `statSync`).",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:04:18Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:09:30Z"
+            }
+          ]
+        },
+        "F-412cad80e84a": {
+          "digest": "412cad80e84a833057c06d5e3ac328322aa250b8676d042032ca1b8d236dfdfd",
+          "text": "CP1 `site.test.ts`, symlink case: under the decided rules a symlink that is not followed is \"not a regular file\", so outside `/assets/`, `/vendor/`, `/icons/` it gets the SPA fallback (200 `index.html`), not a 404. The test's expected 404 holds only if the symlink sits under one of the three prefixes; say where it goes. Prefer a `realpath`-under-root check over `lstat` of the last segment, so a symlinked directory in the middle of the path is also refused.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:04:18Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:09:30Z"
+            }
+          ]
+        },
+        "F-af60e3b782a2": {
+          "digest": "af60e3b782a29ac62f497f64a399064cc8f56f2d470db9a37b23fcd4e9669e86",
+          "text": "CP2 `smoke-test.sh` type list: the release ZIP has extensionless files (`vendor/pdfjs/standard_fonts/LICENSE_FOXIT`, `vendor/pdfjs/wasm/LICENSE_*`) and `.pfb` fonts (unknown to nginx, so `application/octet-stream`). A check that \"fails on an extension it does not list\" needs a defined entry for \"no extension\", or the first run fails for no real reason.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:04:18Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:09:30Z"
+            }
+          ]
+        },
+        "F-7686136b46c0": {
+          "digest": "7686136b46c009e6bce314bf447c433cf30a580cfce608f2dd53e5b699e0571d",
+          "text": "**O1 — Clarify the missing-package mutation check.** The plan at `docs/milestones/ss-05-server-image-PLAN.md:275` expects deleting `/app/package.json` to fail the build. Node 24 can detect module syntax without that file; importing the existing shared module succeeds under Node v24.14.0 with no root package file. If the file’s presence is required, assert it explicitly rather than relying on the import to fail.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "REVISE",
+              "at": "2026-12-02T00:06:16Z"
+            }
+          ]
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63"
+      ]
     }
   },
   "gate_policy_adoption": {
