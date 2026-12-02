@@ -13,8 +13,8 @@ name: Tests
 #   image  the container images (container/ and container/server/), built as
 #          the release builds them but from this commit's own app build instead
 #          of a published ZIP, on a native ARM64 runner, then smoke-tested under
-#          the homelab web-app chart's constraints. A change to container/ is therefore checked on
-#          its pull request, not first on release.
+#          the homelab web-app chart's constraints. A change to container/ is
+#          therefore checked on its pull request, not first on release.
 on:
   workflow_call:
   workflow_dispatch:

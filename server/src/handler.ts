@@ -59,13 +59,13 @@ export function healthRoute(version: string): Route {
   }
 }
 
-/** The path alone: the query string is cut off and never kept or logged. */
 const SITE_ALLOW = 'GET, HEAD'
 
 function isApiPath(path: string): boolean {
   return path === '/api' || path.startsWith('/api/')
 }
 
+/** The path alone: the query string is cut off and never kept or logged. */
 function pathOf(url: string | undefined): string {
   const raw = url ?? ''
   const end = raw.search(/[?#]/)
