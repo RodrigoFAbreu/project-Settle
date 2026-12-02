@@ -9299,7 +9299,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "AWAITING_FUNCTIONAL_REVIEW",
       "plan_revision": 1,
       "implementation_revision": 2,
       "functional_review_round": null,
@@ -9408,7 +9408,186 @@
           "workflow_release": "2.29.10"
         }
       },
-      "technical_approval": null,
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+        "approved_review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+        "review_content_manifest": [
+          {
+            "path": ".github/workflows/build-and-publish.yml",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a4dfc1f495cf601be6ac40fb295acaf4bea6fcb8"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "exists": true,
+            "mode": "100644",
+            "blob": "5f4d9249e564ab988f3f653f27264baf2df01328"
+          },
+          {
+            "path": "container/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "0095e6571ccd9f89f4367339b03a42fbb09f029c"
+          },
+          {
+            "path": "container/server/Dockerfile",
+            "exists": true,
+            "mode": "100644",
+            "blob": "bc5cf1c36323f3baf8d17810d1051e9ac967db1c"
+          },
+          {
+            "path": "container/server/make-context.sh",
+            "exists": true,
+            "mode": "100755",
+            "blob": "f40d86dc2ffc2c0b84bf35722d6ae512d1b08934"
+          },
+          {
+            "path": "container/server/smoke-test.sh",
+            "exists": true,
+            "mode": "100755",
+            "blob": "4e26f28fcea746900452d3cb28e1f89db892663e"
+          },
+          {
+            "path": "docs/ai-workflow/registry/ss-05-server-image-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "340a66cc00b525be32d5ba85e185ee9bc96c5a2f"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "182de2d2d593e6c1de45d5b7e86e57b974d5b7e4"
+          },
+          {
+            "path": "server/src/config.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "16fb4b5683b7efcc2b334e169c79e1d26425704b"
+          },
+          {
+            "path": "server/src/config.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f2dcb96b90c0fd0fcefd2f8987cc604c67fe29d5"
+          },
+          {
+            "path": "server/src/handler.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "66abf9941f13ddcd25b7708efc7b276bee3ba9de"
+          },
+          {
+            "path": "server/src/handler.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "59fb67de59ae448bd9adb146a30ed3d407da7a1f"
+          },
+          {
+            "path": "server/src/main.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "828b64fefd68cc99c560c319af208bcd0c28b2aa"
+          },
+          {
+            "path": "server/src/main.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "93ecb44b02498f411f5588d7a39f19889fd33f26"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "83c3794349ea3f98099d74fd198612e3a6e7976b"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "41682aacd54bd24120e5365f5856524eabd1a645"
+          },
+          {
+            "path": "server/src/site.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "50446b393016cc93a9c08941580b882b13f1f223"
+          },
+          {
+            "path": "server/src/site.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "1e4b47796f8a57b2ef17eb35363de01ed9e21b21"
+          }
+        ],
+        "reviewed_content_commit": "947b6b59866162243042058d0933dd8012b09938",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-02T00:37:10Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "ledger": {
+              "local": {
+                "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "77bf4c495dbc50a610d8a6d36a7e82eff9b068cafade015831cce4aaace827f9",
+                "ledger_entry_sha256": "68ba896b5a8291a6818fa844c29956088697f38b34765ee5038a1c32be75ca57",
+                "run_ref": "session:local /home/rodrigo/Workspace/project-Settle/.ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "6616f9ab1617c6772f5311de3c8f8b4710909533b9dfb771f8e1a0cde0c192af",
+                "ledger_entry_sha256": "c3a4941e366bbb2c0e459e4436d06a46048c4c27dada40a82a1b0609932bdd59",
+                "run_ref": "codex:20261202T003450Z-f17228f1",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-02T00:37:10Z",
+          "workflow_release": "2.29.10"
+        }
+      },
       "technical_review_block_pins": [],
       "plan_review_stages": {
         "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
@@ -9439,12 +9618,12 @@
           "external": 2
         },
         "implementation": {
-          "local": 1,
-          "external": 1
+          "local": 2,
+          "external": 2
         }
       },
-      "state_revision": 18,
-      "last_transition": "2026-12-02T00:31:38Z",
+      "state_revision": 21,
+      "last_transition": "2026-12-02T00:37:10Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -9572,23 +9751,59 @@
               "at": "2026-12-02T00:26:37Z"
             }
           ]
+        },
+        "F-6c1bd33acc58": {
+          "digest": "6c1bd33acc582a88f6e71418d0a6b8abfbc10136f826660f5b3f626cb87e3898",
+          "text": "**O1 — A percent-encoded `/api` path reaches the SPA fallback.** `isApiPath` in `server/src/handler.ts` tests the raw path, while `site.ts` decodes it. `GET /%61pi/nope` therefore returns `index.html` with 200 instead of the JSON 404, which goes against routing rule 2 of the plan. I confirmed this against the built image. A browser or API client never sends that form, so a user would not see it. A possible fix is to decode the path, or apply the API test to the site's decoded segments.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 2,
+              "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:34:13Z"
+            }
+          ]
+        },
+        "F-3d1093dc0ead": {
+          "digest": "3d1093dc0ead4a482b11f664e4b1416127f993b1a21ae1f8231f1ab41aa719cc",
+          "text": "**O2 — The smoke test expects `.map` files as `application/json`, but the server answers `application/octet-stream`.** `container/server/smoke-test.sh` lists `[map]=application/json`, but `TYPES` in `site.ts` has no `map` entry, and nginx's `mime.types` has none either. The build emits no source maps today, so nothing fails. If one ships, the smoke test fails loudly. It does not fail silently. A possible fix is to drop the entry, or add `map` to both lists.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 2,
+              "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:34:13Z"
+            }
+          ]
         }
       },
       "consumed_plan_review_content_ids": [
         "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63"
       ],
       "implementation_review_stages": {
-        "review_content_id": "192226927579043c25f32c99ce667243512ae6d2922468216744d6595990fbdb",
+        "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
         "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
-          "bundle_id": "4ca80103dea882d0b172fa1d901aca96d7186d725cbefc8ea425d8487dda862f",
+          "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
           "verdict": "APPROVE",
-          "round": 1,
-          "completed_at": "2026-12-02T00:26:37Z",
-          "verdict_sha256": "025ece2db1628420fc5d75dc823d079bbf94e264c5e55039407a3b325839d035",
-          "run_ref": "session:local .ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+          "round": 2,
+          "completed_at": "2026-12-02T00:34:13Z",
+          "verdict_sha256": "77bf4c495dbc50a610d8a6d36a7e82eff9b068cafade015831cce4aaace827f9",
+          "run_ref": "session:local /home/rodrigo/Workspace/project-Settle/.ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
           "reviewer_model": "anthropic/claude-opus-5-5"
         },
-        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": null
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:36:15Z",
+          "verdict_sha256": "6616f9ab1617c6772f5311de3c8f8b4710909533b9dfb771f8e1a0cde0c192af",
+          "run_ref": "codex:20261202T003450Z-f17228f1",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
       }
     }
   },
