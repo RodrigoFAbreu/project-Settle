@@ -1,5 +1,16 @@
 # Active Milestone
 
+## In progress: ss-05-server-image — Publish the Settle server image
+
+Two checkpoints (plan: `docs/milestones/ss-05-server-image-PLAN.md`).
+
+- **CP1 (complete):** the server serves the built site when `SITE_DIR` is set
+  (`server/src/site.ts`, routing in `handler.ts`, start-up check in `server.ts`,
+  `main.ts` exits 1 naming `SITE_DIR`). From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass (76 tests). A `console.log(req.url)` in
+  `site.ts` made the privacy test fail and was reverted.
+- **CP2:** pending (image, smoke test, publication).
+
 ## Last completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
 
 M5.5 slice 4. A `server/` package (Node 24 standard library, no runtime

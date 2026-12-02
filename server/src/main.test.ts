@@ -1,5 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -93,5 +96,35 @@ describe('main', () => {
     expect(Date.now() - t).toBeLessThan(5000)
     expect(child.out()).not.toContain(MARKER)
     socket.destroy()
+  })
+
+  it('serves the site and the API with SITE_DIR set, and exits 0 on SIGTERM', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'settle-main-'))
+    try {
+      await writeFile(join(dir, 'index.html'), '<p>site</p>')
+      const child = start({ PORT: '0', SITE_DIR: dir })
+      const port = await listeningPort(child)
+      expect(await (await fetch(`http://127.0.0.1:${port}/`)).text()).toBe(
+        '<p>site</p>',
+      )
+      const health = await fetch(`http://127.0.0.1:${port}/api/health`)
+      expect(health.status).toBe(200)
+      child.proc.kill('SIGTERM')
+      expect(await child.exited).toBe(0)
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('exits 1 naming SITE_DIR when it has no index.html', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'settle-main-'))
+    try {
+      const child = start({ PORT: '0', SITE_DIR: dir })
+      expect(await child.exited).toBe(1)
+      expect(child.err()).toContain('SITE_DIR')
+      expect(child.out() + child.err()).not.toContain(MARKER)
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })
