@@ -112,7 +112,16 @@ M5.5 slice 6. Three checkpoints (plan: `docs/milestones/ss-06-db-schema-PLAN.md`
   runtime dependency. From `server/`, `typecheck`, `lint`, `format:check` and
   `npm test` pass against PostgreSQL 17 (94 tests; 8 pass and 9 are skipped
   without `TEST_DATABASE_URL`).
-- **CP2:** schema version 1 and the record mapping — not started.
+- **CP2 (complete):** schema version 1 (`server/src/db/schema.ts`: households,
+  members, expenses, settlements, each with `v` and a server-owned `rev`; the
+  household is the only foreign key, `ON DELETE CASCADE`), `STEPS = [schemaV1]`,
+  and the row mapping (`records.ts`: `…ToRow`/`…FromRow` through the shared
+  readers, `RecordError`, `StoredRecordError`). `connect.ts` now parses `jsonb`.
+  `v1.json` and `v2.json` read back equal; `upgrade.test.ts` is the upgrade
+  check (a successful step 2, and a failed one rolled back in full). Both
+  deliberate breaks (`split` as `text`, no cascade on `settlements`) fail the
+  intended tests. The `migrate` script, missing from CP1's `package.json`, is
+  added. From `server/`, the four checks pass against PostgreSQL 17 (105 tests).
 - **CP3:** PostgreSQL in CI and the documentation — not started.
 
 ## Next action

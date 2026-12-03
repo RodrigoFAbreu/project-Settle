@@ -1,4 +1,5 @@
 import type { Client } from './connect.ts'
+import { schemaV1 } from './schema.ts'
 
 export interface Step {
   /** 1, 2, 3, ... with no gaps or repeats. */
@@ -26,7 +27,7 @@ export class StepFailedError extends MigrationError {
 }
 
 /** The production list. Each later schema change is one more step. */
-export const STEPS: readonly Step[] = []
+export const STEPS: readonly Step[] = [schemaV1]
 
 /** Arbitrary, but the same for every instance of the server. */
 const LOCK_KEY = 7352001

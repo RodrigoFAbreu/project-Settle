@@ -48,7 +48,7 @@ describe('migrate-cli without a database', () => {
 
 describe.skipIf(!databaseAvailable)('migrate-cli', () => {
   it('exits 0 and logs a line per step, and nothing the second time', () =>
-    withTestSchema(async (_client, schema) => {
+    withTestSchema(async (client, schema) => {
       const env = { DATABASE_URL: urlForSchema(schema) }
       const first = await run(env)
       expect(first.err).toBe('')
@@ -56,6 +56,19 @@ describe.skipIf(!databaseAvailable)('migrate-cli', () => {
       const lines = first.out.trim().split('\n')
       const last = JSON.parse(lines.at(-1) as string) as { msg: string }
       expect(last.msg).toBe('migrations complete')
+      expect(lines).toHaveLength(2)
+      const tables = await client.query<{ table_name: string }>(
+        `SELECT table_name FROM information_schema.tables
+         WHERE table_schema = $1 ORDER BY table_name`,
+        [schema],
+      )
+      expect(tables.rows.map((r) => r.table_name)).toEqual([
+        'expenses',
+        'households',
+        'members',
+        'schema_migrations',
+        'settlements',
+      ])
       const second = await run(env)
       expect(second.code).toBe(0)
       expect(second.out).not.toContain('applied migration')

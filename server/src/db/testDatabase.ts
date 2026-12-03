@@ -1,5 +1,22 @@
 import { randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { connect, type Client } from './connect.ts'
+import type {
+  Expense,
+  Household,
+  Member,
+  Settlement,
+} from '../../../shared/src/household.ts'
+import {
+  EXPENSE_INSERT,
+  HOUSEHOLD_INSERT,
+  MEMBER_INSERT,
+  SETTLEMENT_INSERT,
+  expenseToRow,
+  householdToRow,
+  memberToRow,
+  settlementToRow,
+} from './records.ts'
 
 const url = process.env.TEST_DATABASE_URL
 const required = process.env.SETTLE_REQUIRE_DB === '1'
@@ -45,4 +62,43 @@ export async function withTestSchema(
       .catch(() => undefined)
     await Promise.all(opened.map((c) => c.end().catch(() => undefined)))
   }
+}
+
+const FIXTURES = '../../../app/src/data/fixtures/'
+
+export interface Fixture {
+  households: Household[]
+  members: Member[]
+  expenses: Expense[]
+  settlements: Settlement[]
+}
+
+/** The app's frozen raw records (`v1.json`, `v2.json`); `_comment` is skipped. */
+export function readFixture(name: 'v1' | 'v2'): Fixture {
+  const raw = JSON.parse(
+    readFileSync(new URL(`${FIXTURES}${name}.json`, import.meta.url), 'utf8'),
+  ) as Partial<Fixture>
+  return {
+    households: raw.households ?? [],
+    members: raw.members ?? [],
+    expenses: raw.expenses ?? [],
+    settlements: raw.settlements ?? [],
+  }
+}
+
+/** Inserts every record of a fixture at `rev` 1, parents first. */
+export async function loadFixture(
+  client: Client,
+  name: 'v1' | 'v2',
+): Promise<Fixture> {
+  const fixture = readFixture(name)
+  for (const r of fixture.households)
+    await client.query(HOUSEHOLD_INSERT, householdToRow(r, 1))
+  for (const r of fixture.members)
+    await client.query(MEMBER_INSERT, memberToRow(r, 1))
+  for (const r of fixture.expenses)
+    await client.query(EXPENSE_INSERT, expenseToRow(r, 1))
+  for (const r of fixture.settlements)
+    await client.query(SETTLEMENT_INSERT, settlementToRow(r, 1))
+  return fixture
 }
