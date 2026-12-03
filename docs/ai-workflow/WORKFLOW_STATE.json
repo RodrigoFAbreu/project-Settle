@@ -10062,12 +10062,12 @@
       "registry_path": "docs/ai-workflow/registry/ss-06-db-schema-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-06-db-schema-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "SELF_REVIEWING_IMPLEMENTATION",
+      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
       "plan_revision": 2,
-      "implementation_revision": null,
+      "implementation_revision": 1,
       "functional_review_round": null,
       "base_commit": "9fb490566c92f23d22ab55f93bc349d7dcf5d4ea",
-      "reviewed_implementation_head": null,
+      "reviewed_implementation_head": "52a025559042e91a1e575762d9e970b4e028c337",
       "current_checkpoint_id": null,
       "last_completed_checkpoint_id": "CP3",
       "checkpoints": {
@@ -10210,8 +10210,8 @@
           "external": 0
         }
       },
-      "state_revision": 16,
-      "last_transition": "2026-12-03T03:01:05Z",
+      "state_revision": 17,
+      "last_transition": "2026-12-03T03:05:37Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
