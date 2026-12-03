@@ -3,8 +3,9 @@
 The server side of Settle (ADR 0007): TypeScript on Node 24 with the standard
 library only, importing the record code in `../shared/` by relative path.
 This is the skeleton: it starts, answers `GET /api/health`, logs without ever
-logging data, and stops cleanly. No database, ledger route or authentication
-yet.
+logging data, and stops cleanly. It has the PostgreSQL schema and a migration
+command, but no ledger route or authentication yet, and the server does not
+connect to a database when it starts.
 
 ```sh
 npm ci
@@ -19,9 +20,64 @@ Read once, in `src/config.ts`. An unset or empty variable counts as unset.
 | Variable         | Default     | Meaning                                             |
 | ---------------- | ----------- | --------------------------------------------------- |
 | `PORT`           | `3000`      | A whole number from 0 to 65535 (0: any free port).  |
-| `DATABASE_URL`   | none        | Read and kept, not used yet. Never logged.          |
+| `DATABASE_URL`   | none        | Read by `npm run migrate`. Never logged.            |
 | `SETTLE_VERSION` | `0.0.0-dev` | Reported by `/api/health`; the image sets it later. |
 | `SITE_DIR`       | none        | The built site's directory; see Serving the site.   |
+
+## Database
+
+PostgreSQL holds the ledger (ADR 0007). The code that imports `pg` lives under
+`src/db/`; `main.ts` does not import it, and the image has no `pg` yet, so the
+running server and the image are unchanged until the first slice that connects
+at start-up.
+
+| File                    | Holds                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| `src/db/connect.ts`     | Opens a `pg` client; date, timestamp and integer type parsers |
+| `src/db/migrate.ts`     | The runner, `migrate(client, steps)`, and the list `STEPS`    |
+| `src/db/schema.ts`      | Schema version 1: the four tables                             |
+| `src/db/records.ts`     | Row-to-record mapping, through the shared readers             |
+| `src/db/migrate-cli.ts` | The `npm run migrate` command                                 |
+
+Every table has `v`, the record's format version, and `rev`, the server-owned
+counter that starts at 1. `rev` is not part of the record the shared readers
+produce; the mapping returns it beside the record.
+
+### The migration runner
+
+`migrate` runs in one transaction: it takes an advisory lock (two instances
+starting together run each step once), creates `schema_migrations` if absent,
+and applies every step above the database's highest version, recording each. An
+error rolls the whole run back. A database **newer than the list** (a version
+with no step) is refused with a `MigrationError` and left unchanged. The list is
+checked first: versions are 1, 2, 3, ... with no gaps and each step has a name.
+
+```sh
+DATABASE_URL=postgres://user:password@host:5432/settle npm run migrate
+```
+
+It logs one line per applied step and exits 0; a missing `DATABASE_URL` or a
+failed run exits 1. The URL carries a password and is never printed.
+
+### Database tests
+
+`TEST_DATABASE_URL` names a PostgreSQL for the tests; each test gets its own
+schema. To run one locally:
+
+```sh
+docker run --rm -d -p 5432:5432 -e POSTGRES_PASSWORD=settle postgres:17-alpine
+TEST_DATABASE_URL=postgres://postgres:settle@localhost:5432/postgres npm test
+```
+
+Without `TEST_DATABASE_URL` the database tests are reported skipped. With
+`SETTLE_REQUIRE_DB=1` an unset variable fails the run instead; CI sets it, so a
+mis-wired service cannot turn the tests into a silent pass.
+
+### Changing the schema
+
+A fresh install runs every step, so it never exercises an upgrade. Any later
+change to the tables is a new numbered step in `STEPS` plus an upgrade check
+against the previous version's data; `src/db/upgrade.test.ts` is the pattern.
 
 ## Serving the site
 

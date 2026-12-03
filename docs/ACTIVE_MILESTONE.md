@@ -122,7 +122,16 @@ M5.5 slice 6. Three checkpoints (plan: `docs/milestones/ss-06-db-schema-PLAN.md`
   deliberate breaks (`split` as `text`, no cascade on `settlements`) fail the
   intended tests. The `migrate` script, missing from CP1's `package.json`, is
   added. From `server/`, the four checks pass against PostgreSQL 17 (105 tests).
-- **CP3:** PostgreSQL in CI and the documentation — not started.
+- **CP3 (complete):** the `server` job in `.github/workflows/tests.yml` gains a
+  `postgres:17-alpine` service with `TEST_DATABASE_URL` and
+  `SETTLE_REQUIRE_DB: '1'`; `server/README.md` documents the layout, the
+  `rev`/`v` split, the runner's contract, `npm run migrate`, running the
+  database tests, and the rule that a schema change is a new step with an
+  upgrade check. The workflow file parses as YAML; `tests.yml` classifies
+  `protected` and `ci.yml` `excluded`. Locally, `SETTLE_REQUIRE_DB=1` without
+  `TEST_DATABASE_URL` fails `npm test`, and without it the database tests are
+  skipped. The service container itself is first exercised by the pull
+  request's `Server (checks)` job; no PostgreSQL ran in this checkpoint.
 
 ## Next action
 
