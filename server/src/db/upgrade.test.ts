@@ -5,18 +5,42 @@
 import { describe, expect, it } from 'vitest'
 import type { Client } from './connect.ts'
 import { migrate, type Step } from './migrate.ts'
+import {
+  EXPENSE_SELECT,
+  HOUSEHOLD_SELECT,
+  MEMBER_SELECT,
+  SETTLEMENT_SELECT,
+  expenseFromRow,
+  householdFromRow,
+  memberFromRow,
+  selectOne,
+  settlementFromRow,
+} from './records.ts'
 import { schemaV1 } from './schema.ts'
 import {
   databaseAvailable,
   loadFixture,
   withTestSchema,
+  type Fixture,
 } from './testDatabase.ts'
 
 const TABLES = ['households', 'members', 'expenses', 'settlements'] as const
 
-async function seed(client: Client): Promise<void> {
+async function seed(client: Client): Promise<Fixture> {
   await migrate(client, [schemaV1])
-  await loadFixture(client, 'v2')
+  return loadFixture(client, 'v2')
+}
+
+/** Reads one row back through the record mapping, as the server will. */
+async function readBack<T>(
+  client: Client,
+  select: string,
+  from: (row: Record<string, unknown>) => { record: T; rev: number },
+  id: string,
+): Promise<{ record: T; rev: number }> {
+  const row = await selectOne(client, select, id)
+  expect(row).not.toBeNull()
+  return from(row as Record<string, unknown>)
 }
 
 /** The schema, `schema_migrations` and every row, for before/after equality. */
@@ -43,7 +67,7 @@ async function snapshot(client: Client) {
 describe.skipIf(!databaseAvailable)('upgrading a database at version 1', () => {
   it('applies a pending step and keeps every row', () =>
     withTestSchema(async (client) => {
-      await seed(client)
+      const fixture = await seed(client)
       const before = await snapshot(client)
       const step2: Step = {
         version: 2,
@@ -70,6 +94,30 @@ describe.skipIf(!databaseAvailable)('upgrading a database at version 1', () => {
         before.columns,
       )
       expect(after.migrations.map((m) => m.version)).toEqual([1, 2])
+      // Every row still reads back as its record; only the rewrite shows.
+      for (const r of fixture.households) {
+        expect(
+          await readBack(client, HOUSEHOLD_SELECT, householdFromRow, r.id),
+        ).toEqual({ record: r, rev: 1 })
+      }
+      for (const r of fixture.members) {
+        expect(
+          await readBack(client, MEMBER_SELECT, memberFromRow, r.id),
+        ).toEqual({ record: r, rev: 1 })
+      }
+      for (const r of fixture.expenses) {
+        expect(
+          await readBack(client, EXPENSE_SELECT, expenseFromRow, r.id),
+        ).toEqual({
+          record: { ...r, description: `${r.description}!` },
+          rev: 1,
+        })
+      }
+      for (const r of fixture.settlements) {
+        expect(
+          await readBack(client, SETTLEMENT_SELECT, settlementFromRow, r.id),
+        ).toEqual({ record: r, rev: 1 })
+      }
     }))
 
   it('rolls a failed step back completely', () =>

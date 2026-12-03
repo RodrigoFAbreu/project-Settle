@@ -6,7 +6,11 @@ import {
   StepFailedError,
   type Step,
 } from './migrate.ts'
-import { databaseAvailable, withTestSchema } from './testDatabase.ts'
+import {
+  databaseAvailable,
+  urlForSchema,
+  withTestSchema,
+} from './testDatabase.ts'
 
 const table = (version: number, name: string): Step => ({
   version,
@@ -83,6 +87,33 @@ describe.skipIf(!databaseAvailable)('database types', () => {
         i: 7,
         s: 3,
       })
+    }))
+
+  it('reads ISO text even when the session asks for another DateStyle', () =>
+    withTestSchema(async (_client, schema) => {
+      // A connection string (or a server default) asking for SQL style: the
+      // client still pins ISO, so the parsers above get the text they read.
+      const url = new URL(urlForSchema(schema))
+      url.searchParams.set('options', '-c DateStyle=SQL,DMY')
+      const client = await connect(url.toString())
+      try {
+        const { rows } = await client.query<Record<string, unknown>>(
+          `SELECT '2026-03-01'::date AS d,
+                  '2026-03-01T10:00:00.5Z'::timestamptz AS t`,
+        )
+        expect(rows[0]).toEqual({
+          d: '2026-03-01',
+          t: '2026-03-01T10:00:00.500Z',
+        })
+        // The option did reach the server: RESET returns to it.
+        await client.query('RESET DateStyle')
+        const shown = await client.query<{ DateStyle: string }>(
+          'SHOW DateStyle',
+        )
+        expect(shown.rows[0]?.DateStyle).toBe('SQL, DMY')
+      } finally {
+        await client.end()
+      }
     }))
 })
 
@@ -175,9 +206,28 @@ describe.skipIf(!databaseAvailable)('migrate', () => {
       expect(rows).toHaveLength(1)
     }))
 
-  it('connects with the typed client', async () => {
-    // connect() itself is exercised by every test above; this checks that a
-    // refused connection rejects instead of hanging.
+  it('applies each step once when two runs start together under REPEATABLE READ', () =>
+    withTestSchema(async (client, _schema, open) => {
+      // A database whose default isolation is stricter than READ COMMITTED:
+      // the run that waits for the lock must still see the other's steps.
+      const other = await open()
+      for (const c of [client, other]) {
+        await c.query("SET default_transaction_isolation TO 'repeatable read'")
+      }
+      const [one, two] = await Promise.all([
+        migrate(client, [A, B]),
+        migrate(other, [A, B]),
+      ])
+      expect([one, two].sort((x, y) => y.length - x.length)).toEqual([
+        [1, 2],
+        [],
+      ])
+    }))
+})
+
+describe('connect', () => {
+  it('rejects a refused connection instead of hanging', async () => {
+    // Needs no database: nothing listens on port 1.
     await expect(
       connect('postgres://u:p@127.0.0.1:1/none'),
     ).rejects.toBeInstanceOf(Error)

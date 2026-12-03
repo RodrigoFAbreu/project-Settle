@@ -43,9 +43,19 @@ const types = {
   },
 }
 
-/** Opens a connected client. The caller ends it. */
+/**
+ * Opens a connected client. The caller ends it. The session's `DateStyle` is
+ * pinned to ISO, because a `date` and a `timestamptz` are sent as text in that
+ * style and the parsers above read only ISO, whatever the server's default.
+ */
 export async function connect(connectionString: string): Promise<Client> {
   const client = new pg.Client({ connectionString, types })
   await client.connect()
+  try {
+    await client.query("SET DateStyle TO 'ISO, MDY'")
+  } catch (error) {
+    await client.end().catch(() => undefined)
+    throw error
+  }
   return client
 }

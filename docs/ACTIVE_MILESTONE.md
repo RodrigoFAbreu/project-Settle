@@ -132,6 +132,13 @@ M5.5 slice 6. Three checkpoints (plan: `docs/milestones/ss-06-db-schema-PLAN.md`
   `TEST_DATABASE_URL` fails `npm test`, and without it the database tests are
   skipped. The service container itself is first exercised by the pull
   request's `Server (checks)` job; no PostgreSQL ran in this checkpoint.
+- **Self-review (complete):** three of the plan reviewers' optional findings
+  fixed. `connect` pins `DateStyle` to ISO (a server or URL asking for SQL
+  style no longer breaks every date and timestamp read), `migrate` begins
+  `ISOLATION LEVEL READ COMMITTED` (two runs under a `repeatable read` default
+  no longer fail the waiting one), and `upgrade.test.ts` reads every row back
+  through the mapping after step 2. Each new test fails without its fix. From
+  `server/`, the four checks pass against PostgreSQL 17.
 
 ## Next action
 

@@ -56,6 +56,7 @@ async function rollback(client: Client): Promise<void> {
 /**
  * Applies every step above the database's version, in one transaction, and
  * returns the versions it applied. Two runs at once apply each step once.
+ * Steps run on the given client inside that transaction and must not commit.
  */
 export async function migrate(
   client: Client,
@@ -64,7 +65,10 @@ export async function migrate(
   check(steps)
   const applied: number[] = []
   let running: Step | undefined
-  await client.query('BEGIN')
+  // READ COMMITTED whatever the database's default: a run that waited for the
+  // lock must see the steps the other run committed, so each statement after
+  // the lock needs a fresh snapshot.
+  await client.query('BEGIN ISOLATION LEVEL READ COMMITTED')
   try {
     await client.query('SELECT pg_advisory_xact_lock($1)', [LOCK_KEY])
     await client.query(

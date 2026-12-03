@@ -39,6 +39,10 @@ at start-up.
 | `src/db/records.ts`     | Row-to-record mapping, through the shared readers             |
 | `src/db/migrate-cli.ts` | The `npm run migrate` command                                 |
 
+`connect` pins the session's `DateStyle` to ISO, so dates and timestamps read
+the same whatever the server's default, and `migrate` runs at READ COMMITTED
+whatever the database's default isolation.
+
 Every table has `v`, the record's format version, and `rev`, the server-owned
 counter that starts at 1. `rev` is not part of the record the shared readers
 produce; the mapping returns it beside the record.
