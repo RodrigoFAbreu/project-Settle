@@ -1,27 +1,23 @@
 # Active Milestone
 
-## In progress: ss-05-server-image — Publish the Settle server image
+## Last completed: ss-05-server-image — Publish the Settle server image
 
-Two checkpoints (plan: `docs/milestones/ss-05-server-image-PLAN.md`).
+M5.5 slice 5. The Node server serves the built site when `SITE_DIR` is set
+(`server/src/site.ts`, routing in `handler.ts`, start-up check in `server.ts`),
+and a `settle-server` image (`container/server/`) is built, smoke-tested and
+published beside the static image (`tests.yml`, `build-and-publish.yml`, the
+`images` input). Two checkpoints. Accepted on 2026-12-03, by policy.
 
-- **CP1 (complete):** the server serves the built site when `SITE_DIR` is set
-  (`server/src/site.ts`, routing in `handler.ts`, start-up check in `server.ts`,
-  `main.ts` exits 1 naming `SITE_DIR`). From `server/`, `typecheck`, `lint`,
-  `format:check` and `npm test` pass (76 tests). A `console.log(req.url)` in
-  `site.ts` made the privacy test fail and was reverted.
-- **CP2 (complete):** `container/server/` (Dockerfile, `make-context.sh`,
-  `smoke-test.sh`); `tests.yml`'s `image` job also builds and smoke-tests the
-  server image; `build-and-publish.yml` gains `server-image`, `server-latest`
-  and the `images` input; `container/README.md` has a "Server image" section.
-  Verified locally on amd64 (this host cannot run ARM64): the image builds and
-  the smoke test passes over all 88 release files; each of three deliberate
-  breaks (a dropped release file, fallback for a missing `/assets/` file, no
-  `/app/package.json`) fails the check the plan names. `shellcheck` is clean on
-  the three scripts and both workflows parse. The ARM64 build, the push and the
-  promotion are first exercised by the pull request's `Image` job and the first
-  release.
+- **Verification:** seven functional flows passed; PR #20 checks are green.
+  The ARM64 build, the push and the promotion are first exercised by the
+  pull request's `Image` job and the first release.
+- **Optional findings:** eight. Four fixed, four dropped with reasons (the
+  percent-encoded and double-slash `/api` paths reaching the site fallback, the
+  unused `.map` type, the free-string `images` input). See
+  `docs/milestones/completed/ss-05-server-image-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-05-server-image-PLAN.md`.
 
-## Last completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
+## Previously completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
 
 M5.5 slice 4. A `server/` package (Node 24 standard library, no runtime
 dependencies) that starts, answers `GET /api/health`, logs without logging
@@ -107,8 +103,8 @@ No app code changes. Accepted on 2026-11-22.
 
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-05-server-image` (publish the
-server image). M5.5 is cut into slices (`ss-01` to
+`/milestone-plan` takes the next backlog item: `ss-06-db-schema` (add the
+PostgreSQL schema and migration runner). M5.5 is cut into slices (`ss-01` to
 `ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them in order, each
 is one milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops
 work, not a Controller item.
@@ -198,8 +194,8 @@ None.
 
 ## Active plan
 
-None. The last plan, `ss-04-server-skeleton`'s, is archived at
-`docs/milestones/completed/ss-04-server-skeleton-PLAN.md`.
+None. The last plan, `ss-05-server-image`'s, is archived at
+`docs/milestones/completed/ss-05-server-image-PLAN.md`.
 
 ## Functional review checklist
 
