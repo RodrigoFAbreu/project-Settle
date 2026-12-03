@@ -238,83 +238,65 @@ None. The last plan, `ss-05-server-image`'s, is archived at
 
 ## Functional review checklist
 
-Item `ss-05-server-image` (the Node server serves the built site when `SITE_DIR`
-is set; a `settle-server` image and its smoke test; the image job in `tests.yml`;
-`server-image`/`server-latest` and the `images` input in
-`build-and-publish.yml`). `app/`, `shared/`, the release scripts and the static
-image are unchanged. Flows 1-5 run offline on `127.0.0.1`, with no `gh`,
-`claude`, `codex` or `ssh`, and write nothing inside the clone. Flow 6 needs
-Docker and flow 7 is read-only.
+Item `ss-06-db-schema` (the server's PostgreSQL schema, a migration runner,
+`npm run migrate`, the row mapping, and a PostgreSQL service in the `server` CI
+job). Nothing changes in the app or the running server: `app/`, `shared/`,
+`container/`, the release scripts and `server/src/main.ts` are untouched.
+Flows 1-3 and 6 run offline with no database, `gh`, `claude`, `codex` or `ssh`,
+and write nothing inside the clone. Flows 4 and 5 need a PostgreSQL.
 
-**Setup:** branch `feature/ss-05-server-image`, clean tree, Node 24. `server/`
-needs `server/node_modules` (`npm ci` once, or already present). The built site
-is `app/dist/` (it has `index.html`, `assets/`, `vendor/`, `icons/`); if it is
-missing, `npm run build` in `app/`. Keep logs
-and scratch files outside the clone (for example `$TMPDIR`).
+**Setup:** branch `feature/ss-06-db-schema`, clean tree, Node 24,
+`server/node_modules` present (`npm ci` in `server/` once). Keep logs and
+scratch files outside the clone (for example `$TMPDIR`). For flows 4 and 5 start
+a throwaway PostgreSQL, for example `docker run --rm -d -p 5432:5432 -e
+POSTGRES_PASSWORD=settle postgres:17-alpine`.
 
-**Test data:** none beyond `app/dist/`. Use `PORT=0` and read the port from the
-`listening` log line. In a scratch directory make a tiny site if `app/dist/` is
-not available: `index.html` plus `assets/a.js`.
+**Test data:** none to seed. The tests load the app's frozen `v1.json` and
+`v2.json` fixtures themselves, each in its own schema. For flow 5 use a scratch
+database (`createdb` or `CREATE DATABASE settle_review`).
 
 **Flows**
 
-1. **Automated checks.** In `server/`: `npm run typecheck`, `lint`,
-   `format:check`, `npm test`. Expected: all pass; 77 tests in 7 files.
-2. **No `SITE_DIR`: unchanged from ss-04.** `PORT=0 npm start`; `GET /api/health`
-   is `200 {"status":"ok","version":"0.0.0-dev"}`; `GET /` is
-   `404 {"error":"not_found"}`. An empty `SITE_DIR=` counts as unset.
-3. **Serves the site.** `SITE_DIR=<repo>/app/dist PORT=0 npm start`.
-   - `GET /` is 200 `text/html`, `Cache-Control: no-cache`, with an `ETag`, the
-     three headers `X-Content-Type-Options: nosniff`, `Referrer-Policy:
-     no-referrer`, `X-Frame-Options: DENY`, and the body equal byte for byte to
-     `app/dist/index.html` (`cmp`).
-   - `GET /bills/some/deep/route` gives the same `index.html` with 200.
-   - A real file such as `/assets/<hashed>.js` gives its bytes, a
-     `text/javascript` type and `Cache-Control: public, max-age=31536000,
-     immutable`; `HEAD` gives the same headers and no body.
-   - `/vendor/ort/ort-wasm-simd-threaded.wasm` is `application/wasm`;
-     `/manifest.webmanifest` is `application/manifest+json`.
-   - `If-None-Match: <ETag from above>` gives 304 with the security headers.
-4. **Missing build output and the API.** `/assets/nope.js`, `/vendor/nope.wasm`,
-   `/icons/nope.png` and a directory (`/assets/`) are 404 with a non-HTML body.
-   `/api/nope` and `/api` are the JSON 404, never `index.html`; `POST
-   /api/health` is 405 with `Allow: GET`; `POST /` is 405 with `Allow: GET, HEAD`.
-5. **Safety and bad start-up.**
-   - `curl --path-as-is` to `/../etc/passwd`, `/%2e%2e/etc/passwd`,
-     `/a/../../x`, `/%00` and `/%E0%A4%A` never returns a file outside the site
-     (404). A symlink inside a scratch site pointing outside it is 404 under
-     `/`, `/assets/`, `/vendor/` and `/icons/` alike.
-   - A request with `SENTINEL` in its path and query leaves 0 matches in the log;
-     each site line has `route":"site"` and no URL.
-   - `SITE_DIR=<dir without index.html>` exits 1, prints a message naming
-     `SITE_DIR` on stderr and listens on nothing.
-   - `kill -TERM <pid>` logs `shutting down`, `stopped`, exit 0.
-6. **The image (needs Docker; amd64 is enough locally).** Build a release ZIP
-   from `app/dist/` (`cd app/dist && zip -qr $TMPDIR/settle.zip .`), then
-   `container/server/make-context.sh $TMPDIR/ctx $TMPDIR/settle.zip` (refuses a
-   non-empty directory; run it twice to see that), `docker build --build-arg
-   SETTLE_VERSION=0.0.0-test -t settle-server:test $TMPDIR/ctx`, and
-   `container/server/smoke-test.sh settle-server:test $TMPDIR/settle.zip
-   0.0.0-test`. Expected: the build and the smoke test pass ("checked N release
-   files", exit 0), and the container runs as 1000:1000 with a read-only root.
-   The smoke test needs the site to contain the files the Dockerfile checks
-   (notices, licences, both models, the ONNX Runtime WASM); a bare `app/dist/`
-   may lack them, in which case use the release ZIP or the CI one.
-7. **Workflows and the static image (read-only).** `git diff main --
-   container/Dockerfile container/nginx.conf container/smoke-test.sh` is empty.
-   `build-and-publish.yml` has an `images` input (`all`, `settle`,
-   `settle-server`) on both triggers, `server-image` (needs `release`) and
-   `server-latest`; `image` and `latest` run unless `images` is `settle-server`.
-   `tests.yml`'s `image` job also builds and smoke-tests the server image on
-   ARM64. `shellcheck container/server/*.sh` is clean if installed.
+1. **Automated checks, no database.** In `server/`: `npm run typecheck`, `lint`,
+   `format:check`, `npm test`. Expected: all pass; `npm test` reports 88 passed
+   and 19 skipped (11 files, one skipped) with `TEST_DATABASE_URL` unset.
+2. **The guard.** `SETTLE_REQUIRE_DB=1 npm test` with `TEST_DATABASE_URL` unset
+   fails (the database test files error, naming `TEST_DATABASE_URL`) instead of
+   skipping.
+3. **`npm run migrate` without a database.** With `DATABASE_URL` unset it prints
+   `DATABASE_URL is required to migrate` on stderr and exits 1. With
+   `DATABASE_URL=postgres://u:SECRET-PASSWORD-123@127.0.0.1:1/x` it exits 1,
+   prints `could not migrate: ...`, and neither stdout nor stderr contains
+   `SECRET-PASSWORD-123`.
+4. **Database tests (needs PostgreSQL).** `TEST_DATABASE_URL=postgres://postgres:settle@localhost:5432/postgres
+   SETTLE_REQUIRE_DB=1 npm test` in `server/`. Expected: all pass, none skipped
+   (about 107 tests), and no `t_...` schema is left behind afterwards
+   (`\dn` in `psql`).
+5. **`npm run migrate` against a real database (needs PostgreSQL).** With
+   `DATABASE_URL` set to the scratch database:
+   - First run logs `applied migration` (version 1, `create the ledger tables`)
+     then `migrations complete` with `applied` 1, exit 0.
+   - `\dt` shows `households`, `members`, `expenses`, `settlements` and
+     `schema_migrations`; `\d expenses` shows `v smallint NOT NULL`, `rev integer
+     NOT NULL DEFAULT 1`, `split jsonb NOT NULL`, `receipt jsonb`, and the
+     `household_id` foreign key `ON DELETE CASCADE`.
+   - Second run logs no `applied migration` line and `applied` 0, exit 0.
+   - `INSERT INTO schema_migrations (version, name) VALUES (2, 'x')` (check the
+     column names with `\d schema_migrations`) then a third run exits 1 with a
+     message naming versions 2 and 1, and changes nothing.
+6. **Read-only checks.** `git diff main -- container shared app
+   server/src/main.ts` is empty. `.github/workflows/tests.yml`'s `server` job
+   has a `postgres:17-alpine` service with `pg_isready` health options, and the
+   env `TEST_DATABASE_URL` and `SETTLE_REQUIRE_DB: '1'`. `server/README.md` has
+   a "Database" section whose content matches flows 2-5.
 
-**Known limitations / out of scope:** no compression and no `Range` requests
-(a recorded difference from the static image); no database, authentication or
-ledger route; nothing deploys the image (`ss-14`). The ARM64 build, the push to
-`ghcr.io/rodrigofabreu/settle-server`, the promotion of `latest` and the
-package's visibility are proven only by the pull request's `Image` job and the
-first release. In the Controller's sandbox there is no Docker and no network:
-flow 6 is then not run and the pull request's `Image` job is the evidence.
+**Known limitations / out of scope:** no endpoint reads or writes the tables;
+the server does not connect to a database when it starts; the image has no `pg`
+(so `npm run migrate` runs from `server/` only); no pooling, authentication or
+owner column; PostgreSQL deployment is `ss-14`. That the CI service container
+works is proven only by the pull request's `Server (checks)` job. In the
+Controller's sandbox there is no Docker, no PostgreSQL and no network: flows 4
+and 5 are then not run and the pull request's job is the evidence.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is
