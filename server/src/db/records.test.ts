@@ -1,0 +1,206 @@
+import { describe, expect, it } from 'vitest'
+import { migrate, STEPS } from './migrate.ts'
+import {
+  EXPENSE_INSERT,
+  MEMBER_INSERT,
+  SETTLEMENT_INSERT,
+  EXPENSE_SELECT,
+  HOUSEHOLD_SELECT,
+  MEMBER_SELECT,
+  SETTLEMENT_SELECT,
+  RecordError,
+  StoredRecordError,
+  expenseFromRow,
+  expenseToRow,
+  householdFromRow,
+  householdToRow,
+  memberFromRow,
+  memberToRow,
+  selectOne,
+  settlementFromRow,
+  settlementToRow,
+} from './records.ts'
+import {
+  databaseAvailable,
+  loadFixture,
+  readFixture,
+  withTestSchema,
+} from './testDatabase.ts'
+
+describe.skipIf(!databaseAvailable)('records against PostgreSQL', () => {
+  for (const name of ['v1', 'v2'] as const) {
+    it(`reads every ${name}.json record back equal, at rev 1`, () =>
+      withTestSchema(async (client) => {
+        await migrate(client, STEPS)
+        const fixture = await loadFixture(client, name)
+        const read = async <T>(
+          select: string,
+          from: (row: Record<string, unknown>) => { record: T; rev: number },
+          id: string,
+        ) => {
+          const row = await selectOne(client, select, id)
+          expect(row).not.toBeNull()
+          return from(row as Record<string, unknown>)
+        }
+        for (const r of fixture.households) {
+          const got = await read(HOUSEHOLD_SELECT, householdFromRow, r.id)
+          expect(got).toEqual({ record: r, rev: 1 })
+        }
+        for (const r of fixture.members) {
+          const got = await read(MEMBER_SELECT, memberFromRow, r.id)
+          expect(got).toEqual({ record: r, rev: 1 })
+        }
+        for (const r of fixture.expenses) {
+          const got = await read(EXPENSE_SELECT, expenseFromRow, r.id)
+          expect(got).toEqual({ record: r, rev: 1 })
+        }
+        for (const r of fixture.settlements) {
+          const got = await read(SETTLEMENT_SELECT, settlementFromRow, r.id)
+          expect(got).toEqual({ record: r, rev: 1 })
+        }
+      }))
+  }
+
+  it('stores optional fields as NULL and reads them back absent', () =>
+    withTestSchema(async (client) => {
+      await migrate(client, STEPS)
+      await loadFixture(client, 'v2')
+      const { rows } = await client.query(
+        `SELECT
+           (SELECT archived_at FROM households WHERE id = 'h1') AS archived,
+           (SELECT left_on FROM members WHERE id = 'ana') AS left_on,
+           (SELECT receipt FROM expenses WHERE id = 'e1') AS receipt,
+           (SELECT receipt_key FROM expenses WHERE id = 'e1') AS receipt_key,
+           (SELECT note FROM settlements WHERE id = 's1') AS note`,
+      )
+      expect(rows[0]).toEqual({
+        archived: null,
+        left_on: null,
+        receipt: null,
+        receipt_key: null,
+        note: null,
+      })
+      const e1 = expenseFromRow(
+        (await selectOne(client, EXPENSE_SELECT, 'e1')) as Record<
+          string,
+          unknown
+        >,
+      )
+      expect('receipt' in e1.record).toBe(false)
+      expect('receiptKey' in e1.record).toBe(false)
+    }))
+
+  it('keeps the split kinds the fixtures use', () => {
+    const kinds = new Set(readFixture('v2').expenses.map((e) => e.split.kind))
+    expect([...kinds].sort()).toEqual(['equal', 'itemised', 'percent'])
+  })
+
+  it('rejects what the constraints forbid', () =>
+    withTestSchema(async (client) => {
+      await migrate(client, STEPS)
+      const fixture = await loadFixture(client, 'v2')
+      const member = fixture.members[0]!
+      const expense = fixture.expenses[0]!
+      const settlement = fixture.settlements[0]!
+      const orphan = { householdId: 'nope' }
+      const insertMember = (m: typeof member, rev: number) =>
+        client.query(MEMBER_INSERT, memberToRow(m, rev))
+      await expect(
+        insertMember({ ...member, id: 'x1', ...orphan }, 1),
+      ).rejects.toThrow(/foreign key/)
+      await expect(
+        client.query(
+          EXPENSE_INSERT,
+          expenseToRow({ ...expense, id: 'x2', ...orphan }, 1),
+        ),
+      ).rejects.toThrow(/foreign key/)
+      await expect(
+        client.query(
+          SETTLEMENT_INSERT,
+          settlementToRow({ ...settlement, id: 'x3', ...orphan }, 1),
+        ),
+      ).rejects.toThrow(/foreign key/)
+      await expect(insertMember({ ...member, id: 'x4' }, 0)).rejects.toThrow(
+        /rev/,
+      )
+      await expect(insertMember(member, 1)).rejects.toThrow(/duplicate key/)
+    }))
+
+  it("deletes a household's records with it, and no other household's", () =>
+    withTestSchema(async (client) => {
+      await migrate(client, STEPS)
+      await loadFixture(client, 'v2')
+      await client.query(`DELETE FROM households WHERE id = 'h1'`)
+      const count = async (table: string, household: string) =>
+        (
+          await client.query<{ n: number }>(
+            `SELECT count(*)::int AS n FROM ${table} WHERE household_id = $1`,
+            [household],
+          )
+        ).rows[0]?.n
+      for (const table of ['members', 'expenses', 'settlements']) {
+        expect(await count(table, 'h1')).toBe(0)
+      }
+      expect(await count('members', 'h2')).toBe(1)
+    }))
+
+  it('throws StoredRecordError for a stored row the readers reject', () =>
+    withTestSchema(async (client) => {
+      await migrate(client, STEPS)
+      await loadFixture(client, 'v2')
+      const row = async () =>
+        (await selectOne(client, MEMBER_SELECT, 'ana')) as Record<
+          string,
+          unknown
+        >
+      expect(memberFromRow(await row()).rev).toBe(1)
+      await client.query(`UPDATE members SET v = 2 WHERE id = 'ana'`)
+      const bad = await row()
+      expect(() => memberFromRow(bad)).toThrow(StoredRecordError)
+      await client.query(`UPDATE members SET v = 1, name = '' WHERE id = 'ana'`)
+      const empty = await row()
+      expect(() => memberFromRow(empty)).toThrow(StoredRecordError)
+    }))
+})
+
+describe('the row mapping without a database', () => {
+  const household = readFixture('v1').households[0]!
+
+  it('refuses a timestamp that is not toISOString text', () => {
+    expect(() =>
+      householdToRow({ ...household, createdAt: '2026-10-01T10:00:00Z' }, 1),
+    ).toThrow(RecordError)
+    expect(() =>
+      householdToRow({ ...household, updatedAt: 'yesterday' }, 1),
+    ).toThrow(RecordError)
+    expect(() =>
+      householdToRow({ ...household, archivedAt: '2026-10-01' }, 1),
+    ).toThrow(RecordError)
+  })
+
+  it('throws StoredRecordError for a bad row', () => {
+    const good = {
+      v: 1,
+      rev: 1,
+      id: 'h1',
+      name: 'Home',
+      created_at: '2026-10-01T10:00:00.000Z',
+      updated_at: '2026-10-01T10:00:00.000Z',
+      archived_at: null,
+    }
+    expect(householdFromRow(good).rev).toBe(1)
+    expect(() => householdFromRow({ ...good, v: 2 })).toThrow(StoredRecordError)
+    expect(() => householdFromRow({ ...good, name: null })).toThrow(
+      StoredRecordError,
+    )
+    expect(() => householdFromRow({ ...good, name: '   ' })).toThrow(
+      StoredRecordError,
+    )
+    expect(() => householdFromRow({ ...good, rev: null })).toThrow(
+      StoredRecordError,
+    )
+    const fixture = readFixture('v1')
+    expect(settlementToRow).toBeTypeOf('function')
+    expect(expenseToRow(fixture.expenses[0]!, 1)).toHaveLength(13)
+  })
+})
