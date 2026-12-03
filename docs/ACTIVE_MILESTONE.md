@@ -101,6 +101,20 @@ No app code changes. Accepted on 2026-11-22.
   it). See `docs/milestones/completed/lidl-layout-fixture-findings.md`.
 - **Plan:** archived at `docs/milestones/completed/lidl-layout-fixture-PLAN.md`.
 
+## In progress: ss-06-db-schema — Add the PostgreSQL schema and migration runner
+
+M5.5 slice 6. Three checkpoints (plan: `docs/milestones/ss-06-db-schema-PLAN.md`).
+
+- **CP1 (complete):** the migration runner (`server/src/db/migrate.ts`: one
+  transaction, advisory lock, newer-database refusal), the typed `pg` client
+  (`connect.ts`), `npm run migrate` (`migrate-cli.ts`, never prints the URL) and
+  the per-test schema helper (`testDatabase.ts`). `pg` is the server's first
+  runtime dependency. From `server/`, `typecheck`, `lint`, `format:check` and
+  `npm test` pass against PostgreSQL 17 (94 tests; 8 pass and 9 are skipped
+  without `TEST_DATABASE_URL`).
+- **CP2:** schema version 1 and the record mapping — not started.
+- **CP3:** PostgreSQL in CI and the documentation — not started.
+
 ## Next action
 
 `/milestone-plan` takes the next backlog item: `ss-06-db-schema` (add the
