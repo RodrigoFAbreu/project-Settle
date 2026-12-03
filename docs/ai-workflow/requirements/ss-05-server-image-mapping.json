@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-05-server-image",
+  "requirements": {
+    "REQ-1": {
+      "description": "The server serves the built site from SITE_DIR when set, as container/nginx.conf does: MIME types, SPA fallback, real 404 under /assets/, /vendor/ and /icons/, security and cache headers, ETag and 304, HEAD, no path traversal; /api paths never reach the site; without SITE_DIR it behaves as before; logs never carry a path or query",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-2": {
+      "description": "A Dockerfile builds an ARM64 server image from the release ZIP's site, the server and shared/, serving site and /api on one port, as an unprivileged user with a read-only root filesystem writing only to /tmp, and starting without DATABASE_URL",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-3": {
+      "description": "A smoke test script checks every release file byte for byte, SPA fallback, 404 for a missing /assets/ file, headers and /api/health under the homelab constraints, and the tests.yml image job runs it",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-4": {
+      "description": "build-and-publish.yml publishes ghcr.io/rodrigofabreu/settle-server next to settle and promotes latest the same way, with an images input to retry one image; the static image, its tags and its default workflow behaviour are unchanged",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-5": {
+      "description": "The server's own typecheck, lint, format and tests pass with the new code covered by tests",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    }
+  }
+}

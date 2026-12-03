@@ -10,11 +10,11 @@ name: Tests
 #   server the Node server (server/), which imports shared/ the same way:
 #          typecheck, lint, format and unit tests, run from server/. No
 #          browser, no build and no sudo.
-#   image  the container image (container/), built as the release builds it but
-#          from this commit's own app build instead of a published ZIP, on a
-#          native ARM64 runner, then smoke-tested under the homelab web-app
-#          chart's constraints. A change to container/ is therefore checked on
-#          its pull request, not first on release.
+#   image  the container images (container/ and container/server/), built as
+#          the release builds them but from this commit's own app build instead
+#          of a published ZIP, on a native ARM64 runner, then smoke-tested under
+#          the homelab web-app chart's constraints. A change to container/ is
+#          therefore checked on its pull request, not first on release.
 on:
   workflow_call:
   workflow_dispatch:
@@ -133,7 +133,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: shellcheck container/smoke-test.sh scripts/release/*.sh
+      - run: shellcheck container/smoke-test.sh container/server/*.sh scripts/release/*.sh
       - uses: actions/setup-node@v7
         with:
           node-version-file: app/.nvmrc
@@ -161,6 +161,15 @@ jobs:
             --tag settle:ci "$RUNNER_TEMP/context"
       - name: Smoke test
         run: container/smoke-test.sh settle:ci "$RUNNER_TEMP/context/settle.zip"
+      - name: Build the server image from the same ZIP, as the release does
+        run: |
+          container/server/make-context.sh "$RUNNER_TEMP/server-context" dist/settle-v0.0.0-ci.zip
+          docker buildx build --platform linux/arm64 --load \
+            --build-arg "SETTLE_VERSION=0.0.0-ci" \
+            --build-arg "SOURCE_REVISION=$GITHUB_SHA" \
+            --tag settle-server:ci "$RUNNER_TEMP/server-context"
+      - name: Smoke test the server image
+        run: container/server/smoke-test.sh settle-server:ci dist/settle-v0.0.0-ci.zip 0.0.0-ci
 
   release-policy:
     name: Release policy tests

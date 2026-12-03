@@ -5,6 +5,7 @@ import type {
 } from 'node:http'
 import { identify, type Identity } from './identity.ts'
 import type { Logger } from './log.ts'
+import type { SiteHandler } from './site.ts'
 
 export interface Route {
   /** The name that is logged for a matched route. */
@@ -23,6 +24,8 @@ export interface HandlerOptions {
   readonly logger: Logger
   /** Test-only: replaces the production routes. */
   readonly routes?: readonly Route[]
+  /** The built site. Without it, every non-API path is the JSON 404. */
+  readonly site?: Pick<SiteHandler, 'handle'>
 }
 
 function sendJson(
@@ -54,6 +57,12 @@ export function healthRoute(version: string): Route {
       )
     },
   }
+}
+
+const SITE_ALLOW = 'GET, HEAD'
+
+function isApiPath(path: string): boolean {
+  return path === '/api' || path.startsWith('/api/')
 }
 
 /** The path alone: the query string is cut off and never kept or logged. */
@@ -96,8 +105,19 @@ export function createHandler(options: HandlerOptions): RequestListener {
         } else if (onPath.length > 0) {
           const allow = [...new Set(onPath.map((r) => r.method))].join(', ')
           sendJson(res, 405, { error: 'method_not_allowed' }, { Allow: allow })
-        } else {
+        } else if (options.site === undefined || isApiPath(path)) {
           sendJson(res, 404, { error: 'not_found' })
+        } else if (method === 'GET' || method === 'HEAD') {
+          routeName = 'site'
+          await options.site.handle(req, res)
+        } else {
+          routeName = 'site'
+          sendJson(
+            res,
+            405,
+            { error: 'method_not_allowed' },
+            { Allow: SITE_ALLOW },
+          )
         }
         finish(res.statusCode, false)
       } catch {

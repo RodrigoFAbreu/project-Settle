@@ -15,7 +15,16 @@ try {
   throw error
 }
 
-const running = await startServer(config, logger)
+let running
+try {
+  running = await startServer(config, logger)
+} catch (error) {
+  if (error instanceof ConfigError) {
+    process.stderr.write(`${error.message}\n`)
+    process.exit(1)
+  }
+  throw error
+}
 logger.info('listening', { port: running.port, version: config.version })
 
 let stopping = false

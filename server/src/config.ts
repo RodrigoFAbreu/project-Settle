@@ -3,6 +3,8 @@ export interface Config {
   /** Read and kept, not used yet. It will carry a password: never log it. */
   readonly databaseUrl: string | undefined
   readonly version: string
+  /** The built site's directory. Unset: the server answers the API only. */
+  readonly siteDir: string | undefined
 }
 
 export class ConfigError extends Error {}
@@ -31,5 +33,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     port: parsePort(read(env, 'PORT')),
     databaseUrl: read(env, 'DATABASE_URL'),
     version: read(env, 'SETTLE_VERSION') ?? DEFAULT_VERSION,
+    siteDir: read(env, 'SITE_DIR'),
   }
 }

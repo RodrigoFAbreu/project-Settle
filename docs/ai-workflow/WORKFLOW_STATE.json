@@ -9289,6 +9289,769 @@
         "evaluated_at": "2026-11-29T10:33:46Z",
         "workflow_release": "2.29.10"
       }
+    },
+    "ss-05-server-image": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-05-server-image",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-05-server-image-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "MILESTONE_COMPLETE",
+      "plan_revision": 1,
+      "implementation_revision": 2,
+      "functional_review_round": null,
+      "base_commit": "4197d0e1977e846009e3381b4aeddade99d9b8d9",
+      "reviewed_implementation_head": "947b6b59866162243042058d0933dd8012b09938",
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": "CP2",
+      "checkpoints": {
+        "CP1": {
+          "status": "COMPLETE",
+          "start_commit": "25d56a4eef859764e2a16209e0330a3580556d69"
+        },
+        "CP2": {
+          "status": "COMPLETE",
+          "start_commit": "0ca92e080c2e0cabcb5f916da092db4e4372bb6a"
+        }
+      },
+      "current_bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+        "approved_review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-05-server-image-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a0b369700d23421a50f58f84daa6b6a00440c750"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-05-server-image-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9d19de8867f30dea3cebd22d2af149f95bd5256c"
+          },
+          {
+            "path": "docs/milestones/ss-05-server-image-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c0097fb7c9b2544525d6e315e701e10ff1b11064"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-02T00:13:37Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+            "ledger": {
+              "local": {
+                "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "b56d2b058b10ef8e7fcc2ab8d3007e45b9f5a085e2a373b671e116d9f85bc1ff",
+                "ledger_entry_sha256": "010427fa51e86743088f70c6994417280d23d122cd7a1c9053f781547ac4e018",
+                "run_ref": "session:local .ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "526fb3a11457b33b94cbde60e786c6f5abfd577ac127c43f17a66815666432ff",
+                "ledger_entry_sha256": "97fd8fd57328fcfa7260abca3c220e8ff309b8e8c2e838ecbaf6d11ba943741f",
+                "run_ref": "codex:20261202T000926Z-3c7e1863",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-02T00:13:37Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+        "approved_review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+        "review_content_manifest": [
+          {
+            "path": ".github/workflows/build-and-publish.yml",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a4dfc1f495cf601be6ac40fb295acaf4bea6fcb8"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "exists": true,
+            "mode": "100644",
+            "blob": "5f4d9249e564ab988f3f653f27264baf2df01328"
+          },
+          {
+            "path": "container/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "0095e6571ccd9f89f4367339b03a42fbb09f029c"
+          },
+          {
+            "path": "container/server/Dockerfile",
+            "exists": true,
+            "mode": "100644",
+            "blob": "bc5cf1c36323f3baf8d17810d1051e9ac967db1c"
+          },
+          {
+            "path": "container/server/make-context.sh",
+            "exists": true,
+            "mode": "100755",
+            "blob": "f40d86dc2ffc2c0b84bf35722d6ae512d1b08934"
+          },
+          {
+            "path": "container/server/smoke-test.sh",
+            "exists": true,
+            "mode": "100755",
+            "blob": "4e26f28fcea746900452d3cb28e1f89db892663e"
+          },
+          {
+            "path": "docs/ai-workflow/registry/ss-05-server-image-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "340a66cc00b525be32d5ba85e185ee9bc96c5a2f"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "182de2d2d593e6c1de45d5b7e86e57b974d5b7e4"
+          },
+          {
+            "path": "server/src/config.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "16fb4b5683b7efcc2b334e169c79e1d26425704b"
+          },
+          {
+            "path": "server/src/config.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f2dcb96b90c0fd0fcefd2f8987cc604c67fe29d5"
+          },
+          {
+            "path": "server/src/handler.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "66abf9941f13ddcd25b7708efc7b276bee3ba9de"
+          },
+          {
+            "path": "server/src/handler.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "59fb67de59ae448bd9adb146a30ed3d407da7a1f"
+          },
+          {
+            "path": "server/src/main.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "828b64fefd68cc99c560c319af208bcd0c28b2aa"
+          },
+          {
+            "path": "server/src/main.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "93ecb44b02498f411f5588d7a39f19889fd33f26"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "83c3794349ea3f98099d74fd198612e3a6e7976b"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "41682aacd54bd24120e5365f5856524eabd1a645"
+          },
+          {
+            "path": "server/src/site.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "50446b393016cc93a9c08941580b882b13f1f223"
+          },
+          {
+            "path": "server/src/site.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "1e4b47796f8a57b2ef17eb35363de01ed9e21b21"
+          }
+        ],
+        "reviewed_content_commit": "947b6b59866162243042058d0933dd8012b09938",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-02T00:37:10Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "ledger": {
+              "local": {
+                "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "77bf4c495dbc50a610d8a6d36a7e82eff9b068cafade015831cce4aaace827f9",
+                "ledger_entry_sha256": "68ba896b5a8291a6818fa844c29956088697f38b34765ee5038a1c32be75ca57",
+                "run_ref": "session:local /home/rodrigo/Workspace/project-Settle/.ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "6616f9ab1617c6772f5311de3c8f8b4710909533b9dfb771f8e1a0cde0c192af",
+                "ledger_entry_sha256": "c3a4941e366bbb2c0e459e4436d06a46048c4c27dada40a82a1b0609932bdd59",
+                "run_ref": "codex:20261202T003450Z-f17228f1",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-02T00:37:10Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:09:30Z",
+          "verdict_sha256": "b56d2b058b10ef8e7fcc2ab8d3007e45b9f5a085e2a373b671e116d9f85bc1ff",
+          "run_ref": "session:local .ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:11:48Z",
+          "verdict_sha256": "526fb3a11457b33b94cbde60e786c6f5abfd577ac127c43f17a66815666432ff",
+          "run_ref": "codex:20261202T000926Z-3c7e1863",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 2
+        },
+        "implementation": {
+          "local": 2,
+          "external": 2
+        }
+      },
+      "state_revision": 22,
+      "last_transition": "2026-12-03T01:10:33Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-02T00:07:19Z",
+        "consumed": {
+          "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+          "plan_revision": 1
+        },
+        "bound": {
+          "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+          "bundle_id": "b34d7001feb63be2e1140053b5f43a1becafe8e3c47f992ac7c811c7d53e7bdd",
+          "plan_revision": 1
+        }
+      },
+      "optional_findings": {
+        "F-6e1530ee578a": {
+          "digest": "6e1530ee578a8f4f0920dd6b7e5002ef96a5a13920c8fa9671b92031d67236da",
+          "text": "CP1 `main.test.ts` / `server/src/main.ts`: `main.ts` catches `ConfigError` only around `loadConfig`; the new `index.html` check runs inside `startServer`, so as planned its `ConfigError` escapes as an unhandled top-level-await rejection. The test still passes (exit 1, the message names `SITE_DIR`), but a misconfigured container prints a stack trace instead of the one-line message the other config errors give. `main.ts` is not in CP1's **Files:**; either add it and catch `ConfigError` from `startServer` too, or do the check in `loadConfig` (synchronous `statSync`).",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:04:18Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:09:30Z"
+            }
+          ]
+        },
+        "F-412cad80e84a": {
+          "digest": "412cad80e84a833057c06d5e3ac328322aa250b8676d042032ca1b8d236dfdfd",
+          "text": "CP1 `site.test.ts`, symlink case: under the decided rules a symlink that is not followed is \"not a regular file\", so outside `/assets/`, `/vendor/`, `/icons/` it gets the SPA fallback (200 `index.html`), not a 404. The test's expected 404 holds only if the symlink sits under one of the three prefixes; say where it goes. Prefer a `realpath`-under-root check over `lstat` of the last segment, so a symlinked directory in the middle of the path is also refused.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:04:18Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:09:30Z"
+            }
+          ]
+        },
+        "F-af60e3b782a2": {
+          "digest": "af60e3b782a29ac62f497f64a399064cc8f56f2d470db9a37b23fcd4e9669e86",
+          "text": "CP2 `smoke-test.sh` type list: the release ZIP has extensionless files (`vendor/pdfjs/standard_fonts/LICENSE_FOXIT`, `vendor/pdfjs/wasm/LICENSE_*`) and `.pfb` fonts (unknown to nginx, so `application/octet-stream`). A check that \"fails on an extension it does not list\" needs a defined entry for \"no extension\", or the first run fails for no real reason.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:04:18Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "f04ee25852a600a1f264fba0a01228d10b49c32a061e3a6ef52ad15179fac478",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:09:30Z"
+            }
+          ]
+        },
+        "F-7686136b46c0": {
+          "digest": "7686136b46c009e6bce314bf447c433cf30a580cfce608f2dd53e5b699e0571d",
+          "text": "**O1 — Clarify the missing-package mutation check.** The plan at `docs/milestones/ss-05-server-image-PLAN.md:275` expects deleting `/app/package.json` to fail the build. Node 24 can detect module syntax without that file; importing the existing shared module succeeds under Node v24.14.0 with no root package file. If the file’s presence is required, assert it explicitly rather than relying on the import to fail.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63",
+              "verdict": "REVISE",
+              "at": "2026-12-02T00:06:16Z"
+            }
+          ]
+        },
+        "F-738effd0eb4f": {
+          "digest": "738effd0eb4f75b06b1e4abb054862bb199f2f13cc2c665d373a01d10d491068",
+          "text": "**A double-slash API path gets `index.html`, not the JSON 404**\n   (`server/src/handler.ts`, `isApiPath`). `isApiPath` tests the raw path, so\n   `GET //api/x` and `GET /api%2Fx` go to the site handler. They answer 200\n   `text/html` with `index.html` (verified live). The plan's routing rule 2\n   says a mistyped API call is \"a JSON 404, never `index.html`\". The bundle\n   discloses the percent-encoded case as a known limitation, but not the\n   double-slash case. The app's own calls use fixed `/api/...` paths, so a user\n   sees nothing today. A client bug that builds `base + '/api/...'` with a\n   trailing-slash base would get HTML with a 200 instead of a clear 404. One\n   possible fix is to test `isApiPath` against the decoded path with repeated\n   slashes collapsed.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "192226927579043c25f32c99ce667243512ae6d2922468216744d6595990fbdb",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:26:37Z"
+            }
+          ]
+        },
+        "F-93820b985d28": {
+          "digest": "93820b985d28b432736198f6fa19479cb330bc0b3a3373bae995bf7bf4f096db",
+          "text": "**The `images` input of `workflow_call` is a free string**\n   (`.github/workflows/build-and-publish.yml`). A caller's typo, such as\n   `settle_server`, satisfies both `!=` guards and builds both images. On a\n   retry, that fails the image that already succeeded at \"refuse to\n   overwrite\". The `workflow_dispatch` input is a `choice` and is safe, and\n   `ci.yml` passes no value. A first step that rejects any value other than\n   `all`, `settle` or `settle-server` would close this.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "192226927579043c25f32c99ce667243512ae6d2922468216744d6595990fbdb",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:26:37Z"
+            }
+          ]
+        },
+        "F-6c1bd33acc58": {
+          "digest": "6c1bd33acc582a88f6e71418d0a6b8abfbc10136f826660f5b3f626cb87e3898",
+          "text": "**O1 — A percent-encoded `/api` path reaches the SPA fallback.** `isApiPath` in `server/src/handler.ts` tests the raw path, while `site.ts` decodes it. `GET /%61pi/nope` therefore returns `index.html` with 200 instead of the JSON 404, which goes against routing rule 2 of the plan. I confirmed this against the built image. A browser or API client never sends that form, so a user would not see it. A possible fix is to decode the path, or apply the API test to the site's decoded segments.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 2,
+              "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:34:13Z"
+            }
+          ]
+        },
+        "F-3d1093dc0ead": {
+          "digest": "3d1093dc0ead4a482b11f664e4b1416127f993b1a21ae1f8231f1ab41aa719cc",
+          "text": "**O2 — The smoke test expects `.map` files as `application/json`, but the server answers `application/octet-stream`.** `container/server/smoke-test.sh` lists `[map]=application/json`, but `TYPES` in `site.ts` has no `map` entry, and nginx's `mime.types` has none either. The build emits no source maps today, so nothing fails. If one ships, the smoke test fails loudly. It does not fail silently. A possible fix is to drop the entry, or add `map` to both lists.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 2,
+              "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+              "verdict": "APPROVE",
+              "at": "2026-12-02T00:34:13Z"
+            }
+          ]
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "3bb8c3c8b9286c37efeeaa9b90970ec75b3614954fde1956725c3655b6bb9a63"
+      ],
+      "implementation_review_stages": {
+        "review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:34:13Z",
+          "verdict_sha256": "77bf4c495dbc50a610d8a6d36a7e82eff9b068cafade015831cce4aaace827f9",
+          "run_ref": "session:local /home/rodrigo/Workspace/project-Settle/.ai-review/ss-05-server-image/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "e4554ca44c0a3b338fdaa5635eac48917223e0157e93b1fba5848e4d0ab33015",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-02T00:36:15Z",
+          "verdict_sha256": "6616f9ab1617c6772f5311de3c8f8b4710909533b9dfb771f8e1a0cde0c192af",
+          "run_ref": "codex:20261202T003450Z-f17228f1",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-03T01:09:57Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "On the host (node 24): server/ typecheck, lint, format:check and npm test pass (7 files, 77 tests)."
+            },
+            "log_digest": "9a5a3d2f5d1b3b8672a53fa5be0f41bac5cbe12301dbc1241106fb1fc88c0938",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "orchestrator host rerun (settle session)",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-03T01:09:57Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-02T00:40:03Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "Without SITE_DIR: /api/health 200 {status:ok,version:0.0.0-dev}; / 404 {error:not_found}; empty SITE_DIR= behaves as unset (404). Run with node 22 directly (node src/main.ts)."
+            },
+            "log_digest": "ef6a6d5412f76bdeca579e7ae362477376ac8bad490443327c6357f9f6eabede",
+            "run_ref": "controller:20261202T003909Z-d20f6d00",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-02T00:40:04Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-03T01:09:57Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "Host run against a fresh app/dist build with SITE_DIR: / is 200 text/html, no-cache, ETag, the three security headers, body byte-equal to dist/index.html; deep route = index; hashed js byte-equal with immutable cache and text/javascript; HEAD same headers; wasm application/wasm; manifest application/manifest+json; If-None-Match gives 304 with the security headers."
+            },
+            "log_digest": "6779d58ef0157534e775c000db46fb77c51b465975f81b17885a205485562422",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "orchestrator host rerun (settle session)",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-03T01:09:57Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-02T00:40:04Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "/assets/nope.js, /vendor/nope.wasm, /icons/nope.png, /assets/ -> 404 text/plain 'Not found'; /api/nope and /api -> JSON 404; POST /api/health 405 Allow: GET; POST / 405 Allow: GET, HEAD (synthetic site)."
+            },
+            "log_digest": "ef6a6d5412f76bdeca579e7ae362477376ac8bad490443327c6357f9f6eabede",
+            "run_ref": "controller:20261202T003909Z-d20f6d00",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-02T00:40:04Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-02T00:40:04Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "All traversal/malformed paths 404; symlinks pointing outside 404 under /, /assets/, /vendor/, /icons/; SENTINEL in path/query: 0 log matches, site lines route:site with no URL; SITE_DIR without index.html exits 1 with message naming SITE_DIR; SIGTERM logs shutting down, stopped, exit 0."
+            },
+            "log_digest": "ef6a6d5412f76bdeca579e7ae362477376ac8bad490443327c6357f9f6eabede",
+            "run_ref": "controller:20261202T003909Z-d20f6d00",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-02T00:40:04Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-03T01:09:57Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "Host run with Docker: release ZIP built (build.sh 0.0.0-test), make-context.sh builds the context and refuses a non-empty directory on the second run, docker build passes, smoke-test.sh passes ('checked 88 release files', exit 0), image user 1000:1000. Image removed afterwards."
+            },
+            "log_digest": "6178e6ba6260109d662bd76cda5b80381d4f379b782f4a3fa290834c6c22e168",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "orchestrator host rerun (settle session)",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-03T01:09:57Z"
+          },
+          "flow-7": {
+            "flow_id": "flow-7",
+            "status": "passed",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "ran_at": "2026-12-02T00:40:04Z",
+            "summary": {
+              "checklist_blob": "e4c6104d196710bac460288028d8470ed2ae93c1",
+              "text": "No 'main' ref in clone, so baseline was pre-ss-05 commit 25d56a4: diff of Dockerfile/nginx.conf/smoke-test.sh is empty. Workflow structure (images input on both triggers, server-image, server-latest, image conditions, tests.yml ARM64 server build+smoke) verified by reading. shellcheck not installed, so not run."
+            },
+            "log_digest": "c5154fc4c7123bc2b9db28a652cde5d0b368da0e5dfb2eb386a5954e78e93211",
+            "run_ref": "controller:20261202T003909Z-d20f6d00",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-02T00:40:04Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 20,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/20"
+          },
+          "state": "open",
+          "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+          "observed_at": "2026-12-03T01:10:33Z",
+          "ingest_seq": 1,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "947b6b59866162243042058d0933dd8012b09938",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-03T01:10:33Z",
+            "raw_sha256": "bf37c78568dbdc21637c53c5c95fa61f7e2243ed40034f0e3575ffa60774c9d6",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "978350509c2883379c95475668f0173a838512fa57d52a0dde4a0579be7c1cbb"
+          },
+          "fact_id": "f08b1e19072e3a0b4154f7d0d1dc41f5d01d3a192ee9d37b4acf13c5af329eab"
+        },
+        "pr_reported": null,
+        "pr_keys": {
+          "reopened_for": [],
+          "applied": [],
+          "ingest_seq": 1
+        }
+      },
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6', 'flow-7'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #20 at ce3e3abcc4dee797c243b65e0aeb2a527d4e2059 is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "947b6b59866162243042058d0933dd8012b09938",
+          "anchor_identity": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "c311e03a34be2dd969a0a1d5f85a281be1a0ca60e9efa13bf7f850439205fdaa",
+            "recorded_at": "2026-12-02T00:37:10Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "0823777a73374e312f6a3fd699cb276d89a3240b95dd6c0a0e614d0afe40ae97",
+              "log_digest": "9a5a3d2f5d1b3b8672a53fa5be0f41bac5cbe12301dbc1241106fb1fc88c0938",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-2": {
+              "evidence_id": "71d20223e7c84adc81d1cf02b80e8c8c0d29b995abee2e77d1aa1271c55e522e",
+              "log_digest": "ef6a6d5412f76bdeca579e7ae362477376ac8bad490443327c6357f9f6eabede",
+              "run_ref": "controller:20261202T003909Z-d20f6d00"
+            },
+            "flow-3": {
+              "evidence_id": "1bd315f7776e056d0c19c53859f4000dfd028f5daa08b3bf5a5aa2c4fae448ba",
+              "log_digest": "6779d58ef0157534e775c000db46fb77c51b465975f81b17885a205485562422",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-4": {
+              "evidence_id": "99c8ad5687260d84d2b7f69f1ddfd500d20bf04d71790561868375cff56daf65",
+              "log_digest": "ef6a6d5412f76bdeca579e7ae362477376ac8bad490443327c6357f9f6eabede",
+              "run_ref": "controller:20261202T003909Z-d20f6d00"
+            },
+            "flow-5": {
+              "evidence_id": "fe7386e51da44ecfb9067dce312fe59a2c28637c0d4050e6f696959685a85430",
+              "log_digest": "ef6a6d5412f76bdeca579e7ae362477376ac8bad490443327c6357f9f6eabede",
+              "run_ref": "controller:20261202T003909Z-d20f6d00"
+            },
+            "flow-6": {
+              "evidence_id": "7d945033ad74499c9e2eea630c153e7eeb9aa1018001ad8f53807b195a28e5ce",
+              "log_digest": "6178e6ba6260109d662bd76cda5b80381d4f379b782f4a3fa290834c6c22e168",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-7": {
+              "evidence_id": "3b6943946581d942a6697fe10a4e2ecfa3305c7fa3dc620ef276c75080126434",
+              "log_digest": "c5154fc4c7123bc2b9db28a652cde5d0b368da0e5dfb2eb386a5954e78e93211",
+              "run_ref": "controller:20261202T003909Z-d20f6d00"
+            }
+          },
+          "pr": {
+            "fact_id": "f08b1e19072e3a0b4154f7d0d1dc41f5d01d3a192ee9d37b4acf13c5af329eab",
+            "head": "ce3e3abcc4dee797c243b65e0aeb2a527d4e2059",
+            "provenance": "workflow_gh",
+            "raw_sha256": "bf37c78568dbdc21637c53c5c95fa61f7e2243ed40034f0e3575ffa60774c9d6"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-03T01:10:33Z",
+        "workflow_release": "2.29.10"
+      }
     }
   },
   "gate_policy_adoption": {

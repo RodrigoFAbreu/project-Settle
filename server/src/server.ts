@@ -1,8 +1,9 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import type { Config } from './config.ts'
+import { ConfigError, type Config } from './config.ts'
 import { createHandler, type Route } from './handler.ts'
 import type { Logger } from './log.ts'
+import { createSiteHandler } from './site.ts'
 
 export interface StartOptions {
   /** How long shutdown waits for requests in flight. Default 10 s. */
@@ -26,10 +27,22 @@ export async function startServer(
   options: StartOptions = {},
 ): Promise<RunningServer> {
   const graceMs = options.graceMs ?? DEFAULT_GRACE_MS
+  const site =
+    config.siteDir === undefined ? undefined : createSiteHandler(config.siteDir)
+  if (site) {
+    try {
+      await site.check()
+    } catch {
+      throw new ConfigError(
+        'SITE_DIR must be a directory that holds index.html',
+      )
+    }
+  }
   const handler = createHandler({
     version: config.version,
     logger,
     routes: options.routes,
+    site,
   })
   let stopping = false
 

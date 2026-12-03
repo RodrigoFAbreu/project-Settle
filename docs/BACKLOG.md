@@ -16,7 +16,7 @@
 | 10 | [Put the ledger behind a store interface](items/ss-02-store-interface.md) `ss-02-store-interface` | Done | 3 | ss-01-adr |
 | 11 | [Share the domain types and validators in one package](items/ss-03-shared-domain.md) `ss-03-shared-domain` | Done | 3 | ss-02-store-interface |
 | 12 | [Add the server skeleton with a health endpoint](items/ss-04-server-skeleton.md) `ss-04-server-skeleton` | Done | 2 | ss-03-shared-domain |
-| 13 | [Publish the server image](items/ss-05-server-image.md) `ss-05-server-image` | Next | 2 | ss-04-server-skeleton |
+| 13 | [Publish the server image](items/ss-05-server-image.md) `ss-05-server-image` | Done | 2 | ss-04-server-skeleton |
 | 14 | [Add the PostgreSQL schema and migration runner](items/ss-06-db-schema.md) `ss-06-db-schema` | Next | 3 | ss-04-server-skeleton |
 | 15 | [Serve the ledger's read endpoints](items/ss-07-api-read.md) `ss-07-api-read` | Next | 2 | ss-06-db-schema, ss-03-shared-domain |
 | 16 | [Add write endpoints for households and members](items/ss-08-api-write-households.md) `ss-08-api-write-households` | Next | 2 | ss-07-api-read |

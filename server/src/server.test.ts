@@ -1,12 +1,21 @@
 import { Agent, get, request } from 'node:http'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { ConfigError } from './config.ts'
 import type { Route } from './handler.ts'
 import { createLogger } from './log.ts'
 import { startServer } from './server.ts'
 
 const logger = createLogger(() => {})
-const config = { port: 0, databaseUrl: undefined, version: '1.0.0' }
+const config = {
+  port: 0,
+  databaseUrl: undefined,
+  version: '1.0.0',
+  siteDir: undefined,
+}
 
 const slow = (ms: number): Route => ({
   name: 'slow',
@@ -120,5 +129,78 @@ describe('startServer', () => {
     await running.shutdown()
     expect(Date.now() - t).toBeGreaterThanOrEqual(50)
     socket.destroy()
+  })
+
+  describe('with SITE_DIR', () => {
+    async function withSite<T>(
+      files: Record<string, string>,
+      body: (dir: string) => Promise<T>,
+    ): Promise<T> {
+      const dir = await mkdtemp(join(tmpdir(), 'settle-start-'))
+      try {
+        for (const [name, text] of Object.entries(files)) {
+          await writeFile(join(dir, name), text)
+        }
+        return await body(dir)
+      } finally {
+        await rm(dir, { recursive: true, force: true })
+      }
+    }
+
+    it('serves the site and the health route on one port', async () => {
+      await withSite({ 'index.html': '<p>hi</p>' }, async (dir) => {
+        const running = await startServer({ ...config, siteDir: dir }, logger)
+        try {
+          const page = await fetch(`http://127.0.0.1:${running.port}/`)
+          expect(page.status).toBe(200)
+          expect(await page.text()).toBe('<p>hi</p>')
+          const health = await fetch(
+            `http://127.0.0.1:${running.port}/api/health`,
+          )
+          expect(await health.json()).toEqual({
+            status: 'ok',
+            version: '1.0.0',
+          })
+        } finally {
+          await running.shutdown()
+        }
+      })
+    })
+
+    it('rejects with a ConfigError naming SITE_DIR without index.html', async () => {
+      await withSite({ 'other.html': 'x' }, async (dir) => {
+        const failure = startServer({ ...config, siteDir: dir }, logger)
+        await expect(failure).rejects.toThrow(ConfigError)
+        await expect(
+          startServer({ ...config, siteDir: dir }, logger),
+        ).rejects.toThrow(/SITE_DIR/)
+      })
+      await expect(
+        startServer({ ...config, siteDir: '/nonexistent-settle-site' }, logger),
+      ).rejects.toThrow(/SITE_DIR/)
+    })
+
+    it('does not log a failure when a client hangs up mid-file', async () => {
+      const big = 'x'.repeat(64 * 1024 * 1024)
+      await withSite({ 'index.html': 'i', 'big.txt': big }, async (dir) => {
+        const lines: string[] = []
+        const running = await startServer(
+          { ...config, siteDir: dir },
+          createLogger((l) => lines.push(l)),
+        )
+        try {
+          const socket = createConnection(running.port, '127.0.0.1')
+          await new Promise((r) => socket.once('connect', r))
+          socket.write('GET /big.txt HTTP/1.1\r\nHost: x\r\n\r\n')
+          await new Promise((r) => socket.once('data', r))
+          socket.destroy()
+          await new Promise((r) => setTimeout(r, 300))
+        } finally {
+          await running.shutdown()
+        }
+        expect(lines.join('')).not.toContain('request failed')
+        expect(lines.join('')).not.toContain('"level":"error"')
+      })
+    })
   })
 })

@@ -67,7 +67,7 @@ items:
     detail: docs/items/ss-04-server-skeleton.md
   - id: ss-05-server-image
     title: "Publish the server image"
-    status: next
+    status: done
     order: 13
     depends_on: [ss-04-server-skeleton]
     size: 2

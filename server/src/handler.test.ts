@@ -1,8 +1,12 @@
 import { createServer, request, type Server } from 'node:http'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHandler, type Route } from './handler.ts'
 import { createLogger } from './log.ts'
+import { createSiteHandler } from './site.ts'
 
 const MARKER = 'SECRET-MARKER-123'
 
@@ -13,8 +17,13 @@ interface Reply {
 }
 
 let open: Server[] = []
+let siteDirs: string[] = []
 afterEach(async () => {
   vi.restoreAllMocks()
+  await Promise.all(
+    siteDirs.map((d) => rm(d, { recursive: true, force: true })),
+  )
+  siteDirs = []
   await Promise.all(
     open.map(
       (s) =>
@@ -27,11 +36,20 @@ afterEach(async () => {
   open = []
 })
 
-async function setup(routes?: readonly Route[]) {
+const INDEX = '<!doctype html><title>site</title>\n'
+
+async function setup(routes?: readonly Route[], withSite = false) {
+  let site
+  if (withSite) {
+    const dir = await mkdtemp(join(tmpdir(), 'settle-handler-'))
+    siteDirs.push(dir)
+    await writeFile(join(dir, 'index.html'), INDEX)
+    site = createSiteHandler(dir)
+  }
   const lines: string[] = []
   const logger = createLogger((l) => lines.push(l))
   const server = createServer(
-    createHandler({ version: '9.9.9', logger, routes }),
+    createHandler({ version: '9.9.9', logger, routes, site }),
   )
   open.push(server)
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -164,5 +182,77 @@ describe('handler', () => {
     vi.restoreAllMocks()
     expect(replies.map((r) => r.body).join('')).not.toContain(MARKER)
     expect(JSON.stringify(replies.map((r) => r.headers))).not.toContain(MARKER)
+  })
+
+  describe('with a site', () => {
+    it('keeps /api/health as it is', async () => {
+      const { send } = await setup(undefined, true)
+      const r = await send('GET', '/api/health')
+      expect(r.status).toBe(200)
+      expect(JSON.parse(r.body)).toEqual({ status: 'ok', version: '9.9.9' })
+    })
+
+    it('answers the API paths with the JSON 404 and 405, never index.html', async () => {
+      const { send } = await setup(undefined, true)
+      for (const path of ['/api/nope', '/api', '/api/', '/api/health/x']) {
+        const r = await send('GET', path)
+        expect(r.status).toBe(404)
+        expect(JSON.parse(r.body)).toEqual({ error: 'not_found' })
+      }
+      const post = await send('POST', '/api/health')
+      expect(post.status).toBe(405)
+      expect(post.headers.allow).toBe('GET')
+      expect(JSON.parse(post.body)).toEqual({ error: 'method_not_allowed' })
+    })
+
+    it('serves the site for GET and HEAD and answers other methods 405', async () => {
+      const { send } = await setup(undefined, true)
+      expect((await send('GET', '/')).body).toBe(INDEX)
+      expect((await send('GET', '/bills/42')).body).toBe(INDEX)
+      expect((await send('HEAD', '/')).status).toBe(200)
+      const post = await send('POST', '/')
+      expect(post.status).toBe(405)
+      expect(post.headers.allow).toBe('GET, HEAD')
+    })
+
+    it('still answers / with the JSON 404 when there is no site', async () => {
+      const { send } = await setup()
+      const r = await send('GET', '/')
+      expect(r.status).toBe(404)
+      expect(JSON.parse(r.body)).toEqual({ error: 'not_found' })
+    })
+
+    it('logs site requests as route site and never a path or query', async () => {
+      const { send, lines } = await setup(undefined, true)
+      const spied = [
+        vi.spyOn(console, 'log'),
+        vi.spyOn(console, 'error'),
+        vi.spyOn(process.stdout, 'write'),
+        vi.spyOn(process.stderr, 'write'),
+      ]
+      const replies = [
+        await send('GET', `/index.html?q=${MARKER}`), // a file
+        await send('GET', `/${MARKER}/deep?q=${MARKER}`), // the fallback
+        await send('GET', `/assets/${MARKER}.js?q=${MARKER}`), // a 404
+        await send('HEAD', `/${MARKER}`),
+        await send('POST', `/${MARKER}?q=${MARKER}`), // a 405
+      ]
+      expect(replies.map((r) => r.status)).toEqual([200, 200, 404, 200, 405])
+      expect(lines).toHaveLength(5)
+      for (const line of lines) {
+        expect(JSON.parse(line)).toMatchObject({
+          msg: 'request',
+          route: 'site',
+        })
+      }
+      expect(lines.join('')).not.toContain(MARKER)
+      for (const spy of spied) {
+        expect(JSON.stringify(spy.mock.calls)).not.toContain(MARKER)
+      }
+      vi.restoreAllMocks()
+      expect(JSON.stringify(replies.map((r) => r.headers))).not.toContain(
+        MARKER,
+      )
+    })
   })
 })

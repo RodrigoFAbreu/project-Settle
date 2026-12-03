@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-05-server-image",
+  "dispositions": {
+    "F-3d1093dc0ead": {
+      "disposition": "dropped",
+      "reason": "The build emits no source maps, so nothing serves a .map file today; if one ever ships, the smoke test fails loudly rather than silently, and no user sees anything wrong."
+    },
+    "F-412cad80e84a": {
+      "disposition": "fixed"
+    },
+    "F-6c1bd33acc58": {
+      "disposition": "dropped",
+      "reason": "Only a hand-built percent-encoded request such as /%61pi/nope reaches the SPA fallback; the app and browsers always send fixed /api/... paths, so no user sees it. The plan and bundle disclose the limitation."
+    },
+    "F-6e1530ee578a": {
+      "disposition": "fixed"
+    },
+    "F-738effd0eb4f": {
+      "disposition": "dropped",
+      "reason": "The app's own calls use fixed /api/... paths, so a //api/x or /api%2Fx request is never sent by it; a client bug would get index.html with 200 instead of a JSON 404, which no user sees today."
+    },
+    "F-7686136b46c0": {
+      "disposition": "fixed"
+    },
+    "F-93820b985d28": {
+      "disposition": "dropped",
+      "reason": "The only workflow_call caller is ci.yml, which passes no images value (default all); the manual workflow_dispatch input is a choice. A typo needs a future in-repo caller to introduce it."
+    },
+    "F-af60e3b782a2": {
+      "disposition": "fixed"
+    }
+  }
+}

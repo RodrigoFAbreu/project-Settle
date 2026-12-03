@@ -1,6 +1,23 @@
 # Active Milestone
 
-## Last completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
+## Last completed: ss-05-server-image — Publish the Settle server image
+
+M5.5 slice 5. The Node server serves the built site when `SITE_DIR` is set
+(`server/src/site.ts`, routing in `handler.ts`, start-up check in `server.ts`),
+and a `settle-server` image (`container/server/`) is built, smoke-tested and
+published beside the static image (`tests.yml`, `build-and-publish.yml`, the
+`images` input). Two checkpoints. Accepted on 2026-12-03, by policy.
+
+- **Verification:** seven functional flows passed; PR #20 checks are green.
+  The ARM64 build, the push and the promotion are first exercised by the
+  pull request's `Image` job and the first release.
+- **Optional findings:** eight. Four fixed, four dropped with reasons (the
+  percent-encoded and double-slash `/api` paths reaching the site fallback, the
+  unused `.map` type, the free-string `images` input). See
+  `docs/milestones/completed/ss-05-server-image-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-05-server-image-PLAN.md`.
+
+## Previously completed: ss-04-server-skeleton — Add the server skeleton with a health endpoint
 
 M5.5 slice 4. A `server/` package (Node 24 standard library, no runtime
 dependencies) that starts, answers `GET /api/health`, logs without logging
@@ -86,8 +103,8 @@ No app code changes. Accepted on 2026-11-22.
 
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-05-server-image` (publish the
-server image). M5.5 is cut into slices (`ss-01` to
+`/milestone-plan` takes the next backlog item: `ss-06-db-schema` (add the
+PostgreSQL schema and migration runner). M5.5 is cut into slices (`ss-01` to
 `ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them in order, each
 is one milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops
 work, not a Controller item.
@@ -177,67 +194,88 @@ None.
 
 ## Active plan
 
-None. The last plan, `ss-04-server-skeleton`'s, is archived at
-`docs/milestones/completed/ss-04-server-skeleton-PLAN.md`.
+None. The last plan, `ss-05-server-image`'s, is archived at
+`docs/milestones/completed/ss-05-server-image-PLAN.md`.
 
 ## Functional review checklist
 
-Item `ss-04-server-skeleton` (new `server/` package: Node 24 standard library,
-no runtime dependencies; starts, answers `GET /api/health`, logs without data,
-shuts down cleanly). The app is unchanged. Every flow runs offline on
-`127.0.0.1`, with no `gh`, `claude`, `codex` or `ssh`, and writes nothing inside
-the clone. The server needs no Chromium.
+Item `ss-05-server-image` (the Node server serves the built site when `SITE_DIR`
+is set; a `settle-server` image and its smoke test; the image job in `tests.yml`;
+`server-image`/`server-latest` and the `images` input in
+`build-and-publish.yml`). `app/`, `shared/`, the release scripts and the static
+image are unchanged. Flows 1-5 run offline on `127.0.0.1`, with no `gh`,
+`claude`, `codex` or `ssh`, and write nothing inside the clone. Flow 6 needs
+Docker and flow 7 is read-only.
 
-**Setup:** branch `feature/ss-04-server-skeleton`, clean tree, Node 24. In
-`server/`: `npm ci` (once; needs the npm cache or network, or an existing
-`server/node_modules`). No feature flags, no database.
+**Setup:** branch `feature/ss-05-server-image`, clean tree, Node 24. `server/`
+needs `server/node_modules` (`npm ci` once, or already present). The built site
+is `app/dist/` (it has `index.html`, `assets/`, `vendor/`, `icons/`); if it is
+missing, `npm run build` in `app/`. Keep logs
+and scratch files outside the clone (for example `$TMPDIR`).
 
-**Test data:** none. Use `PORT=0` (any free port; the port is printed in the
-`listening` log line) so nothing clashes. Run the server with
-`PORT=0 node src/main.ts > /dev/null` style redirection to a scratch file
-outside the clone (for example `$TMPDIR/settle.log`) and note its pid.
+**Test data:** none beyond `app/dist/`. Use `PORT=0` and read the port from the
+`listening` log line. In a scratch directory make a tiny site if `app/dist/` is
+not available: `index.html` plus `assets/a.js`.
 
 **Flows**
 
-1. **Automated checks.** In `server/`: `npm run typecheck`, `npm run lint`,
-   `npm run format:check`, `npm test`. Expected: all pass; 33 tests in 6 files. Also in `app/`: the same four commands
-   still pass (100 files, 1697 passed, 1 skipped).
-2. **Starts and logs.** `PORT=0 npm start` (no build step). Expected: one JSON
-   line on stdout, `{"level":"info","msg":"listening",...,"port":<n>,"version":"0.0.0-dev"}`.
-3. **Health.** `curl -i http://127.0.0.1:<n>/api/health`. Expected: `200`,
-   `Content-Type: application/json`, `Cache-Control: no-store`, body
-   `{"status":"ok","version":"0.0.0-dev"}`. With `SETTLE_VERSION=1.2.3` at
-   start, the body says `1.2.3`.
-4. **Other requests.** `GET /nope` gives `404 {"error":"not_found"}`;
-   `POST /api/health` gives `405 {"error":"method_not_allowed"}` with
-   `Allow: GET`. A query string (`/api/health?x=1`) still answers 200.
-5. **Logs carry no data.** After flow 3-4 requests with a distinctive query
-   (`/api/health?secret=SENTINEL`), a header (`-H 'X-Test: SENTINEL'`) and a
-   body (`-d SENTINEL`), `grep -c SENTINEL` on the log file prints 0. Each
-   request is one line with `method`, `status`, `durationMs` and, for health,
-   `route":"health"`, never a URL. `DATABASE_URL=postgres://u:SENTINEL@h/db`
-   at start is also absent from the log.
-6. **Bad configuration.** `PORT=abc npm start`, `PORT=70000 npm start` and
-   `PORT=3.5 npm start`: each prints one message on stderr naming `PORT`
-   and exits with status 1; nothing is listening. `PORT=` (empty) counts as
-   unset and starts on 3000 (stop it afterwards).
-7. **Clean shutdown.** `kill -TERM <pid>`. Expected: logs `shutting down`
-   then `stopped`, exit status 0. Same with `SIGINT` (Ctrl-C). A second signal
-   while stopping (for example while a slow client holds a connection open)
-   exits 1 at once; after 10 seconds anything left is cut off.
-8. **CI job (read-only).** `.github/workflows/tests.yml` has a `server` job
-   (checkout, `setup-node` from `app/.nvmrc`, cache on
-   `server/package-lock.json`, `npm ci`, the four checks from `server/`);
-   `ci.yml` is unchanged. The job itself runs for real only on the pull
-   request.
+1. **Automated checks.** In `server/`: `npm run typecheck`, `lint`,
+   `format:check`, `npm test`. Expected: all pass; 77 tests in 7 files.
+2. **No `SITE_DIR`: unchanged from ss-04.** `PORT=0 npm start`; `GET /api/health`
+   is `200 {"status":"ok","version":"0.0.0-dev"}`; `GET /` is
+   `404 {"error":"not_found"}`. An empty `SITE_DIR=` counts as unset.
+3. **Serves the site.** `SITE_DIR=<repo>/app/dist PORT=0 npm start`.
+   - `GET /` is 200 `text/html`, `Cache-Control: no-cache`, with an `ETag`, the
+     three headers `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+     no-referrer`, `X-Frame-Options: DENY`, and the body equal byte for byte to
+     `app/dist/index.html` (`cmp`).
+   - `GET /bills/some/deep/route` gives the same `index.html` with 200.
+   - A real file such as `/assets/<hashed>.js` gives its bytes, a
+     `text/javascript` type and `Cache-Control: public, max-age=31536000,
+     immutable`; `HEAD` gives the same headers and no body.
+   - `/vendor/ort/ort-wasm-simd-threaded.wasm` is `application/wasm`;
+     `/manifest.webmanifest` is `application/manifest+json`.
+   - `If-None-Match: <ETag from above>` gives 304 with the security headers.
+4. **Missing build output and the API.** `/assets/nope.js`, `/vendor/nope.wasm`,
+   `/icons/nope.png` and a directory (`/assets/`) are 404 with a non-HTML body.
+   `/api/nope` and `/api` are the JSON 404, never `index.html`; `POST
+   /api/health` is 405 with `Allow: GET`; `POST /` is 405 with `Allow: GET, HEAD`.
+5. **Safety and bad start-up.**
+   - `curl --path-as-is` to `/../etc/passwd`, `/%2e%2e/etc/passwd`,
+     `/a/../../x`, `/%00` and `/%E0%A4%A` never returns a file outside the site
+     (404). A symlink inside a scratch site pointing outside it is 404 under
+     `/`, `/assets/`, `/vendor/` and `/icons/` alike.
+   - A request with `SENTINEL` in its path and query leaves 0 matches in the log;
+     each site line has `route":"site"` and no URL.
+   - `SITE_DIR=<dir without index.html>` exits 1, prints a message naming
+     `SITE_DIR` on stderr and listens on nothing.
+   - `kill -TERM <pid>` logs `shutting down`, `stopped`, exit 0.
+6. **The image (needs Docker; amd64 is enough locally).** Build a release ZIP
+   from `app/dist/` (`cd app/dist && zip -qr $TMPDIR/settle.zip .`), then
+   `container/server/make-context.sh $TMPDIR/ctx $TMPDIR/settle.zip` (refuses a
+   non-empty directory; run it twice to see that), `docker build --build-arg
+   SETTLE_VERSION=0.0.0-test -t settle-server:test $TMPDIR/ctx`, and
+   `container/server/smoke-test.sh settle-server:test $TMPDIR/settle.zip
+   0.0.0-test`. Expected: the build and the smoke test pass ("checked N release
+   files", exit 0), and the container runs as 1000:1000 with a read-only root.
+   The smoke test needs the site to contain the files the Dockerfile checks
+   (notices, licences, both models, the ONNX Runtime WASM); a bare `app/dist/`
+   may lack them, in which case use the release ZIP or the CI one.
+7. **Workflows and the static image (read-only).** `git diff main --
+   container/Dockerfile container/nginx.conf container/smoke-test.sh` is empty.
+   `build-and-publish.yml` has an `images` input (`all`, `settle`,
+   `settle-server`) on both triggers, `server-image` (needs `release`) and
+   `server-latest`; `image` and `latest` run unless `images` is `settle-server`.
+   `tests.yml`'s `image` job also builds and smoke-tests the server image on
+   ARM64. `shellcheck container/server/*.sh` is clean if installed.
 
-**Known limitations / out of scope:** no database, ledger route,
-authentication, container image or deployment; `DATABASE_URL` is read and kept
-but unused; `SETTLE_VERSION` defaults to `0.0.0-dev` until the image sets it.
-`shared/` is imported by relative path. Flow 8's job is proven only on the PR.
-A sandbox with no network cannot run `npm ci` unless `server/node_modules`
-exists (it does in this clone), and a read-only clone must keep the log
-outside it.
+**Known limitations / out of scope:** no compression and no `Range` requests
+(a recorded difference from the static image); no database, authentication or
+ledger route; nothing deploys the image (`ss-14`). The ARM64 build, the push to
+`ghcr.io/rodrigofabreu/settle-server`, the promotion of `latest` and the
+package's visibility are proven only by the pull request's `Image` job and the
+first release. In the Controller's sandbox there is no Docker and no network:
+flow 6 is then not run and the pull request's `Image` job is the evidence.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is
