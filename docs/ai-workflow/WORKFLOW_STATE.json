@@ -10062,7 +10062,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-06-db-schema-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-06-db-schema-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "AWAITING_FUNCTIONAL_REVIEW",
       "plan_revision": 2,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -10175,7 +10175,168 @@
           "workflow_release": "2.29.10"
         }
       },
-      "technical_approval": null,
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+        "approved_review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+        "review_content_manifest": [
+          {
+            "path": ".github/workflows/tests.yml",
+            "exists": true,
+            "mode": "100644",
+            "blob": "cf6cfa6d6ca0b0408263dd27929d061b4c170446"
+          },
+          {
+            "path": "docs/ai-workflow/registry/ss-06-db-schema-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "10c9ae4d5fe45cbfe290b68c068c10d8f4192891"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "1192a24870d034ab3afc17b154ccc2fe530b4e8b"
+          },
+          {
+            "path": "server/package-lock.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fad853bed701c50baccb909c80d8102fc02fac93"
+          },
+          {
+            "path": "server/package.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "35e9991b2e4ac2c1096e6b106d7c9c676eefbae2"
+          },
+          {
+            "path": "server/src/db/connect.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "2d07d533af944daf7a8eb294497fec2d895a4c4b"
+          },
+          {
+            "path": "server/src/db/migrate-cli.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "3fc66a70908e9af21ab4597997b4c3a212663178"
+          },
+          {
+            "path": "server/src/db/migrate-cli.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "239817ac5e8c4c66fc57143ededdb37b58291284"
+          },
+          {
+            "path": "server/src/db/migrate.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "7b8e7d30674ba8b53d33812df455c0287b5e210e"
+          },
+          {
+            "path": "server/src/db/migrate.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a40d283cf054e439493269b72f86966c6cedd292"
+          },
+          {
+            "path": "server/src/db/records.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "4e1a83cb051c92c0758f0f28f1f578fc90113174"
+          },
+          {
+            "path": "server/src/db/records.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "db7842b9203f7699b9155eec5261b2144b34f476"
+          },
+          {
+            "path": "server/src/db/schema.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f4ca6f87172055951f5db9f1f8d1101e1441a412"
+          },
+          {
+            "path": "server/src/db/testDatabase.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "54855bc8cbdccda337889caa2279db0a31ba6d85"
+          },
+          {
+            "path": "server/src/db/upgrade.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ebce7c95a3b2bfb97b56367349bbeb37b7061a04"
+          }
+        ],
+        "reviewed_content_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-03T03:17:06Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "ledger": {
+              "local": {
+                "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "3157827a19e2e70a47ede9c55a7d986ede90278df9bf1ee15c2c8d4e183e2f24",
+                "ledger_entry_sha256": "6a27eba5937347d812fb93d499db75fc47d088533872bdc28d87cd0d8c2e5484",
+                "run_ref": "session:local .ai-review/ss-06-db-schema/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "4e7d7c4eed765ce976846ce90c087f257f5ff2f01b2646c1f02c910ba2e86870",
+                "ledger_entry_sha256": "307cc1cb6a8cd0f594dba2aa1e9839bd4465ed91fc8781dadbc8197485baf523",
+                "run_ref": "codex:20261203T031257Z-0965d352",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-03T03:17:06Z",
+          "workflow_release": "2.29.10"
+        }
+      },
       "technical_review_block_pins": [],
       "plan_review_stages": {
         "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
@@ -10206,12 +10367,12 @@
           "external": 2
         },
         "implementation": {
-          "local": 0,
-          "external": 0
+          "local": 1,
+          "external": 1
         }
       },
-      "state_revision": 17,
-      "last_transition": "2026-12-03T03:05:37Z",
+      "state_revision": 20,
+      "last_transition": "2026-12-03T03:17:06Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -10341,11 +10502,60 @@
               "at": "2026-12-03T02:13:52Z"
             }
           ]
+        },
+        "F-f7b8f807e730": {
+          "digest": "f7b8f807e730c66270aa1b16c37ef3fb02a5624b8ecdbb74fc813955d83ef5b2",
+          "text": "O1 (`server/src/db/records.ts:146`, `householdToRow` and the other `…ToRow` functions): a string containing U+0000 is accepted by the shared readers (`isString` in `shared/src/records.ts`), but PostgreSQL rejects it. An expense receipt with `merchant: 'A\\u0000B'` fails the insert with `unsupported Unicode escape sequence` (jsonb), and a household name with the same character fails with `invalid byte sequence for encoding \"UTF8\": 0x00` (text). Both errors are raw `pg` errors, not `RecordError`; I reproduced each against PostgreSQL 17. Nothing writes through these functions in this slice, so the user sees nothing today. Once `ss-07`/`ss-08` sync records, a record holding such a string would be refused as a server error on every retry instead of as a clear rejected record. That is a write-contract decision for those slices (refuse with `RecordError` in `…ToRow`, or validate in the shared readers), not a defect in this milestone.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T03:12:31Z"
+            }
+          ]
+        },
+        "F-7f6efe7a3c86": {
+          "digest": "7f6efe7a3c86914602c50954a07115a9051494a91c770cc7acc86ad179cff213",
+          "text": "O1 — `server/src/db/migrate-cli.test.ts:39`: the connection-refused error contains no credentials, so this test passes even if `scrub` is removed. Add a regression whose error contains the full URL and both encoded and decoded password forms.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T03:15:49Z"
+            }
+          ]
         }
       },
       "consumed_plan_review_content_ids": [
         "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a"
-      ]
+      ],
+      "implementation_review_stages": {
+        "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-03T03:12:31Z",
+          "verdict_sha256": "3157827a19e2e70a47ede9c55a7d986ede90278df9bf1ee15c2c8d4e183e2f24",
+          "run_ref": "session:local .ai-review/ss-06-db-schema/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-03T03:15:49Z",
+          "verdict_sha256": "4e7d7c4eed765ce976846ce90c087f257f5ff2f01b2646c1f02c910ba2e86870",
+          "run_ref": "codex:20261203T031257Z-0965d352",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      }
     }
   },
   "gate_policy_adoption": {
