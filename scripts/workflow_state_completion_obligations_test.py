@@ -33,6 +33,7 @@ import json
 import multiprocessing
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -4820,6 +4821,22 @@ class RetentionReportUnreadable(unittest.TestCase):
         self.assertEqual(by_id["w00"]["archive"], _RRU_UNREADABLE)
 
 
+def _spaced_zstd_stand_in(body, dirs):
+    """A `zstd` stand-in script run from a path that holds a space (RodrigoFAbreu/workflow#194):
+    the real program is reached through a link in a second spaced directory, and `real=` is
+    quoted. Every directory made is appended to `dirs`, the calling class's cleanup list."""
+    directory = Path(tempfile.mkdtemp(prefix="wfo zstd "))
+    dirs.append(directory)
+    link_dir = Path(tempfile.mkdtemp(prefix="wfo real zstd "))
+    dirs.append(link_dir)
+    real = link_dir / "zstd"
+    real.symlink_to(shutil.which("zstd"))
+    script = directory / "zstd"
+    script.write_text("#!/bin/sh\nreal=" + shlex.quote(str(real)) + "\n" + body)
+    script.chmod(0o755)
+    return script
+
+
 @unittest.skipUnless(_HAVE_ZSTD, "the archive tests need the zstd program on PATH")
 class RetentionArchive(unittest.TestCase):
     def setUp(self):
@@ -4837,12 +4854,8 @@ class RetentionArchive(unittest.TestCase):
 
     def stand_in(self, body):
         """A `zstd` stand-in script (`$real` is the real program)."""
-        directory = Path(tempfile.mkdtemp(prefix="wfo-zstd-"))
-        self._dirs.append(directory)
-        script = directory / "zstd"
-        script.write_text("#!/bin/sh\nreal=" + shutil.which("zstd") + "\n" + body)
-        script.chmod(0o755)
-        return str(script), directory
+        script = _spaced_zstd_stand_in(body, self._dirs)
+        return str(script), script.parent
 
     def hook(self, name, before=None, after=None):
         """Wraps `os.<name>`: `before(*args, **kwargs)` runs ahead of the real call."""
@@ -6188,7 +6201,7 @@ class RetentionRemove(unittest.TestCase):
                 rest = rr.files(rr.removing / "w00")
                 deleted = len(unlinks) + len(rmdirs)
                 self.assertGreater(deleted, 0)
-                self.assertEqual(deleted, len(everything) - len(rest))  # the observed count is the disk's
+                self.assertTrue(set(rest) <= set(everything))
                 self.assertEqual(sorted(unlinks + rmdirs),
                                  sorted(os.path.basename(rel) for rel in set(everything) - set(rest)))
                 self.assertIn("ln", rest)
@@ -6928,38 +6941,129 @@ class RetentionRemove(unittest.TestCase):
     # -- T12 ------------------------------------------------------------
 
     def test_t12_failures_during_the_delete_and_the_place(self):
-        rr = self.env()
-        rr.prepared()
-        real = os.unlink
-        count = []
+        hint = "run `remove w00 --apply` again; check the permissions of `.removing/w00`"
+        again = "run `remove w00 --apply` again"
 
-        def unlink(path, *args, **kwargs):
-            count.append(path)
-            if len(count) == 3:
-                raise OSError(errno.EIO, "Input/output error")
-            return real(path, *args, **kwargs)
+        def observed_run(rr, failing):
+            """One apply run with `os.unlink`/`os.rmdir` wrapped: `failing(kind, path, kwargs)` returns an errno
+            (the call raises it) or None; returns the result and the list of the entries the successful calls made
+            with a `dir_fd` removed (the names as the calls see them), observed and not inferred (#143 point 3)."""
+            done = []
+            real = {"unlink": os.unlink, "rmdir": os.rmdir}
 
-        with unittest.mock.patch.object(os, "unlink", unlink):
-            result = rr.rm(apply=True)
-        self.refused(rr, result, "remove_failed")
-        self.assertRegex(result.error.message, r"stopped after deleting 3 entries, each proven archived; the rest is "
-                                               r"in .*/\.removing/w00")
-        self.assertIn("run `remove w00 --apply` again", result.error.next_step)
-        self.assertIn("check the permissions of `.removing/w00`", result.error.next_step)
-        self.assertEqual(rr.rm(apply=True).code, 0)
-        self.assertFalse((rr.removing / "w00").exists())
-        rr = self.env()
-        rr.prepared()
-        real_rmdir = os.rmdir
+            def make(kind):
+                def call(path, *args, **kwargs):
+                    err = failing(kind, path, kwargs)
+                    if err is not None:
+                        raise OSError(err, os.strerror(err))
+                    real[kind](path, *args, **kwargs)
+                    if kwargs.get("dir_fd") is not None:
+                        done.append(path)
+                return call
 
-        def rmdir(path, *args, **kwargs):
-            if path == "deeper":
-                raise OSError(errno.ENOTEMPTY, "Directory not empty")
-            return real_rmdir(path, *args, **kwargs)
+            with unittest.mock.patch.object(os, "unlink", make("unlink")), \
+                    unittest.mock.patch.object(os, "rmdir", make("rmdir")):
+                result = rr.rm(apply=True)
+            return result, done
 
-        with unittest.mock.patch.object(os, "rmdir", rmdir):
-            self.refused(rr, rr.rm(apply=True), "folder_changed")
-        self.assertTrue((rr.removing / "w00").is_dir())
+        def no_write_proof(rr, archive, result, before, done, message):
+            self.assertEqual(result.error.message, message)
+            self.assertEqual((rr.adir / "w00.tar.zst").read_bytes(), archive)
+            self.assertFalse((rr.root / ".ai-review" / "w00").exists())
+            rest = rr.files(rr.removing / "w00")
+            self.assertTrue(set(rest) <= set(before))
+            # every survivor is the entry that was there (kind, hash or link target, a file's mtime)
+            self.assertEqual(rest, {path: before[path] for path in rest})
+            # the entries gone from the disk are exactly the ones the observed calls removed
+            self.assertEqual(sorted(done), sorted(os.path.basename(rel) for rel in set(before) - set(rest)))
+            self.assertEqual(rr.rm(apply=True).code, 0)
+            self.assertFalse((rr.removing / "w00").exists())
+
+        with self.subTest("the unlink fails"):
+            rr = self.env()
+            rr.prepared()
+            archive = (rr.adir / "w00.tar.zst").read_bytes()
+            before = rr.files(rr.root / ".ai-review" / "w00")
+            attempts = []
+
+            def failing(kind, path, kwargs):
+                if kind == "unlink" and kwargs.get("dir_fd") is not None:
+                    attempts.append(path)
+                    if len(attempts) == 3:
+                        return errno.EIO
+                return None
+
+            result, done = observed_run(rr, failing)
+            self.refused(rr, result, "remove_failed")
+            self.assertEqual(len(done), 3)
+            shown = re.fullmatch(r"([^ ]+) cannot be deleted \(Input/output error\); stopped after deleting 3 entries, "
+                                 r"each proven archived; the rest is in " + re.escape(str(rr.removing / "w00")),
+                                 result.error.message)
+            self.assertIsNotNone(shown, result.error.message)
+            # the shown path is relative to the folder and names the entry of the failing (third) call
+            self.assertEqual(os.path.basename(shown.group(1)), os.path.basename(attempts[2]))
+            self.assertIn(shown.group(1), before)
+            self.assertEqual(result.error.next_step, hint)
+            no_write_proof(rr, archive, result, before, done, result.error.message)
+        with self.subTest("a directory that cannot be removed"):
+            rr = self.env()
+            rr.prepared()
+            archive = (rr.adir / "w00.tar.zst").read_bytes()
+            before = rr.files(rr.root / ".ai-review" / "w00")
+            fired = []
+
+            def failing(kind, path, kwargs):
+                if kind == "rmdir" and path == "sub" and kwargs.get("dir_fd") is not None and not fired:
+                    fired.append(1)
+                    return errno.EIO
+                return None
+
+            result, done = observed_run(rr, failing)
+            self.refused(rr, result, "remove_failed")
+            self.assertEqual(result.error.next_step, hint)
+            no_write_proof(rr, archive, result, before, done,
+                           f"sub cannot be removed (Input/output error); stopped after deleting {len(done)} entries, "
+                           f"each proven archived; the rest is in {rr.removing / 'w00'}")
+        with self.subTest("a directory that is not empty"):
+            rr = self.env()
+            rr.prepared()
+            archive = (rr.adir / "w00.tar.zst").read_bytes()
+            before = rr.files(rr.root / ".ai-review" / "w00")
+            fired = []
+
+            def failing(kind, path, kwargs):
+                if kind == "rmdir" and path == "deeper" and not fired:
+                    fired.append(1)
+                    return errno.ENOTEMPTY
+                return None
+
+            result, done = observed_run(rr, failing)
+            self.refused(rr, result, "folder_changed")
+            self.assertEqual(result.error.next_step, again)
+            self.assertTrue((rr.removing / "w00").is_dir())
+            no_write_proof(rr, archive, result, before, done,
+                           f"sub/deeper cannot be removed (Directory not empty); stopped after deleting {len(done)} "
+                           f"entries, each proven archived; the rest is in {rr.removing / 'w00'}")
+        with self.subTest("the folder itself cannot be removed"):
+            rr = self.env()
+            rr.prepared()
+            archive = (rr.adir / "w00.tar.zst").read_bytes()
+            before = rr.files(rr.root / ".ai-review" / "w00")
+            fired = []
+
+            def failing(kind, path, kwargs):
+                if kind == "rmdir" and path == "w00" and not fired:
+                    fired.append(1)
+                    return errno.EIO
+                return None
+
+            result, done = observed_run(rr, failing)
+            self.refused(rr, result, "remove_failed")
+            self.assertEqual(len(done), len(before))
+            self.assertEqual(result.error.next_step, hint)
+            no_write_proof(rr, archive, result, before, done,
+                           f"w00 cannot be removed (Input/output error); stopped after deleting {len(before)} "
+                           f"entries, each proven archived; the rest is in {rr.removing / 'w00'}")
         # `.removing` cannot be created
         rr = self.env()
         folder = rr.prepared()
@@ -7799,9 +7903,10 @@ def _fwalk_fails(site, err, skip=0):
 
 @contextlib.contextmanager
 def _call_fails(function, site, err, skip=0, only=None):
-    """Fails `os.<function>` (`fstat`, `close`, `open`) when called by the
-    function `site`, after `skip` earlier calls passed; `only` narrows by the
-    first argument. Yields the list of the calls counted."""
+    """Fails `os.<function>` (`fstat`, `close`, `open`, `pread`) when called by
+    the function `site`, after `skip` earlier calls passed; `only` narrows by
+    the first argument (a name, a path or a descriptor). Yields the list of
+    the calls counted."""
     real = getattr(os, function)
     counted = []
 
@@ -8006,8 +8111,16 @@ class RetentionErrorPathsTwo(unittest.TestCase):
                 self.assertEqual(len(counted), 1)
                 self.refused(result, code, text=("stopped after deleting 0 entries, each proven archived; the rest "
                                                  "is in ",))
+                # the exact message and next step (#119 point 4a): the errno text, the place, the hint
+                what = "vanished" if code == "folder_changed" else f"cannot be read ({os.strerror(err)})"
+                self.assertEqual(result.error.message, f"w00 {what}; stopped after deleting 0 entries, each proven "
+                                                       f"archived; the rest is in {rr.removing / 'w00'}")
                 if code == "remove_failed":
                     self.assertIn("check the permissions of `.removing/w00`", result.error.next_step)
+                    self.assertEqual(result.error.next_step,
+                                     "run `remove w00 --apply` again; check the permissions of `.removing/w00`")
+                else:
+                    self.assertEqual(result.error.next_step, "run `remove w00 --apply` again")
                 self.assertEqual(rr.files(rr.removing / "w00"), whole)
                 self.assertEqual(rr.rm(apply=True).code, 0)
                 self.assertFalse((rr.removing / "w00").exists())
@@ -8209,6 +8322,300 @@ class RetentionErrorPathsTwo(unittest.TestCase):
         self.assertEqual(rr.rm(apply=True).code, 0)  # the next run finishes the removal
         self.assertFalse((rr.removing / "w00").exists())
 
+    def test_t7b3_a_failed_index_io_says_nothing_was_renamed(self):
+        step = ("next step: this run renamed nothing: the review folder is where it was before it started; "
+                "repair the cause, then run the same command again")
+        cases = (
+            ("remove --apply, the stat after the open", True, "_open_index", 0),
+            ("remove, the stat after the open", False, "_open_index", 0),
+            ("remove --apply, the size stat", True, "_judge_removal_archive", 0),
+        )
+        for label, apply, site, skip in cases:
+            with self.subTest(label):
+                rr = self.rm_env()
+                before = rr.snap(times=False)
+                with _call_fails("fstat", site, errno.EIO, skip=skip) as counted:
+                    code, _, err = rr.main_rm("w00", "--apply") if apply else rr.main_rm("w00")
+                self.assertTrue(counted)
+                self.assertEqual(code, 2)
+                self.assertIn("error: unreadable", err)
+                self.assertIn("remove stopped on an unexpected I/O error: EIO", err)
+                self.assertIn(step, err)
+                self.assertNotIn("renamed aside", err)
+                self.assertEqual(rr.snap(times=False), before)
+                self.assertTrue((rr.root / ".ai-review" / "w00").is_dir())
+                self.assertFalse((rr.removing / "w00").exists())
+                self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("remove --apply, the read"):
+            rr = self.rm_env()
+            before = rr.snap(times=False)
+            with _call_fails("pread", "_index_ids", errno.EIO) as counted:
+                code, _, err = rr.main_rm("w00", "--apply")
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("error: unreadable", err)
+            self.assertIn("remove stopped on an unexpected I/O error: EIO", err)
+            self.assertIn(step, err)
+            self.assertNotIn("renamed aside", err)
+            self.assertEqual(rr.snap(times=False), before)
+            self.assertTrue((rr.root / ".ai-review" / "w00").is_dir())
+            self.assertFalse((rr.removing / "w00").exists())
+            self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("remove --apply, the close"):
+            rr = self.rm_env()
+            before = rr.snap(times=False)
+            with _call_fails("close", "_judge_removal_archive", errno.EIO) as counted:
+                code, _, err = rr.main_rm("w00", "--apply")
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("error: unreadable", err)
+            self.assertIn("remove stopped on an unexpected I/O error: EIO", err)
+            self.assertIn(step, err)
+            self.assertNotIn("renamed aside", err)
+            self.assertEqual(rr.snap(times=False), before)
+            self.assertFalse((rr.removing / "w00").exists())
+            self.assertEqual(rr.rm(apply=True).code, 0)
+        for err_no in (errno.EACCES, errno.EIO):
+            with self.subTest("a failed open keeps its own refusal", errno=err_no):
+                rr = self.rm_env()
+                before = rr.snap(times=False)
+                with _call_fails("open", "_open_index", err_no, only="index.jsonl") as counted:
+                    code, _, err = rr.main_rm("w00", "--apply")
+                self.assertTrue(counted)
+                self.assertEqual(code, 2)
+                self.assertIn("error: unreadable", err)
+                self.assertIn("index.jsonl cannot be read", err)
+                self.assertIn("next step: grant read access to it", err)
+                self.assertNotIn("this run renamed nothing", err)
+                self.assertEqual(rr.snap(times=False), before)
+                self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("a stray after the rename keeps the old text"):
+            rr = self.rm_env()
+            with _call_fails("fstat", "_hash_folder", errno.EIO) as counted:
+                code, _, err = rr.main_rm("w00", "--apply")
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("may be in the archive directory's `.removing/w00`", err)
+            self.assertNotIn("this run renamed nothing", err)
+
+    def test_t7b4_every_stray_before_the_rename_says_nothing_was_renamed(self):
+        step = ("next step: this run renamed nothing: the review folder is where it was before it started; "
+                "repair the cause, then run the same command again")
+        cases = (
+            ("the dry run, the stat in the comparison", False, "fstat", "_hash_folder", 0),
+            ("the dry run, the close in the comparison", False, "close", "_hash_folder", 0),
+            ("the dry run, the close of the archive descriptor", False, "close", "_archive_table", 0),
+            ("remove --apply, the first stat under the lock", True, "fstat", "_flow", 0),
+            ("remove --apply, the second stat under the lock", True, "fstat", "_flow", 1),
+            ("remove --apply, the device check of the first selection", True, "fstat", "_same_device", 1),
+            ("remove --apply, the device check of the repeated selection", True, "fstat", "_same_device", 2),
+        )
+        for label, apply, function, site, skip in cases:
+            with self.subTest(label):
+                rr = self.rm_env()
+                before = rr.snap(times=False)
+                with _call_fails(function, site, errno.EIO, skip=skip) as counted:
+                    code, _, err = rr.main_rm("w00", "--apply") if apply else rr.main_rm("w00")
+                self.assertTrue(counted)
+                self.assertEqual(code, 2)
+                self.assertIn("error: unreadable", err)
+                self.assertIn("remove stopped on an unexpected I/O error: EIO", err)
+                self.assertIn(step, err)
+                self.assertNotIn("renamed aside", err)
+                self.assertEqual(rr.snap(times=False), before)
+                self.assertEqual(rr.renames, [])
+                self.assertTrue((rr.root / ".ai-review" / "w00").is_dir())
+                self.assertFalse((rr.removing / "w00").exists())
+                self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("in the leftover state the step names the leftover once"):
+            rr = self.rm_env()
+            rr.park()
+            before = rr.snap(times=False)
+            with _call_fails("fstat", "_flow", errno.EIO) as counted:
+                code, _, err = rr.main_rm("w00", "--apply")
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("error: unreadable", err)
+            self.assertIn(step, err)
+            self.assertNotIn("renamed aside", err)
+            self.assertEqual(err.count("an earlier run's leftover is untouched in"), 1)
+            self.assertIn(f"{step}; an earlier run's leftover is untouched in ", err)
+            self.assertEqual(rr.snap(times=False), before)
+            self.assertTrue((rr.removing / "w00").is_dir())
+            self.assertFalse((rr.root / ".ai-review" / "w00").exists())
+            self.assertEqual(rr.rm(apply=True).code, 0)
+        for function, site in (("pread", "_index_ids"), ("fstat", "_judge_removal_archive")):
+            with self.subTest("in the leftover state a failed index read names the leftover once",
+                              function=function, site=site):
+                rr = self.rm_env()
+                rr.park()
+                before = rr.snap(times=False)
+                with _call_fails(function, site, errno.EIO) as counted:
+                    code, _, err = rr.main_rm("w00", "--apply")
+                self.assertTrue(counted)
+                self.assertEqual(code, 2)
+                self.assertIn("error: unreadable", err)
+                self.assertIn("remove stopped on an unexpected I/O error: EIO", err)
+                self.assertIn(f"{step}; an earlier run's leftover is untouched in ", err)
+                self.assertEqual(err.count("an earlier run's leftover is untouched in"), 1)
+                self.assertNotIn("renamed aside", err)
+                self.assertEqual(rr.renames, [])
+                self.assertEqual(rr.snap(times=False), before)
+                self.assertTrue((rr.removing / "w00").is_dir())
+                self.assertFalse((rr.root / ".ai-review" / "w00").exists())
+                self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("in the leftover state an error before the archive directory is open names no leftover"):
+            rr = self.rm_env()
+            rr.park()
+            before = rr.snap(times=False)
+            # skip=0 fails the first, unwrapped os.open of _walk_chain (of "/"), before any archive-directory
+            # component is open; a later only=/skip= change must not silently retarget this case.
+            with _call_fails("open", "_walk_chain", errno.EIO) as counted:
+                code, _, err = rr.main_rm("w00", "--apply")
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("error: unreadable", err)
+            self.assertIn("remove stopped on an unexpected I/O error: EIO", err)
+            self.assertIn(f"\n{step}\n", f"\n{err}")
+            self.assertNotIn("an earlier run's leftover", err)
+            self.assertNotIn("renamed aside", err)
+            self.assertEqual(rr.renames, [])
+            self.assertEqual(rr.snap(times=False), before)
+            self.assertTrue((rr.removing / "w00").is_dir())
+            self.assertFalse((rr.root / ".ai-review" / "w00").exists())
+            self.assertEqual(rr.rm(apply=True).code, 0)
+
+    def test_t7b5_the_lock_time_reselection_names_the_leftover_once(self):
+        note = "an earlier run's leftover is untouched in"
+        with self.subTest("the repeated selection under the lock"):
+            rr = self.rm_env()
+            rr.park()
+            index = rr.adir / "index.jsonl"
+            good = index.read_bytes()
+
+            def spoil():
+                with open(index, "ab") as handle:
+                    handle.write(b'{"work_item_id"')
+            before = rr.snap(times=False)
+            with _hook_after_flock(spoil) as done:
+                result = rr.rm(apply=True, guard=False)
+            self.assertTrue(done)
+            self.assertEqual((result.code, result.err_code), (2, "index_invalid"))
+            self.assertEqual(result.error.next_step.count(note), 1)
+            self.assertEqual(rr.renames, [])
+            self.assertTrue((rr.removing / "w00").is_dir())
+            self.assertFalse((rr.root / ".ai-review" / "w00").exists())
+            index.write_bytes(good)
+            self.assertEqual(rr.snap(times=False), before)
+            self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("a single selection carries the note once"):
+            rr = self.rm_env()
+            rr.park()
+            index = rr.adir / "index.jsonl"
+            good = index.read_bytes()
+            index.write_bytes(good + b'{"work_item_id"')
+            result = rr.rm()
+            self.assertEqual((result.code, result.err_code), (2, "index_invalid"))
+            self.assertEqual(result.error.next_step.count(note), 1)
+            index.write_bytes(good)
+            self.assertEqual(rr.rm(apply=True).code, 0)
+
+    def test_t7d_the_shared_walk_and_the_open_name_the_running_command(self):
+        leave_remove = "or leave the review folder where it is"
+        leave_archive = "or leave the item unarchived"
+
+        def step(err):
+            lines = [line for line in err.splitlines() if line.startswith("next step: ")]
+            self.assertEqual(len(lines), 1, err)
+            return lines[0][len("next step: "):]
+
+        def onerror_walk():
+            """An `os.fwalk` whose `onerror` is called with EACCES, for the walk of `_scan` only."""
+            real = os.fwalk
+
+            def stub(*args, **kwargs):
+                frame = sys._getframe(1)
+                while frame.f_code.co_name == "_walk_folder" and frame.f_back is not None:
+                    frame = frame.f_back
+                if frame.f_code.co_name != "_scan":
+                    return real(*args, **kwargs)
+
+                def walk():
+                    kwargs["onerror"](OSError(errno.EACCES, os.strerror(errno.EACCES), "w00/sub"))
+                    yield from ()
+                return walk()
+            return unittest.mock.patch.object(os, "fwalk", stub)
+
+        with self.subTest("a FIFO, remove"):
+            rr = self.rm_env()
+            os.mkfifo(rr.root / ".ai-review" / "w00" / "pipe")
+            before = rr.snap(times=False)
+            code, _, err = rr.main_rm("w00")
+            self.assertEqual(code, 2)
+            self.assertIn("error: unsupported_entry", err)
+            self.assertEqual(step(err), f"move it out of the review folder by hand, {leave_remove}")
+            self.assertEqual(rr.snap(times=False), before)
+            os.unlink(rr.root / ".ai-review" / "w00" / "pipe")
+            self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("a FIFO, archive"):
+            rr = self.ra_env()
+            os.mkfifo(rr.root / ".ai-review" / "w00" / "pipe")
+            before = rr.snap(times=False)
+            code, _, err = rr.main("w00")
+            self.assertEqual(code, 2)
+            self.assertIn("error: unsupported_entry", err)
+            self.assertEqual(step(err), f"move it out of the review folder by hand, {leave_archive}")
+            self.assertEqual(rr.snap(times=False), before)
+        for label, make in (("the first step of the walk", lambda: _fwalk_fails("_scan", errno.EACCES)),
+                            ("the onerror of the walk", onerror_walk)):
+            with self.subTest(f"{label}, remove"):
+                rr = self.rm_env()
+                before = rr.snap(times=False)
+                with make():
+                    code, _, err = rr.main_rm("w00")
+                self.assertEqual(code, 2)
+                self.assertIn("error: unreadable", err)
+                self.assertEqual(step(err), f"grant read access to the review folder, {leave_remove}")
+                self.assertEqual(rr.snap(times=False), before)
+                self.assertEqual(rr.rm(apply=True).code, 0)
+            with self.subTest(f"{label}, archive"):
+                rr = self.ra_env()
+                before = rr.snap(times=False)
+                with make():
+                    code, _, err = rr.main("w00")
+                self.assertEqual(code, 2)
+                self.assertIn("error: unreadable", err)
+                self.assertEqual(step(err), f"grant read access to the review folder, {leave_archive}")
+                self.assertEqual(rr.snap(times=False), before)
+        with self.subTest("a denied open, remove"):
+            rr = self.rm_env()
+            before = rr.snap(times=False)
+            with _call_fails("open", "_open_file", errno.EACCES, only="a.txt") as counted:
+                code, _, err = rr.main_rm("w00")
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("error: unreadable", err)
+            self.assertEqual(step(err), "grant read access to the review folder; the engine does not remove "
+                                        "from a partial view")
+            self.assertEqual(rr.snap(times=False), before)
+            self.assertEqual(rr.rm(apply=True).code, 0)
+        with self.subTest("a denied open, archive"):
+            rr = self.ra_env()
+            before = rr.snap(times=False)
+            out, errs = io.StringIO(), io.StringIO()
+            # `rr.main` runs under the write guard, which replaces `os.open`: call the engine directly.
+            with _call_fails("open", "_open_file", errno.EACCES, only="a.txt") as counted, \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(errs):
+                code = wr.main(["archive", "w00", "--repo-root", str(rr.root), "--archive-root",
+                                str(rr.archive_root), "--apply"], run=rr.run, resolve=rr.resolve, now=_RR_NOW)
+            err = errs.getvalue()
+            self.assertTrue(counted)
+            self.assertEqual(code, 2)
+            self.assertIn("error: unreadable", err)
+            self.assertEqual(step(err), "grant read access to the review folder; the engine does not archive "
+                                        "from a partial view")
+            self.assertEqual(rr.snap(times=False), before)
+
     def test_t7c_prune_turns_a_stray_oserror_into_unreadable(self):
         rr = _RP()
         self.addCleanup(rr.__exit__, None, None, None)
@@ -8272,12 +8679,7 @@ class RetentionTestPins(unittest.TestCase):
             shutil.rmtree(directory, ignore_errors=True)
 
     def stand_in(self, body):
-        directory = Path(tempfile.mkdtemp(prefix="wfo-zstd-"))
-        self._dirs.append(directory)
-        script = directory / "zstd"
-        script.write_text("#!/bin/sh\nreal=" + shutil.which("zstd") + "\n" + body)
-        script.chmod(0o755)
-        return str(script)
+        return str(_spaced_zstd_stand_in(body, self._dirs))
 
     def ra(self):
         rr = _RA()
@@ -8373,8 +8775,12 @@ class RetentionTestPins(unittest.TestCase):
 
     def test_p4_an_archive_whose_bytes_differ_with_names_types_and_sizes_equal_is_not_kept(self):
         rr = self.ra()
-        flip = Path(tempfile.mkdtemp(prefix="wfo-flip-"))
+        flip = Path(tempfile.mkdtemp(prefix="wfo flip "))
         self._dirs.append(flip)
+        python_dir = Path(tempfile.mkdtemp(prefix="wfo python "))
+        self._dirs.append(python_dir)
+        python = python_dir / "python"
+        python.symlink_to(sys.executable)
         script = flip / "flip.py"
         script.write_text(
             "import io, sys, tarfile\n"
@@ -8389,7 +8795,7 @@ class RetentionTestPins(unittest.TestCase):
             "sys.stdout.buffer.write(out.getvalue())\n")
         stand_in = self.stand_in(
             'if [ "$1" = "-dc" ]; then exec "$real" "$@"; fi\n'
-            f'{sys.executable} {script} | "$real" "$@"\n')
+            f'{shlex.quote(str(python))} {shlex.quote(str(script))} | "$real" "$@"\n')
         before, folder_before = rr.snap(times=False), _ra_snap(rr.root / ".ai-review" / "w00")
         result = rr.call(apply=True, zstd=stand_in)
         self.refused(result, "verify_failed")
@@ -8403,7 +8809,7 @@ class RetentionTestPins(unittest.TestCase):
         rr = self.rm_env()
         folder = rr.root / ".ai-review" / "w00"
         before, folder_before = rr.snap(times=False), rr.files(folder)
-        real_table, moved = wr._archive_table, []
+        real_table, moved, stored = wr._archive_table, [], []
 
         def table(*args, **kwargs):
             result = real_table(*args, **kwargs)
@@ -8411,6 +8817,8 @@ class RetentionTestPins(unittest.TestCase):
             info = os.stat(held)
             stamp = info.st_mtime + 5
             os.utime(held, (stamp, stamp))
+            # What the file system stored, not the requested +5 s, is what must survive the round trip.
+            stored.append(os.stat(held).st_mtime_ns)
             moved.append(True)
             return result
         with unittest.mock.patch.object(wr, "_archive_table", table):
@@ -8424,6 +8832,12 @@ class RetentionTestPins(unittest.TestCase):
         after = rr.files(folder)
         self.assertEqual({k: v[:2] for k, v in after.items()}, {k: v[:2] for k, v in folder_before.items()})
         self.assertEqual(rr.snap(times=False), before)
+        # The restored file carries the time the hook stored, not a fresh touch: a rename keeps the inode's time.
+        # The one assumption left: os.utime stores the time at the file system's granularity, so the stored value,
+        # not the requested +5 s, is what must survive the round trip; +5 s differs from the original at any
+        # granularity up to 4 s.
+        self.assertEqual(after["a.txt"][2], stored[0])
+        self.assertNotEqual(after["a.txt"][2], folder_before["a.txt"][2])
 
     # -- #119 point 4c: the selection repeated under the lock -----------------
 

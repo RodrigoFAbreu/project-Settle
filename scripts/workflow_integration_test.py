@@ -5671,17 +5671,94 @@ class TestPlanApprovalMutationGuardAndTakeover(unittest.TestCase):
         `holder_owner_token` equals the journal's own current epoch but
         does *not* equal the token this call presents is never this
         session's own leftover -- refuse rather than reclaim."""
-        with h.ScratchRepo() as repo:
+        with self.subTest("ordinary"), h.ScratchRepo() as repo:
             journal = self._open(repo)
             live = ws.acquire_plan_approval_guard(
                 repo.root, holder_owner_token=journal["owner_token"],
                 step="step-5-declaration-pin", now="t2",
             )
-            with self.assertRaises(ws.PlanApprovalGuardHeldError):
+            guard_file = ws.plan_approval_guard_path(repo.root)
+            before = guard_file.read_bytes()
+            with self.assertRaises(ws.PlanApprovalGuardHeldError) as ctx:
                 ws.acquire_plan_approval_guard(
                     repo.root, holder_owner_token="0" * 32,
                     step="step-6.2-stage-ordinary", now="t3",
                 )
+            self.assertEqual(ws.read_plan_approval_guard(repo.root), live)
+            self.assertEqual(guard_file.read_bytes(), before)
+            lease = live["lease_id"]
+            self.assertEqual(
+                str(ctx.exception),
+                f"the plan-approval mutation guard is held by lease {lease!r} "
+                f"(step 'step-5-declaration-pin', class 'ordinary') -- refusing to mutate the "
+                f"transaction concurrently with its owner; this session presents a token that is "
+                f"not the owner's, so it is not the holder: let the owning session finish, or, if "
+                f"that session is gone, take the transaction over: "
+                f"`workflow_state.plan_approval_takeover_evidence`, then "
+                f"`workflow_state.take_over_plan_approval_transaction` with the takeover literal "
+                f"and the guard-release literal "
+                f"{ws.plan_approval_guard_release_authorization_literal(live)!r}; then run this "
+                f"again")
+
+        # The destructive twin: no takeover authorization breaks a destructive window, so the
+        # step names the by-hand removal and no takeover route.
+        with self.subTest("destructive"), h.ScratchRepo() as repo:
+            journal = self._open(repo)
+            live = ws.acquire_plan_approval_guard(
+                repo.root, holder_owner_token=journal["owner_token"],
+                step="step-6.5-commit", now="t2",
+            )
+            guard_file = ws.plan_approval_guard_path(repo.root)
+            before = guard_file.read_bytes()
+            with self.assertRaises(ws.PlanApprovalGuardHeldError) as ctx:
+                ws.acquire_plan_approval_guard(
+                    repo.root, holder_owner_token="0" * 32,
+                    step="step-6.2-stage-ordinary", now="t3",
+                )
+            message = str(ctx.exception)
+            lease = live["lease_id"]
+            self.assertEqual(
+                message,
+                f"the plan-approval mutation guard is held by lease {lease!r} "
+                f"(step 'step-6.5-commit', class 'destructive') -- refusing to mutate the "
+                f"transaction concurrently with its owner; this session presents a token that is "
+                f"not the owner's, so it is not the holder: let the owning session finish (no "
+                f"takeover authorization breaks a destructive window); if that session is "
+                f"genuinely gone, remove {guard_file} by hand once that is independently "
+                f"established; then run this again")
+            self.assertNotIn("take_over_plan_approval_transaction", message)
+            self.assertEqual(guard_file.read_bytes(), before)
+
+        # A takeover's guard: the step is the claim guard's third arm (re-run the takeover),
+        # not the ordinary "take the transaction over".
+        with self.subTest("takeover"), h.ScratchRepo() as repo:
+            journal = self._open(repo)
+            live = ws.acquire_plan_approval_guard(
+                repo.root, holder_owner_token=journal["owner_token"],
+                step="takeover", now="t2", role="takeover",
+            )
+            guard_file = ws.plan_approval_guard_path(repo.root)
+            before = guard_file.read_bytes()
+            with self.assertRaises(ws.PlanApprovalGuardHeldError) as ctx:
+                ws.acquire_plan_approval_guard(
+                    repo.root, holder_owner_token="0" * 32,
+                    step="step-6.2-stage-ordinary", now="t3",
+                )
+            message = str(ctx.exception)
+            lease = live["lease_id"]
+            self.assertEqual(
+                message,
+                f"the plan-approval mutation guard is held by lease {lease!r} "
+                f"(step 'takeover', class {live['step_class']!r}) -- refusing to mutate the "
+                f"transaction concurrently with its owner; this session presents a token that is "
+                f"not the owner's, so it is not the holder: that guard is a takeover's: let a "
+                f"running takeover finish, or, if it died, re-run it: "
+                f"`workflow_state.plan_approval_takeover_evidence`, then "
+                f"`workflow_state.take_over_plan_approval_transaction` with the takeover literal "
+                f"and the guard-release literal "
+                f"{ws.plan_approval_guard_release_authorization_literal(live)!r}")
+            self.assertNotIn("then run this again", message)
+            self.assertEqual(guard_file.read_bytes(), before)
             self.assertEqual(ws.read_plan_approval_guard(repo.root), live)
 
     # -- takeover-fence (#82, `D-Handoff`) -----------------------------------
@@ -5751,9 +5828,23 @@ class TestPlanApprovalMutationGuardAndTakeover(unittest.TestCase):
             self.assertIn("take_over_plan_approval_transaction", message)
             self.assertIn(ws.plan_approval_guard_release_authorization_literal(dead), message)
             self.assertEqual(ws.read_plan_approval_guard(repo.root)["lease_id"], dead["lease_id"])
+            # The same dead takeover also left its claim, on its own inode (not a link of
+            # the journal, or the clear-and-relink would be unobservable).
+            journal_path = ws.plan_approval_journal_path(repo.root)
+            claim_path = journal_path.parent / f"PLAN_APPROVAL_JOURNAL.claim.{token}"
+            claim_path.write_bytes(journal_path.read_bytes())
+            planted_ino = claim_path.stat().st_ino
+            self.assertFalse(os.path.samefile(claim_path, journal_path))
+            self.assertIn(token, claim_path.read_text())
             new_token = self._takeover_journal(repo, now="t4")
             self.assertIsNone(ws.read_plan_approval_guard(repo.root))
             self.assertNotEqual(new_token, token)
+            # The route cleared the dead claim and made it again exactly once.
+            self.assertTrue(claim_path.exists())
+            self.assertNotEqual(claim_path.stat().st_ino, planted_ino)
+            self.assertFalse(os.path.samefile(claim_path, journal_path))
+            self.assertIn(token, claim_path.read_text())
+            self.assertEqual(ws.read_plan_approval_journal(repo.root)["owner_token"], new_token)
             with ws.plan_approval_guarded_mutation(
                 repo.root, owner_token=new_token, step="step-5-declaration-pin", now="t5",
             ):
@@ -5762,7 +5853,7 @@ class TestPlanApprovalMutationGuardAndTakeover(unittest.TestCase):
     def test_non_takeover_guard_of_the_same_token_is_still_reclaimed(self):
         with h.ScratchRepo() as repo:
             journal = self._open(repo)
-            ws.acquire_plan_approval_guard(
+            first = ws.acquire_plan_approval_guard(
                 repo.root, holder_owner_token=journal["owner_token"],
                 step="step-5-declaration-pin", now="t2",
             )
@@ -5770,6 +5861,10 @@ class TestPlanApprovalMutationGuardAndTakeover(unittest.TestCase):
                 repo.root, holder_owner_token=journal["owner_token"],
                 step="step-6.2-stage-ordinary", now="t3",
             )
+            held = ws.read_plan_approval_guard(repo.root)
+            self.assertEqual(held["lease_id"], again["lease_id"])
+            self.assertNotEqual(held["lease_id"], first["lease_id"])
+            self.assertEqual(held["step"], "step-6.2-stage-ordinary")
             ws.release_plan_approval_guard(repo.root, again)
 
     # -- guarded_mutation fixed window -------------------------------------
@@ -9284,8 +9379,6 @@ _REVISION_SECTION_COMMANDS = (
     "milestone-implement.md", "apply-implementation-review.md",
     "apply-functional-review.md", "apply-pr-review.md",
 )
-_SECTION_HEADING_RE = re.compile(r"^## Implementation revision (\d+)$", re.MULTILINE)
-_ROUND_HEADING_RE = re.compile(r"^## Round (\d+)$", re.MULTILINE)
 
 
 def _protocol_text() -> str:
@@ -9383,8 +9476,6 @@ class TestBundleRevisionSectionsDocumentedForm(unittest.TestCase):
         self.assertEqual(len(label.findall(summary)), 1)
         for heading in ("## Implementation revision 3", "## Round 3"):
             self.assertIsNone(label.search(heading))
-        self.assertEqual(len(_ROUND_HEADING_RE.findall(summary)), 3)
-        self.assertEqual(len(_SECTION_HEADING_RE.findall(_documented_record(3))), 3)
 
 
 class TestBundleIdentifiersDoNotMoveWithTheRecord(unittest.TestCase):

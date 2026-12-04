@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "workflow_version": "2.29.10",
+  "workflow_version": "2.29.17",
   "profile": "full",
   "upstream": {
     "repository": "repflow-android",
@@ -14,13 +14,13 @@
   "source": {
     "kind": "package",
     "repository": "RodrigoFAbreu/workflow",
-    "archive": "workflow-2.29.10.tar.gz",
-    "sha256": "4ecf4e7e0101c23ff521bb7878be0e73fdfd79fe9ae209366aea4d100e6a3361",
+    "archive": "workflow-2.29.17.tar.gz",
+    "sha256": "3fe3adb0e7c07de598fd04fb0b57ea113af7d235dbfed9aa1df54db1f9ec8e90",
     "trust": "discovered",
     "from": "github:RodrigoFAbreu/workflow"
   },
   "installed_at": "2026-09-26T22:54:33Z",
-  "updated_at": "2026-11-20T00:26:32Z",
+  "updated_at": "2026-12-04T00:16:15Z",
   "managed": {
     ".claude/commands/accept-milestone.md": {
       "sha256": "3a1112a618b7659bb13250f2963becdce0fe52614f053a8b3295d90cf6cbfe88",
@@ -147,7 +147,7 @@
       "executable": false
     },
     "docs/ai-workflow/ORCHESTRATION_PROTOCOL.md": {
-      "sha256": "2e7a5ba566f7867b883dd652f8f24a403010d724c5f6f36f31721b894ea526dd",
+      "sha256": "ebfb7385d815167ab465d408a1540deadaea503b98247ac69ec7147d4ebe8fc8",
       "executable": false
     },
     "docs/ai-workflow/PLAN_REVIEW_WORKFLOW.md": {
@@ -311,27 +311,27 @@
       "executable": false
     },
     "scripts/workflow_integration_test.py": {
-      "sha256": "6ca2ebce0a74f4348f159e5c53e4f0f18765d8f5fe6ec7190160203f519394fd",
+      "sha256": "d5cc1fc3a2ea1b6e57509aa3ce720901b09cb11ff6d47415011a4420f22187aa",
       "executable": false
     },
     "scripts/workflow_protocol.py": {
-      "sha256": "a0190c477c66ad9177ff6cee1961d4acc8bb51b5bb598bba8e0702420012652a",
+      "sha256": "abb9cf8295eb102822790588458f0a98c0886b263f80c6253a79d9d10e37336c",
       "executable": false
     },
     "scripts/workflow_protocol_test.py": {
-      "sha256": "bee8e2d2cd169bc356959e6838ff10f47284ece630a79c451eb81a93b68c636a",
+      "sha256": "045ee270c31708e17b76b22bd8b87c7bf3b99910e861b253314046693f36316c",
       "executable": false
     },
     "scripts/workflow_retention.py": {
-      "sha256": "ebe81ab09a2d5ba6c78e25f125623acc30ad7715e29a78c237e07017ed5af8bd",
+      "sha256": "505da8fb1774f619101da9ac462c2ebcffe424ce3a6cc1c107f60aebbcda36ea",
       "executable": false
     },
     "scripts/workflow_state.py": {
-      "sha256": "2a03e89b02717269d81258590c118ed203e785ac5cd44a3fb8b6025833a2c36b",
+      "sha256": "b58d0ae2dc745e06d8c5767348f91ff125d82b974e44c95087205e02175be34c",
       "executable": false
     },
     "scripts/workflow_state_completion_obligations_test.py": {
-      "sha256": "96e1bd72916ddfe4b8b104b3ab264d822520660564c8ca35a64874c4cab712b8",
+      "sha256": "1f0d931c8667d60511bc7840675d0261d7105e057e285415a3e3dd3981eb2113",
       "executable": false
     },
     "scripts/workflow_state_demo_test.py": {
@@ -339,7 +339,7 @@
       "executable": false
     },
     "scripts/workflow_state_test.py": {
-      "sha256": "b31a79058a3cb65d39cd5c84c1536cd9bf38daae28c740bd88489ef73c135ad1",
+      "sha256": "da739a5f1bbb749fc0dcda3a433e90bc2f82f5360b2cd5ef2e30a1b92cf928e9",
       "executable": false
     },
     "scripts/workflow_test_harness.py": {
