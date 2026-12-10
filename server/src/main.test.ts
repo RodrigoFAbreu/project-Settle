@@ -5,6 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { migrate, STEPS } from './db/migrate.ts'
+import {
+  databaseAvailable,
+  urlForSchema,
+  withTestSchema,
+} from './db/testDatabase.ts'
 
 const MAIN = fileURLToPath(new URL('./main.ts', import.meta.url))
 const MARKER = 'SECRET-MARKER-123'
@@ -21,7 +27,6 @@ function start(env: Record<string, string>): Child {
   const proc = spawn(process.execPath, [MAIN], {
     env: {
       PATH: process.env.PATH ?? '',
-      DATABASE_URL: `postgres://user:${MARKER}@db/x`,
       ...env,
     },
   })
@@ -126,5 +131,33 @@ describe('main', () => {
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
+  })
+
+  it('exits 1 with the message and no URL on an unmigrated database', async () => {
+    if (!databaseAvailable) return
+    await withTestSchema(async (_client, schema) => {
+      const real = new URL(urlForSchema(schema))
+      const child = start({ PORT: '0', DATABASE_URL: real.toString() })
+      expect(await child.exited).toBe(1)
+      expect(child.err()).toContain('npm run migrate')
+      if (real.password) {
+        expect(child.out() + child.err()).not.toContain(real.password)
+      }
+    })
+  })
+
+  it('starts and stops on a migrated database', async () => {
+    if (!databaseAvailable) return
+    await withTestSchema(async (client, schema) => {
+      await migrate(client, STEPS)
+      const child = start({ PORT: '0', DATABASE_URL: urlForSchema(schema) })
+      const port = await listeningPort(child)
+      const res = await fetch(`http://127.0.0.1:${port}/api/v1/households`)
+      expect(res.status).toBe(200)
+      child.proc.kill('SIGTERM')
+      expect(await child.exited).toBe(0)
+      const real = new URL(urlForSchema(schema)).password
+      if (real) expect(child.out() + child.err()).not.toContain(real)
+    })
   })
 })

@@ -18,7 +18,7 @@
 | 12 | [Add the server skeleton with a health endpoint](items/ss-04-server-skeleton.md) `ss-04-server-skeleton` | Done | 2 | ss-03-shared-domain |
 | 13 | [Publish the server image](items/ss-05-server-image.md) `ss-05-server-image` | Done | 2 | ss-04-server-skeleton |
 | 14 | [Add the PostgreSQL schema and migration runner](items/ss-06-db-schema.md) `ss-06-db-schema` | Done | 3 | ss-04-server-skeleton |
-| 15 | [Serve the ledger's read endpoints](items/ss-07-api-read.md) `ss-07-api-read` | Next | 2 | ss-06-db-schema, ss-03-shared-domain |
+| 15 | [Serve the ledger's read endpoints](items/ss-07-api-read.md) `ss-07-api-read` | Done | 2 | ss-06-db-schema, ss-03-shared-domain |
 | 16 | [Add write endpoints for households and members](items/ss-08-api-write-households.md) `ss-08-api-write-households` | Next | 2 | ss-07-api-read |
 | 17 | [Add write endpoints for expenses and settlements](items/ss-09-api-write-ledger.md) `ss-09-api-write-ledger` | Next | 3 | ss-08-api-write-households |
 | 18 | [Add an HTTP ledger store to the app](items/ss-10-http-store.md) `ss-10-http-store` | Next | 3 | ss-02-store-interface, ss-09-api-write-ledger |

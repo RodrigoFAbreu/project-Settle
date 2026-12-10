@@ -1,6 +1,22 @@
 # Active Milestone
 
-## Last completed: ss-06-db-schema — Add the PostgreSQL schema and migration runner
+## Last completed: ss-07-api-read — Serve the ledger's read endpoints
+
+M5.5 slice 7. The `/api/v1` reads (households, members, expenses with the
+receipt-key filter, settlements), built on the shared readers: queries in
+`server/src/db/reads.ts`, routes in `server/src/api.ts`, `:name` path matching
+and problem+json errors in `handler.ts`, the pool and the start-up schema check
+in `server.ts`, and `pg` in the image. Two checkpoints. Accepted on 2026-12-10,
+by policy.
+
+- **Verification:** eight functional flows passed; PR #23 checks are green. The
+  ARM64 image build (`npm ci`) is first exercised by the pull request's `Image`
+  job.
+- **Optional findings:** seventeen. Fourteen fixed, three dropped with reasons.
+  See `docs/milestones/completed/ss-07-api-read-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-07-api-read-PLAN.md`.
+
+## Previously completed: ss-06-db-schema — Add the PostgreSQL schema and migration runner
 
 M5.5 slice 6. The server's schema version 1 (households, members, expenses,
 settlements, each with `v` and a server-owned `rev`), a migration runner
@@ -119,11 +135,11 @@ No app code changes. Accepted on 2026-11-22.
 
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-07-api-read` (serve the
-ledger's read endpoints). M5.5 is cut into slices (`ss-01` to `ss-14`,
-`docs/items/milestone-5-5.md`); the Controller takes them in order, each is one
-milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops work, not
-a Controller item.
+`/milestone-plan` takes the next backlog item: `ss-08-api-write-households`
+(add write endpoints for households and members). M5.5 is cut into slices
+(`ss-01` to `ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them
+in order, each is one milestone and one squash PR. `ss-14-deploy-homelab` is
+homelab-gitops work, not a Controller item.
 
 ## Before that: M5 — Balances and settling up
 
@@ -210,70 +226,13 @@ None.
 
 ## Active plan
 
-None. The last plan, `ss-06-db-schema`'s, is archived at
-`docs/milestones/completed/ss-06-db-schema-PLAN.md`.
+None. The last plan, `ss-07-api-read`'s, is archived at
+`docs/milestones/completed/ss-07-api-read-PLAN.md`.
 
 ## Functional review checklist
 
-Item `ss-06-db-schema` (the server's PostgreSQL schema, a migration runner,
-`npm run migrate`, the row mapping, and a PostgreSQL service in the `server` CI
-job). Nothing changes in the app or the running server: `app/`, `shared/`,
-`container/`, the release scripts and `server/src/main.ts` are untouched.
-Flows 1-3 and 6 run offline with no database, `gh`, `claude`, `codex` or `ssh`,
-and write nothing inside the clone. Flows 4 and 5 need a PostgreSQL.
-
-**Setup:** branch `feature/ss-06-db-schema`, clean tree, Node 24,
-`server/node_modules` present (`npm ci` in `server/` once). Keep logs and
-scratch files outside the clone (for example `$TMPDIR`). For flows 4 and 5 start
-a throwaway PostgreSQL, for example `docker run --rm -d -p 5432:5432 -e
-POSTGRES_PASSWORD=settle postgres:17-alpine`.
-
-**Test data:** none to seed. The tests load the app's frozen `v1.json` and
-`v2.json` fixtures themselves, each in its own schema. For flow 5 use a scratch
-database (`createdb` or `CREATE DATABASE settle_review`).
-
-**Flows**
-
-1. **Automated checks, no database.** In `server/`: `npm run typecheck`, `lint`,
-   `format:check`, `npm test`. Expected: all pass; `npm test` reports 88 passed
-   and 19 skipped (11 files, one skipped) with `TEST_DATABASE_URL` unset.
-2. **The guard.** `SETTLE_REQUIRE_DB=1 npm test` with `TEST_DATABASE_URL` unset
-   fails (the database test files error, naming `TEST_DATABASE_URL`) instead of
-   skipping.
-3. **`npm run migrate` without a database.** With `DATABASE_URL` unset it prints
-   `DATABASE_URL is required to migrate` on stderr and exits 1. With
-   `DATABASE_URL=postgres://u:SECRET-PASSWORD-123@127.0.0.1:1/x` it exits 1,
-   prints `could not migrate: ...`, and neither stdout nor stderr contains
-   `SECRET-PASSWORD-123`.
-4. **Database tests (needs PostgreSQL).** `TEST_DATABASE_URL=postgres://postgres:settle@localhost:5432/postgres
-   SETTLE_REQUIRE_DB=1 npm test` in `server/`. Expected: all pass, none skipped
-   (about 107 tests), and no `t_...` schema is left behind afterwards
-   (`\dn` in `psql`).
-5. **`npm run migrate` against a real database (needs PostgreSQL).** With
-   `DATABASE_URL` set to the scratch database:
-   - First run logs `applied migration` (version 1, `create the ledger tables`)
-     then `migrations complete` with `applied` 1, exit 0.
-   - `\dt` shows `households`, `members`, `expenses`, `settlements` and
-     `schema_migrations`; `\d expenses` shows `v smallint NOT NULL`, `rev integer
-     NOT NULL DEFAULT 1`, `split jsonb NOT NULL`, `receipt jsonb`, and the
-     `household_id` foreign key `ON DELETE CASCADE`.
-   - Second run logs no `applied migration` line and `applied` 0, exit 0.
-   - `INSERT INTO schema_migrations (version, name) VALUES (2, 'x')` (check the
-     column names with `\d schema_migrations`) then a third run exits 1 with a
-     message naming versions 2 and 1, and changes nothing.
-6. **Read-only checks.** `git diff main -- container shared app
-   server/src/main.ts` is empty. `.github/workflows/tests.yml`'s `server` job
-   has a `postgres:17-alpine` service with `pg_isready` health options, and the
-   env `TEST_DATABASE_URL` and `SETTLE_REQUIRE_DB: '1'`. `server/README.md` has
-   a "Database" section whose content matches flows 2-5.
-
-**Known limitations / out of scope:** no endpoint reads or writes the tables;
-the server does not connect to a database when it starts; the image has no `pg`
-(so `npm run migrate` runs from `server/` only); no pooling, authentication or
-owner column; PostgreSQL deployment is `ss-14`. That the CI service container
-works is proven only by the pull request's `Server (checks)` job. In the
-Controller's sandbox there is no Docker, no PostgreSQL and no network: flows 4
-and 5 are then not run and the pull request's job is the evidence.
+None. The last one, `ss-07-api-read`'s, passed (flows 1-8) and the milestone was
+accepted.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is

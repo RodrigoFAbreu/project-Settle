@@ -1,11 +1,19 @@
-import { Agent, get, request } from 'node:http'
+import { Agent, get, request, Server } from 'node:http'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import pg from 'pg'
+import { describe, expect, it, vi } from 'vitest'
 import { ConfigError } from './config.ts'
 import type { Route } from './handler.ts'
+import { migrate, STEPS } from './db/migrate.ts'
+import {
+  databaseAvailable,
+  loadFixture,
+  urlForSchema,
+  withTestSchema,
+} from './db/testDatabase.ts'
 import { createLogger } from './log.ts'
 import { startServer } from './server.ts'
 
@@ -201,6 +209,104 @@ describe('startServer', () => {
         expect(lines.join('')).not.toContain('request failed')
         expect(lines.join('')).not.toContain('"level":"error"')
       })
+    })
+  })
+
+  it('answers the problem+json 404 under /api/v1 without DATABASE_URL', async () => {
+    const running = await startServer(config, logger)
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:${running.port}/api/v1/households`,
+      )
+      expect(res.status).toBe(404)
+      expect(res.headers.get('content-type')).toContain(
+        'application/problem+json',
+      )
+      expect(await res.json()).toMatchObject({ code: 'not_found' })
+    } finally {
+      await running.shutdown()
+    }
+  })
+
+  describe.skipIf(!databaseAvailable)('with DATABASE_URL', () => {
+    it('serves the households of a migrated schema, and shutdown ends the pool', () =>
+      withTestSchema(async (client, schema) => {
+        await migrate(client, STEPS)
+        const fixture = await loadFixture(client, 'v2')
+        const end = vi.spyOn(pg.Pool.prototype, 'end')
+        const running = await startServer(
+          { ...config, databaseUrl: urlForSchema(schema) },
+          logger,
+        )
+        try {
+          const base = `http://127.0.0.1:${running.port}`
+          expect((await fetch(`${base}/api/health`)).status).toBe(200)
+          const res = await fetch(`${base}/api/v1/households`)
+          expect(res.status).toBe(200)
+          const body = (await res.json()) as { items: unknown[] }
+          expect(body.items).toHaveLength(fixture.households.length)
+        } finally {
+          await running.shutdown()
+          await running.shutdown()
+          expect(end).toHaveBeenCalledTimes(1)
+          end.mockRestore()
+        }
+      }))
+
+    it('refuses an unmigrated database with a ConfigError and listens nowhere', () =>
+      withTestSchema(async (_client, schema) => {
+        const end = vi.spyOn(pg.Pool.prototype, 'end')
+        const listen = vi.spyOn(Server.prototype, 'listen')
+        try {
+          const error = await startServer(
+            { ...config, databaseUrl: urlForSchema(schema) },
+            logger,
+          ).catch((e: Error) => e)
+          expect(error).toBeInstanceOf(ConfigError)
+          expect((error as Error).message).toContain('npm run migrate')
+          expect(end).toHaveBeenCalledTimes(1)
+          // Nothing listens: the HTTP server was never created.
+          expect(listen).not.toHaveBeenCalled()
+        } finally {
+          end.mockRestore()
+          listen.mockRestore()
+        }
+      }))
+
+    it('ends the pool when listening fails', () =>
+      withTestSchema(async (client, schema) => {
+        await migrate(client, STEPS)
+        const taken = await startServer(config, logger)
+        const end = vi.spyOn(pg.Pool.prototype, 'end')
+        try {
+          const error = await startServer(
+            {
+              ...config,
+              port: taken.port,
+              databaseUrl: urlForSchema(schema),
+            },
+            logger,
+          ).catch((e: Error) => e)
+          expect(error).toBeInstanceOf(Error)
+          expect((error as NodeJS.ErrnoException).code).toBe('EADDRINUSE')
+          expect(end).toHaveBeenCalledTimes(1)
+        } finally {
+          end.mockRestore()
+          await taken.shutdown()
+        }
+      }))
+
+    it('rejects an unreachable URL without its password', async () => {
+      const marker = 'SECRET-PASSWORD-123'
+      const error = await startServer(
+        {
+          ...config,
+          databaseUrl: `postgres://user:${marker}@127.0.0.1:1/x`,
+        },
+        logger,
+      ).catch((e: Error) => e)
+      expect(error).toBeInstanceOf(ConfigError)
+      expect((error as Error).message).not.toContain(marker)
     })
   })
 })

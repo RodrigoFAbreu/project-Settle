@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-07-api-read",
+  "plan_revision": 3,
+  "checkpoints": [
+    {
+      "id": "CP1",
+      "name": "the read queries and the /api/v1 routes",
+      "depends_on": [],
+      "complexity": 2,
+      "session_target": 1
+    },
+    {
+      "id": "CP2",
+      "name": "the server connects, and the image carries pg",
+      "depends_on": [
+        "CP1"
+      ],
+      "complexity": 2,
+      "session_target": 1
+    }
+  ]
+}

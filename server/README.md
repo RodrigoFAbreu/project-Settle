@@ -1,11 +1,10 @@
 # Settle server
 
-The server side of Settle (ADR 0007): TypeScript on Node 24 with the standard
-library only, importing the record code in `../shared/` by relative path.
-This is the skeleton: it starts, answers `GET /api/health`, logs without ever
-logging data, and stops cleanly. It has the PostgreSQL schema and a migration
-command, but no ledger route or authentication yet, and the server does not
-connect to a database when it starts.
+The server side of Settle (ADR 0007): TypeScript on Node 24, importing the record
+code in `../shared/` by relative path. It starts, answers `GET /api/health`,
+serves the read-only ledger API under `/api/v1` when `DATABASE_URL` is set,
+logs without ever logging data, and stops cleanly. It has the PostgreSQL schema
+and a migration command; writes and authentication do not exist yet.
 
 ```sh
 npm ci
@@ -17,19 +16,23 @@ npm run check      # typecheck, lint, format:check and test
 
 Read once, in `src/config.ts`. An unset or empty variable counts as unset.
 
-| Variable         | Default     | Meaning                                             |
-| ---------------- | ----------- | --------------------------------------------------- |
-| `PORT`           | `3000`      | A whole number from 0 to 65535 (0: any free port).  |
-| `DATABASE_URL`   | none        | Read by `npm run migrate`. Never logged.            |
-| `SETTLE_VERSION` | `0.0.0-dev` | Reported by `/api/health`; the image sets it later. |
-| `SITE_DIR`       | none        | The built site's directory; see Serving the site.   |
+| Variable         | Default     | Meaning                                                               |
+| ---------------- | ----------- | --------------------------------------------------------------------- |
+| `PORT`           | `3000`      | A whole number from 0 to 65535 (0: any free port).                    |
+| `DATABASE_URL`   | none        | The ledger's database: `/api/v1` and `npm run migrate`. Never logged. |
+| `SETTLE_VERSION` | `0.0.0-dev` | Reported by `/api/health`; the image sets it later.                   |
+| `SITE_DIR`       | none        | The built site's directory; see Serving the site.                     |
 
 ## Database
 
 PostgreSQL holds the ledger (ADR 0007). The code that imports `pg` lives under
-`src/db/`; `main.ts` does not import it, and the image has no `pg` yet, so the
-running server and the image are unchanged until the first slice that connects
-at start-up.
+`src/db/`. The server connects at start-up when `DATABASE_URL` is set, and the
+image now carries `pg`. The server does not migrate itself: it checks that the
+highest `schema_migrations` row is the version it was built for and otherwise
+exits 1 without listening ("run npm run migrate" for an older database, "newer
+than this server" for a newer one). An unreachable database also exits 1, with
+the URL and password scrubbed from the message. Without `DATABASE_URL` no
+connection is made and every `/api/v1` path answers the 404 below.
 
 | File                    | Holds                                                         |
 | ----------------------- | ------------------------------------------------------------- |
@@ -38,6 +41,9 @@ at start-up.
 | `src/db/schema.ts`      | Schema version 1: the four tables                             |
 | `src/db/records.ts`     | Row-to-record mapping, through the shared readers             |
 | `src/db/migrate-cli.ts` | The `npm run migrate` command                                 |
+| `src/db/pool.ts`        | The pool and `assertSchemaCurrent`                            |
+| `src/db/reads.ts`       | The read queries behind `/api/v1`                             |
+| `src/db/scrub.ts`       | Removes the URL and password from error text                  |
 
 `connect` pins the session's `DateStyle` to ISO, so dates and timestamps read
 the same whatever the server's default, and `migrate` runs at READ COMMITTED
@@ -46,6 +52,32 @@ whatever the database's default isolation.
 Every table has `v`, the record's format version, and `rev`, the server-owned
 counter that starts at 1. `rev` is not part of the record the shared readers
 produce; the mapping returns it beside the record.
+
+### The read API
+
+All `GET`, under `/api/v1`, with no authentication: the data is readable by
+anyone who can reach the port (ADR 0007, decision 10).
+
+| Path                                                 | Answers                 |
+| ---------------------------------------------------- | ----------------------- |
+| `/api/v1/households`                                 | `{ items, unreadable }` |
+| `/api/v1/households/{id}`                            | the household           |
+| `/api/v1/households/{id}/members`                    | `{ items, unreadable }` |
+| `/api/v1/households/{id}/expenses`                   | `{ items, unreadable }` |
+| `/api/v1/households/{id}/expenses?receiptKey={key}`  | `{ items }`             |
+| `/api/v1/households/{id}/expenses/{expenseId}`       | the expense             |
+| `/api/v1/households/{id}/settlements`                | `{ items, unreadable }` |
+| `/api/v1/households/{id}/settlements/{settlementId}` | the settlement          |
+
+A single read's body is the record as the shared reader returns it; its `rev`
+is the `ETag` (`"<rev>"`). A list's items are `{ record, rev }`, ordered by
+`id` in byte order, and `unreadable` counts the stored rows the readers (or the
+cross-reference rule: an expense or settlement naming a member that does not
+read) rejected. They are skipped, never deleted. Every answer carries
+`Cache-Control: no-store`. Every error under `/api/v1` is
+`application/problem+json` with a stable `code`: `not_found`, `invalid_query`
+(any unknown, empty or repeated query parameter), `method_not_allowed` and
+`internal`. Elsewhere the errors keep the `{ "error": ... }` shape.
 
 ### The migration runner
 

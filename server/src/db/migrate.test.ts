@@ -46,8 +46,8 @@ describe('parseTimestamptz', () => {
     )
   })
 
-  it('refuses text it cannot read', () => {
-    expect(() => parseTimestamptz('infinity')).toThrow()
+  it('returns text it cannot read unchanged', () => {
+    expect(parseTimestamptz('infinity')).toBe('infinity')
   })
 })
 

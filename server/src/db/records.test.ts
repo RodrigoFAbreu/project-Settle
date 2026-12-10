@@ -204,3 +204,118 @@ describe('the row mapping without a database', () => {
     expect(expenseToRow(fixture.expenses[0]!, 1)).toHaveLength(13)
   })
 })
+
+describe('the canonical timestamp check at the row boundary', () => {
+  const fixture = readFixture('v2')
+  const bad = [
+    'infinity',
+    '-infinity',
+    'yesterday',
+    '2026-03-01T10:00:00Z',
+    '2026-03-01',
+  ]
+  const household = fixture.households[0]!
+  const expense = fixture.expenses[0]!
+  const settlement = fixture.settlements[0]!
+  const rowOf = {
+    household: () =>
+      ({
+        v: household.v,
+        rev: 1,
+        id: household.id,
+        name: household.name,
+        created_at: household.createdAt,
+        updated_at: household.updatedAt,
+        archived_at: household.archivedAt ?? null,
+      }) as Record<string, unknown>,
+    expense: () => {
+      const [
+        id,
+        v,
+        ,
+        householdId,
+        description,
+        date,
+        category,
+        payerId,
+        split,
+        receipt,
+        receiptKey,
+        createdAt,
+        updatedAt,
+      ] = expenseToRow(expense, 1)
+      return {
+        id,
+        v,
+        rev: 1,
+        household_id: householdId,
+        description,
+        date,
+        category,
+        payer_id: payerId,
+        split: JSON.parse(split as string) as unknown,
+        receipt:
+          receipt === null ? null : (JSON.parse(receipt as string) as unknown),
+        receipt_key: receiptKey,
+        created_at: createdAt,
+        updated_at: updatedAt,
+      } as Record<string, unknown>
+    },
+    settlement: () => {
+      const [
+        id,
+        v,
+        ,
+        householdId,
+        fromId,
+        toId,
+        amount,
+        date,
+        note,
+        createdAt,
+        updatedAt,
+      ] = settlementToRow(settlement, 1)
+      return {
+        id,
+        v,
+        rev: 1,
+        household_id: householdId,
+        from_id: fromId,
+        to_id: toId,
+        amount,
+        date,
+        note,
+        created_at: createdAt,
+        updated_at: updatedAt,
+      } as Record<string, unknown>
+    },
+  }
+
+  it('maps a valid row, with and without archived_at', () => {
+    expect(householdFromRow(rowOf.household()).rev).toBe(1)
+    expect(
+      householdFromRow({
+        ...rowOf.household(),
+        archived_at: '2026-09-01T10:00:00.000Z',
+      }).rev,
+    ).toBe(1)
+    expect(expenseFromRow(rowOf.expense()).record).toEqual(expense)
+    expect(settlementFromRow(rowOf.settlement()).record).toEqual(settlement)
+  })
+
+  it.each(bad)('refuses %s in every timestamp column', (value) => {
+    for (const column of ['created_at', 'updated_at', 'archived_at']) {
+      expect(() =>
+        householdFromRow({ ...rowOf.household(), [column]: value }),
+      ).toThrow(StoredRecordError)
+    }
+    for (const column of ['created_at', 'updated_at']) {
+      expect(() =>
+        expenseFromRow({ ...rowOf.expense(), [column]: value }),
+      ).toThrow(StoredRecordError)
+      expect(() =>
+        settlementFromRow({ ...rowOf.settlement(), [column]: value }),
+      ).toThrow(StoredRecordError)
+    }
+  })
+})

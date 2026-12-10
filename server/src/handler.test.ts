@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createHandler, type Route } from './handler.ts'
+import { createHandler, healthRoute, type Route } from './handler.ts'
 import { createLogger } from './log.ts'
 import { createSiteHandler } from './site.ts'
 
@@ -182,6 +182,123 @@ describe('handler', () => {
     vi.restoreAllMocks()
     expect(replies.map((r) => r.body).join('')).not.toContain(MARKER)
     expect(JSON.stringify(replies.map((r) => r.headers))).not.toContain(MARKER)
+  })
+
+  describe('path parameters', () => {
+    const seen: unknown[] = []
+    const route = (path: string, method = 'GET'): Route => ({
+      name: 'p',
+      method,
+      path,
+      handle: (_req, res, _identity, params) => {
+        seen.push(params)
+        res.writeHead(200).end()
+      },
+    })
+
+    it('passes the decoded segments of a :name route', async () => {
+      seen.length = 0
+      const { send } = await setup([route('/things/:a/parts/:b')])
+      expect((await send('GET', '/things/x%20y/parts/%C3%A9?q=1')).status).toBe(
+        200,
+      )
+      expect(seen).toEqual([{ a: 'x y', b: 'é' }])
+    })
+
+    it('does not match an empty, extra or malformed segment', async () => {
+      const { send } = await setup([route('/things/:a')])
+      for (const path of [
+        '/things/',
+        '/things',
+        '/things/a/b',
+        '/things/%E0%A4%A',
+      ]) {
+        expect((await send('GET', path)).status, path).toBe(404)
+      }
+    })
+
+    it('matches an exact route before a pattern', async () => {
+      seen.length = 0
+      const exact: Route = {
+        name: 'exact',
+        method: 'GET',
+        path: '/things/all',
+        handle: (_req, res) => {
+          res.writeHead(204).end()
+        },
+      }
+      const { send } = await setup([route('/things/:a'), exact])
+      expect((await send('GET', '/things/all')).status).toBe(204)
+      expect((await send('GET', '/things/one')).status).toBe(200)
+    })
+
+    it('extracts parameters when the request equals the pattern text', async () => {
+      seen.length = 0
+      const { send } = await setup([route('/things/:a')])
+      expect((await send('GET', '/things/:a')).status).toBe(200)
+      expect((await send('GET', '/things/%3Aa')).status).toBe(200)
+      expect(seen).toEqual([{ a: ':a' }, { a: ':a' }])
+    })
+
+    it('keeps the 405 rule and Allow for a pattern route', async () => {
+      const { send } = await setup([route('/things/:a')])
+      const r = await send('DELETE', '/things/1')
+      expect(r.status).toBe(405)
+      expect(r.headers.allow).toBe('GET')
+    })
+  })
+
+  describe('under /api/v1', () => {
+    const boom: Route = {
+      name: 'boom',
+      method: 'GET',
+      path: '/api/v1/boom',
+      handle: () => {
+        throw new Error(`leaks ${MARKER}`)
+      },
+    }
+    const item: Route = {
+      name: 'item',
+      method: 'GET',
+      path: '/api/v1/items/:id',
+      handle: (_req, res) => {
+        res.writeHead(200).end()
+      },
+    }
+
+    it.each([
+      ['an unmatched path', 'GET', '/api/v1/nope', 404, 'not_found'],
+      ['the bare prefix', 'GET', '/api/v1', 404, 'not_found'],
+      ['a malformed escape', 'GET', '/api/v1/items/%E0%A4%A', 404, 'not_found'],
+      ['a wrong method', 'POST', '/api/v1/items/1', 405, 'method_not_allowed'],
+      ['a route that throws', 'GET', '/api/v1/boom', 500, 'internal'],
+    ])('answers %s as problem+json', async (_l, method, path, status, code) => {
+      const { send } = await setup([boom, item])
+      const r = await send(method, path)
+      expect(r.status).toBe(status)
+      expect(r.headers['content-type']).toBe('application/problem+json')
+      expect(r.headers['cache-control']).toBe('no-store')
+      expect(JSON.parse(r.body)).toEqual({ type: 'about:blank', status, code })
+      expect(r.body).not.toContain(MARKER)
+      if (status === 405) expect(r.headers.allow).toBe('GET')
+    })
+
+    it('keeps the plain JSON error outside /api/v1', async () => {
+      const outside: Route = { ...boom, path: '/boom' }
+      const { send } = await setup([outside, healthRoute('9.9.9')])
+      for (const [method, path, status, error] of [
+        ['GET', '/nope', 404, 'not_found'],
+        ['GET', '/api/nope', 404, 'not_found'],
+        ['GET', '/api/v10', 404, 'not_found'],
+        ['POST', '/api/health', 405, 'method_not_allowed'],
+        ['GET', '/boom', 500, 'internal'],
+      ] as const) {
+        const r = await send(method, path)
+        expect(r.status, path).toBe(status)
+        expect(r.headers['content-type']).toBe('application/json')
+        expect(JSON.parse(r.body)).toEqual({ error })
+      }
+    })
   })
 
   describe('with a site', () => {

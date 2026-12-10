@@ -46,6 +46,24 @@ function present(row: Row): Row {
   return out
 }
 
+/**
+ * A stored timestamp must be the canonical form the write side demands
+ * (`canonical`). `connect.ts` hands back text it cannot read as it is, and the
+ * shared readers check these fields only as strings, so the row boundary is
+ * where `infinity` or a non-canonical value is refused.
+ */
+function checkTimestamps(table: string, row: Row, fields: string[]): void {
+  for (const field of fields) {
+    const value = row[field]
+    if (value === null || value === undefined) continue
+    if (typeof value !== 'string') return fail(table, row)
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {
+      return fail(table, row)
+    }
+  }
+}
+
 function fail(table: string, row: Row): never {
   throw new StoredRecordError(
     `a stored ${table} row is not a valid record (id ${String(row.id)})`,
@@ -82,6 +100,11 @@ export function householdToRow(record: Household, rev: number): unknown[] {
 }
 
 export function householdFromRow(row: Row): Stored<Household> {
+  checkTimestamps('households', row, [
+    'created_at',
+    'updated_at',
+    'archived_at',
+  ])
   const record = readHousehold(
     present({
       v: row.v,
@@ -162,6 +185,7 @@ export function expenseToRow(record: Expense, rev: number): unknown[] {
 }
 
 export function expenseFromRow(row: Row): Stored<Expense> {
+  checkTimestamps('expenses', row, ['created_at', 'updated_at'])
   const record = readExpense(
     present({
       v: row.v,
@@ -210,6 +234,7 @@ export function settlementToRow(record: Settlement, rev: number): unknown[] {
 }
 
 export function settlementFromRow(row: Row): Stored<Settlement> {
+  checkTimestamps('settlements', row, ['created_at', 'updated_at'])
   const record = readSettlement(
     present({
       v: row.v,
