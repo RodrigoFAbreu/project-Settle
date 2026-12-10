@@ -10850,7 +10850,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-07-api-read-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-07-api-read-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "AWAITING_FUNCTIONAL_REVIEW",
       "plan_revision": 3,
       "implementation_revision": 2,
       "functional_review_round": null,
@@ -10959,7 +10959,222 @@
           "workflow_release": "2.29.22"
         }
       },
-      "technical_approval": null,
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "c41bf74f66d7f2a9820b2bea5522dbf355820935547b386479502b9b3210db55",
+        "approved_review_content_id": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+        "review_content_manifest": [
+          {
+            "path": "container/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6224255af404fdfc333ceb04242504bfa23fb689"
+          },
+          {
+            "path": "container/server/Dockerfile",
+            "exists": true,
+            "mode": "100644",
+            "blob": "623872f2afdd41f3d5620ff0a442596bf9a7197d"
+          },
+          {
+            "path": "container/server/make-context.sh",
+            "exists": true,
+            "mode": "100755",
+            "blob": "b920d4ca186a8f5a48af33cb22da26c2880fc5c4"
+          },
+          {
+            "path": "docs/ai-workflow/registry/ss-07-api-read-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "cf1fb1dc8ec349e7b8105e353d13169cbffbc6b5"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c7e460fa74fcffd168cd4be59a10ac961986785d"
+          },
+          {
+            "path": "server/src/api.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "aab06ba2981cba2404acbd5fa454568b4e72bd63"
+          },
+          {
+            "path": "server/src/api.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "23d489214ba6df5cc6e5c109a132a3138b5dde6a"
+          },
+          {
+            "path": "server/src/config.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c20082b502b793e230b0bb2cb795325b9a79b659"
+          },
+          {
+            "path": "server/src/db/connect.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "5fe260eb1b64d13d8e614d5e8f35301b4965c5dd"
+          },
+          {
+            "path": "server/src/db/migrate-cli.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "36a235e6445c029959910f3af7ab262bf5eebaa7"
+          },
+          {
+            "path": "server/src/db/migrate.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ed83cec28273a5b516a3cb2642736c5242eb9081"
+          },
+          {
+            "path": "server/src/db/pool.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "13820d5745884fecc65f748d2ef697dabbec12ad"
+          },
+          {
+            "path": "server/src/db/pool.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ee7cf30a13f513b2e7222c927a3a895e214ee8f0"
+          },
+          {
+            "path": "server/src/db/reads.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fa43218fb203988bf199fe5bbdff319d9721b801"
+          },
+          {
+            "path": "server/src/db/reads.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "116ba3e0687e5649b7b7434f84508be14238c48f"
+          },
+          {
+            "path": "server/src/db/records.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ea454d4112c0b1c2bfa0f8d06c9316a9002bf8a6"
+          },
+          {
+            "path": "server/src/db/records.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6f2ecabed193ba99bed94d0974e2bf95101b0142"
+          },
+          {
+            "path": "server/src/db/scrub.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "48da4f3684b7d7923855931fb8b6a3f26b2de13f"
+          },
+          {
+            "path": "server/src/db/testDatabase.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a54fb5ce92b646b155fbbad92f983eaef3858621"
+          },
+          {
+            "path": "server/src/handler.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "43c5adc0466462643d73ade71445d6820ac6274a"
+          },
+          {
+            "path": "server/src/handler.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c36b0e9a3fca40bca0269ad7f4b505d32df05a8c"
+          },
+          {
+            "path": "server/src/main.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "0f2332f6d7e5aed9216b2c79f6aab62cc5b7e338"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "8c92c47ae7cce9f0799741fef5055a220fefeb8f"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "016952b8462fc6335ca8b55919613f84af02c025"
+          }
+        ],
+        "reviewed_content_commit": "ecf9135000c3426b5b8907d5cf78115d6094e4bb",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-10T05:15:59Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "ledger": {
+              "local": {
+                "bundle_id": "c41bf74f66d7f2a9820b2bea5522dbf355820935547b386479502b9b3210db55",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "758b38f9d2eed85b940e925c02d6dd0642d65ddcbf254e16a743308031dca04f",
+                "ledger_entry_sha256": "aa3f50bddf6e67cab2f73f48d7cfc2e4056b8043e005204aadfd56e15a737f8f",
+                "run_ref": "session:local .ai-review/ss-07-api-read/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "c41bf74f66d7f2a9820b2bea5522dbf355820935547b386479502b9b3210db55",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "266f39c8f896b7b43e9cc5fc013e650171107c639c6437eb8d5ae427a0a4b9be",
+                "ledger_entry_sha256": "ac69d7d6aa519e8b7b0b3de32ddc96e78dcec68fa8bb8c1c6f2c4dd18fa3a403",
+                "run_ref": "codex:20261210T051241Z-8a79ec0e",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-10T05:15:59Z",
+          "workflow_release": "2.29.22"
+        }
+      },
       "technical_review_block_pins": [],
       "plan_review_stages": {
         "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
@@ -10990,12 +11205,12 @@
           "external": 2
         },
         "implementation": {
-          "local": 1,
-          "external": 1
+          "local": 2,
+          "external": 2
         }
       },
-      "state_revision": 21,
-      "last_transition": "2026-12-10T05:03:58Z",
+      "state_revision": 24,
+      "last_transition": "2026-12-10T05:15:59Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -11229,20 +11444,56 @@
               "at": "2026-12-10T05:02:40Z"
             }
           ]
+        },
+        "F-d08e8bf9a3f5": {
+          "digest": "d08e8bf9a3f51773ae29a0049a38f413e8fe12b04c3d929e63f07319193f41a8",
+          "text": "`REVIEW_REQUEST.md` in this bundle still describes implementation revision 1. It gives HEAD `c08c45f` and \"implementation revision 1\", and its \"Known limitations\" still says `server.test.ts` does not check that the pool ends or that nothing listens. Round 2 (`ecf9135`) added both checks. `IMPLEMENTATION_SUMMARY.md`'s \"Round 2\" section is correct. A reviewer reading only the request would see a limitation that no longer exists. Nothing in the code is wrong.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 2,
+              "review_content_id": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T05:11:47Z"
+            }
+          ]
+        },
+        "F-7ce59c780d8f": {
+          "digest": "7ce59c780d8f26a3af9ffba0dca8a2ef9d895cd6572f8a0ba8dba649693a2f20",
+          "text": "`TEST_RESULTS.md`'s \"Implementation revision 2\" ran `npm test` without PostgreSQL, so the three tests added or changed this round were skipped. This review reran them (see Missing tests). The recorded evidence for this revision still shows them skipped, so CI's database-backed run is the record that holds.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 2,
+              "review_content_id": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T05:11:47Z"
+            }
+          ]
         }
       },
       "implementation_review_stages": {
-        "review_content_id": "f575aecd671934a1590a4b65ee56bdfc9f4b0724e70a10652ac2e7baddc912bf",
+        "review_content_id": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
         "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
-          "bundle_id": "95db2088f51819a86a03583ecef6822e872d443617298602435e8984b9e7b968",
+          "bundle_id": "c41bf74f66d7f2a9820b2bea5522dbf355820935547b386479502b9b3210db55",
           "verdict": "APPROVE",
-          "round": 1,
-          "completed_at": "2026-12-10T04:59:54Z",
-          "verdict_sha256": "ca0cd56324170b4236fd12aeeae35df9836b005c9ca7f4fa6a108e07eb9de946",
+          "round": 2,
+          "completed_at": "2026-12-10T05:11:47Z",
+          "verdict_sha256": "758b38f9d2eed85b940e925c02d6dd0642d65ddcbf254e16a743308031dca04f",
           "run_ref": "session:local .ai-review/ss-07-api-read/feedback/REVIEW_FEEDBACK.md",
           "reviewer_model": "anthropic/claude-opus-5-5"
         },
-        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": null
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "c41bf74f66d7f2a9820b2bea5522dbf355820935547b386479502b9b3210db55",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-10T05:14:58Z",
+          "verdict_sha256": "266f39c8f896b7b43e9cc5fc013e650171107c639c6437eb8d5ae427a0a4b9be",
+          "run_ref": "codex:20261210T051241Z-8a79ec0e",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
       }
     }
   },
