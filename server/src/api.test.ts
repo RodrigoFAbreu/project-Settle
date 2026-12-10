@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net'
 import type pg from 'pg'
 import { afterEach, describe, expect, it } from 'vitest'
 import { apiRoutes } from './api.ts'
+import { writeRoutes } from './apiWrites.ts'
 import { createHandler, healthRoute } from './handler.ts'
 import { createLogger } from './log.ts'
 import { migrate, STEPS } from './db/migrate.ts'
@@ -45,7 +46,7 @@ async function serve(pool: pg.Pool) {
     createHandler({
       version: '9.9.9',
       logger,
-      routes: [healthRoute('9.9.9'), ...apiRoutes(pool)],
+      routes: [healthRoute('9.9.9'), ...apiRoutes(pool), ...writeRoutes(pool)],
     }),
   )
   open.push(server)
@@ -227,7 +228,7 @@ describe.skipIf(!databaseAvailable)('the /api/v1 reads', () => {
       }
     }))
 
-  it('answers 405 with Allow: GET to a write and changes nothing', () =>
+  it('answers 405 to a method a path does not declare and changes nothing', () =>
     withApi(async ({ send }, client) => {
       const count = async () =>
         JSON.stringify(
@@ -244,10 +245,16 @@ describe.skipIf(!databaseAvailable)('the /api/v1 reads', () => {
         `${base}/h1/settlements`,
         `${base}/h1/settlements/s1`,
       ]) {
-        for (const method of ['POST', 'PUT', 'DELETE']) {
+        // The household path also takes `PUT` (ss-08); the member path's
+        // writes are covered by `apiWrites.test.ts`.
+        const writes =
+          path === `${base}/h1` ? ['POST', 'DELETE'] : ['POST', 'PUT', 'DELETE']
+        for (const method of writes) {
           const r = await send(method, path)
           problem(r, 405, 'method_not_allowed')
-          expect(r.headers.allow, `${method} ${path}`).toBe('GET')
+          expect(r.headers.allow, `${method} ${path}`).toBe(
+            path === `${base}/h1` ? 'GET, PUT' : 'GET',
+          )
         }
       }
       expect(await count()).toBe(before)

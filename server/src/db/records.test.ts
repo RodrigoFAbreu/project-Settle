@@ -12,6 +12,7 @@ import {
   StoredRecordError,
   expenseFromRow,
   expenseToRow,
+  isValidId,
   householdFromRow,
   householdToRow,
   memberFromRow,
@@ -316,6 +317,107 @@ describe('the canonical timestamp check at the row boundary', () => {
       expect(() =>
         settlementFromRow({ ...rowOf.settlement(), [column]: value }),
       ).toThrow(StoredRecordError)
+    }
+  })
+})
+
+describe('timestamps PostgreSQL cannot store, on the write side', () => {
+  const fixture = readFixture('v2')
+  const household = fixture.households[0]!
+  const expense = fixture.expenses[0]!
+  const settlement = fixture.settlements[0]!
+  const unstorable = [
+    '0000-01-01T00:00:00.000Z',
+    '-000001-01-01T00:00:00.000Z',
+    '+010000-01-01T00:00:00.000Z',
+  ]
+
+  it.each(unstorable)('refuses %s in every write-side mapper', (value) => {
+    for (const field of ['createdAt', 'updatedAt', 'archivedAt'] as const) {
+      expect(() => householdToRow({ ...household, [field]: value }, 1)).toThrow(
+        RecordError,
+      )
+    }
+    for (const field of ['createdAt', 'updatedAt'] as const) {
+      expect(() => expenseToRow({ ...expense, [field]: value }, 1)).toThrow(
+        RecordError,
+      )
+      expect(() =>
+        settlementToRow({ ...settlement, [field]: value }, 1),
+      ).toThrow(RecordError)
+    }
+  })
+
+  it('still accepts the first storable instant', () => {
+    const first = '0001-01-01T00:00:00.000Z'
+    expect(() =>
+      householdToRow({ ...household, createdAt: first, updatedAt: first }, 1),
+    ).not.toThrow()
+  })
+})
+
+describe('the U+0000 check and the id rule', () => {
+  const fixture = readFixture('v2')
+  const NUL = 'a\u0000b'
+  const household = fixture.households[0]!
+  const member = fixture.members[0]!
+  const expense = fixture.expenses[0]!
+  const settlement = fixture.settlements[1]!
+
+  it('maps the fixture records as before', () => {
+    expect(householdToRow(household, 1)[3]).toBe(household.name)
+    expect(memberToRow(member, 1)[4]).toBe(member.name)
+    expect(expenseToRow(expense, 1)[4]).toBe(expense.description)
+    expect(settlementToRow(settlement, 1)[8]).toBe(settlement.note)
+  })
+
+  it('refuses U+0000 in every field that can hold text', () => {
+    expect(() => householdToRow({ ...household, name: NUL }, 1)).toThrow(
+      RecordError,
+    )
+    expect(() => memberToRow({ ...member, name: NUL }, 1)).toThrow(RecordError)
+    expect(() => memberToRow({ ...member, id: NUL }, 1)).toThrow(RecordError)
+    expect(() => expenseToRow({ ...expense, description: NUL }, 1)).toThrow(
+      RecordError,
+    )
+    expect(() => expenseToRow({ ...expense, receiptKey: NUL }, 1)).toThrow(
+      RecordError,
+    )
+    expect(() =>
+      expenseToRow({ ...expense, receipt: { merchant: NUL } }, 1),
+    ).toThrow(RecordError)
+    const split = expense.split
+    expect(() =>
+      expenseToRow(
+        {
+          ...expense,
+          split: { ...split, memberIds: [NUL] } as typeof split,
+        },
+        1,
+      ),
+    ).toThrow(RecordError)
+    expect(() => settlementToRow({ ...settlement, note: NUL }, 1)).toThrow(
+      RecordError,
+    )
+  })
+
+  it('does not mistake a backslash and the digits for U+0000', () => {
+    expect(() =>
+      householdToRow({ ...household, name: 'a\\u0000b' }, 1),
+    ).not.toThrow()
+  })
+
+  it('accepts ids of 1 to 64 safe characters only', () => {
+    for (const id of [
+      '2f1c9a52-0b1e-4f77-9a53-6f0f6a4d5b11',
+      'ana',
+      'h_1',
+      'x'.repeat(64),
+    ]) {
+      expect(isValidId(id)).toBe(true)
+    }
+    for (const id of ['', 'x'.repeat(65), 'a/b', 'a b', 'a\u0000', 5, null]) {
+      expect(isValidId(id)).toBe(false)
     }
   })
 })

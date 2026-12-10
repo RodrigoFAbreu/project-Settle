@@ -228,7 +228,59 @@ describe('startServer', () => {
     }
   })
 
+  it('answers the problem+json 404 to a write without DATABASE_URL', async () => {
+    const running = await startServer(config, logger)
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:${running.port}/api/v1/households/h1`,
+        {
+          method: 'PUT',
+          headers: { 'If-None-Match': '*', 'Content-Type': 'application/json' },
+          body: '{}',
+        },
+      )
+      expect(res.status).toBe(404)
+      expect(await res.json()).toMatchObject({ code: 'not_found' })
+    } finally {
+      await running.shutdown()
+    }
+  })
+
   describe.skipIf(!databaseAvailable)('with DATABASE_URL', () => {
+    it('creates a household with a PUT that a GET then reads', () =>
+      withTestSchema(async (client, schema) => {
+        await migrate(client, STEPS)
+        const running = await startServer(
+          { ...config, databaseUrl: urlForSchema(schema) },
+          logger,
+        )
+        try {
+          const url = `http://127.0.0.1:${running.port}/api/v1/households/hw`
+          const household = {
+            v: 1,
+            id: 'hw',
+            name: 'Written',
+            createdAt: '2026-11-01T10:00:00.000Z',
+            updatedAt: '2026-11-01T10:00:00.000Z',
+          }
+          const put = await fetch(url, {
+            method: 'PUT',
+            headers: {
+              'If-None-Match': '*',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ household, members: [] }),
+          })
+          expect(put.status).toBe(201)
+          expect(put.headers.get('etag')).toBe('"1"')
+          const got = await fetch(url)
+          expect(got.status).toBe(200)
+          expect(await got.json()).toEqual(household)
+        } finally {
+          await running.shutdown()
+        }
+      }))
+
     it('serves the households of a migrated schema, and shutdown ends the pool', () =>
       withTestSchema(async (client, schema) => {
         await migrate(client, STEPS)
