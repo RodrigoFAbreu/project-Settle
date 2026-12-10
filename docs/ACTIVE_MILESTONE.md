@@ -1,5 +1,20 @@
 # Active Milestone
 
+## In progress: ss-07-api-read — Serve the ledger's read endpoints
+
+M5.5 slice 7. The `/api/v1` reads (households, members, expenses with the
+receipt-key filter, settlements), built on the shared readers. Two checkpoints.
+
+- **CP1 (complete):** `db/reads.ts` (the queries, cross-reference lists in one
+  repeatable-read snapshot), `api.ts` (the routes, `ETag` from `rev`),
+  `:name` path matching and problem+json errors under `/api/v1` in
+  `handler.ts`, `db/pool.ts`, the canonical-timestamp row check in
+  `records.ts`. From `server/`, `typecheck`, `lint`, `format:check` and
+  `npm test` pass with `TEST_DATABASE_URL` set (148 tests). Both deliberate
+  breaks (no `ORDER BY` in `listMembers`; no member check in `listExpenses`)
+  failed the tests meant to catch them and were reverted.
+- **CP2 (pending):** start-up wiring, schema check, image.
+
 ## Last completed: ss-06-db-schema — Add the PostgreSQL schema and migration runner
 
 M5.5 slice 6. The server's schema version 1 (households, members, expenses,

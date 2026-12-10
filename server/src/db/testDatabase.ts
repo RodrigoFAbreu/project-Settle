@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import type pg from 'pg'
 import { connect, type Client } from './connect.ts'
+import { createPool } from './pool.ts'
 import type {
   Expense,
   Household,
@@ -62,6 +64,23 @@ export async function withTestSchema(
       .catch(() => undefined)
     await Promise.all(opened.map((c) => c.end().catch(() => undefined)))
   }
+}
+
+/**
+ * Like `withTestSchema`, with a pool that opens in the same schema. `client`
+ * is the setup connection; the pool is ended afterwards.
+ */
+export async function withTestPool(
+  body: (pool: pg.Pool, client: Client, schema: string) => Promise<void>,
+): Promise<void> {
+  await withTestSchema(async (client, schema) => {
+    const pool = createPool(urlForSchema(schema), () => undefined)
+    try {
+      await body(pool, client, schema)
+    } finally {
+      await pool.end().catch(() => undefined)
+    }
+  })
 }
 
 const FIXTURES = '../../../app/src/data/fixtures/'

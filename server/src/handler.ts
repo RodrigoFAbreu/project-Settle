@@ -7,15 +7,23 @@ import { identify, type Identity } from './identity.ts'
 import type { Logger } from './log.ts'
 import type { SiteHandler } from './site.ts'
 
+/** A route's path segments that were `:name` in its pattern, decoded. */
+export type Params = Readonly<Record<string, string>>
+
 export interface Route {
   /** The name that is logged for a matched route. */
   readonly name: string
   readonly method: string
+  /**
+   * An exact path, or one with `:name` segments, each matching one non-empty
+   * segment that is percent-decoded and passed to `handle` as `params`.
+   */
   readonly path: string
   handle(
     req: IncomingMessage,
     res: ServerResponse,
     identity: Identity,
+    params: Params,
   ): void | Promise<void>
 }
 
@@ -28,7 +36,7 @@ export interface HandlerOptions {
   readonly site?: Pick<SiteHandler, 'handle'>
 }
 
-function sendJson(
+export function sendJson(
   res: ServerResponse,
   status: number,
   body: unknown,
@@ -38,6 +46,26 @@ function sendJson(
   res.writeHead(status, {
     'Content-Type': 'application/json',
     'Content-Length': Buffer.byteLength(text),
+    ...headers,
+  })
+  res.end(text)
+}
+
+/**
+ * Every error under `/api/v1` is `application/problem+json` with a stable
+ * `code` and no text that quotes input (ADR 0007, decision 5).
+ */
+export function sendProblem(
+  res: ServerResponse,
+  status: number,
+  code: string,
+  headers: Record<string, string> = {},
+): void {
+  const text = JSON.stringify({ type: 'about:blank', status, code })
+  res.writeHead(status, {
+    'Content-Type': 'application/problem+json',
+    'Content-Length': Buffer.byteLength(text),
+    'Cache-Control': 'no-store',
     ...headers,
   })
   res.end(text)
@@ -60,6 +88,34 @@ export function healthRoute(version: string): Route {
 }
 
 const SITE_ALLOW = 'GET, HEAD'
+
+function isV1Path(path: string): boolean {
+  return path === '/api/v1' || path.startsWith('/api/v1/')
+}
+
+/** The route's decoded params when `path` matches its pattern, else `null`. */
+function matchPath(pattern: string, path: string): Params | null {
+  if (pattern === path) return {}
+  if (!pattern.includes(':')) return null
+  const want = pattern.split('/')
+  const have = path.split('/')
+  if (want.length !== have.length) return null
+  const params: Record<string, string> = {}
+  for (const [i, part] of want.entries()) {
+    const segment = have[i] as string
+    if (part.startsWith(':')) {
+      if (segment === '') return null
+      try {
+        params[part.slice(1)] = decodeURIComponent(segment)
+      } catch {
+        return null
+      }
+    } else if (part !== segment) {
+      return null
+    }
+  }
+  return params
+}
 
 function isApiPath(path: string): boolean {
   return path === '/api' || path.startsWith('/api/')
@@ -95,16 +151,39 @@ export function createHandler(options: HandlerOptions): RequestListener {
     }
 
     void (async () => {
+      let path = ''
       try {
-        const path = pathOf(req.url)
-        const onPath = routes.filter((route) => route.path === path)
-        const route = onPath.find((r) => r.method === method)
-        if (route) {
-          routeName = route.name
-          await route.handle(req, res, identify(req))
+        path = pathOf(req.url)
+        const v1 = isV1Path(path)
+        // An exact path wins over a pattern.
+        const onPath = routes
+          .flatMap((route) => {
+            const params = matchPath(route.path, path)
+            return params === null ? [] : [{ route, params }]
+          })
+          .sort(
+            (a, b) =>
+              Number(a.route.path.includes(':')) -
+              Number(b.route.path.includes(':')),
+          )
+        const found = onPath.find((m) => m.route.method === method)
+        if (found) {
+          routeName = found.route.name
+          await found.route.handle(req, res, identify(req), found.params)
         } else if (onPath.length > 0) {
-          const allow = [...new Set(onPath.map((r) => r.method))].join(', ')
-          sendJson(res, 405, { error: 'method_not_allowed' }, { Allow: allow })
+          const allow = [...new Set(onPath.map((m) => m.route.method))].join(
+            ', ',
+          )
+          if (v1) sendProblem(res, 405, 'method_not_allowed', { Allow: allow })
+          else
+            sendJson(
+              res,
+              405,
+              { error: 'method_not_allowed' },
+              { Allow: allow },
+            )
+        } else if (v1) {
+          sendProblem(res, 404, 'not_found')
         } else if (options.site === undefined || isApiPath(path)) {
           sendJson(res, 404, { error: 'not_found' })
         } else if (method === 'GET' || method === 'HEAD') {
@@ -124,6 +203,8 @@ export function createHandler(options: HandlerOptions): RequestListener {
         // The error's text can quote input, so it is never logged.
         if (res.headersSent) {
           res.destroy()
+        } else if (isV1Path(path)) {
+          sendProblem(res, 500, 'internal')
         } else {
           sendJson(res, 500, { error: 'internal' })
         }
