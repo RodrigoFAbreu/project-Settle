@@ -1,9 +1,10 @@
-import { Agent, get, request } from 'node:http'
+import { Agent, get, request, Server } from 'node:http'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import pg from 'pg'
+import { describe, expect, it, vi } from 'vitest'
 import { ConfigError } from './config.ts'
 import type { Route } from './handler.ts'
 import { migrate, STEPS } from './db/migrate.ts'
@@ -232,6 +233,7 @@ describe('startServer', () => {
       withTestSchema(async (client, schema) => {
         await migrate(client, STEPS)
         const fixture = await loadFixture(client, 'v2')
+        const end = vi.spyOn(pg.Pool.prototype, 'end')
         const running = await startServer(
           { ...config, databaseUrl: urlForSchema(schema) },
           logger,
@@ -246,17 +248,52 @@ describe('startServer', () => {
         } finally {
           await running.shutdown()
           await running.shutdown()
+          expect(end).toHaveBeenCalledTimes(1)
+          end.mockRestore()
         }
       }))
 
     it('refuses an unmigrated database with a ConfigError and listens nowhere', () =>
       withTestSchema(async (_client, schema) => {
-        const error = await startServer(
-          { ...config, databaseUrl: urlForSchema(schema) },
-          logger,
-        ).catch((e: Error) => e)
-        expect(error).toBeInstanceOf(ConfigError)
-        expect((error as Error).message).toContain('npm run migrate')
+        const end = vi.spyOn(pg.Pool.prototype, 'end')
+        const listen = vi.spyOn(Server.prototype, 'listen')
+        try {
+          const error = await startServer(
+            { ...config, databaseUrl: urlForSchema(schema) },
+            logger,
+          ).catch((e: Error) => e)
+          expect(error).toBeInstanceOf(ConfigError)
+          expect((error as Error).message).toContain('npm run migrate')
+          expect(end).toHaveBeenCalledTimes(1)
+          // Nothing listens: the HTTP server was never created.
+          expect(listen).not.toHaveBeenCalled()
+        } finally {
+          end.mockRestore()
+          listen.mockRestore()
+        }
+      }))
+
+    it('ends the pool when listening fails', () =>
+      withTestSchema(async (client, schema) => {
+        await migrate(client, STEPS)
+        const taken = await startServer(config, logger)
+        const end = vi.spyOn(pg.Pool.prototype, 'end')
+        try {
+          const error = await startServer(
+            {
+              ...config,
+              port: taken.port,
+              databaseUrl: urlForSchema(schema),
+            },
+            logger,
+          ).catch((e: Error) => e)
+          expect(error).toBeInstanceOf(Error)
+          expect((error as NodeJS.ErrnoException).code).toBe('EADDRINUSE')
+          expect(end).toHaveBeenCalledTimes(1)
+        } finally {
+          end.mockRestore()
+          await taken.shutdown()
+        }
       }))
 
     it('rejects an unreachable URL without its password', async () => {

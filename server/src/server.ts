@@ -80,13 +80,18 @@ export async function startServer(
     handler(req, res)
   })
 
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(config.port, () => {
-      server.off('error', reject)
-      resolve()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(config.port, () => {
+        server.off('error', reject)
+        resolve()
+      })
     })
-  })
+  } catch (error) {
+    await pool?.end().catch(() => undefined)
+    throw error
+  }
   const port = (server.address() as AddressInfo).port
 
   let stopped: Promise<void> | undefined
