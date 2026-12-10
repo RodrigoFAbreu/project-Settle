@@ -26,10 +26,20 @@ export interface Stored<T> {
 
 type Row = Record<string, unknown>
 
-/** The canonical form the app writes: `Date#toISOString()` text. */
+/**
+ * The canonical form the app writes: `Date#toISOString()` text, in its
+ * four-digit-year form from year 0001. `toISOString()` also round-trips year
+ * 0000 and the six-digit extended years, which `timestamptz` cannot hold.
+ */
+const STORABLE = /^(?!0000)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
+
 function canonical(table: string, field: string, value: string): string {
   const date = new Date(value)
-  if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {
+  if (
+    !STORABLE.test(value) ||
+    Number.isNaN(date.getTime()) ||
+    date.toISOString() !== value
+  ) {
     throw new RecordError(
       `${table}.${field} is not in the canonical form (toISOString): ${value}`,
     )

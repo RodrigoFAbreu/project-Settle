@@ -621,6 +621,31 @@ describe.skipIf(!databaseAvailable)('the /api/v1 writes', () => {
       expect(await snapshot(client)).toBe(before)
     }))
 
+  it('answers a timestamp PostgreSQL cannot store with 422, not 500', () =>
+    withApi(async (api, client) => {
+      const year0 = '0000-01-01T00:00:00.000Z'
+      const r = await api.send('PUT', `${BASE}/ht`, {
+        json: {
+          household: household('ht', { createdAt: year0, updatedAt: year0 }),
+          members: [],
+        },
+        headers: NEW,
+      })
+      problem(r, 422, 'invalid_record')
+      expect((await client.query('SELECT 1 FROM households')).rowCount).toBe(0)
+      await create(api, 'hu')
+      const before = await snapshot(client)
+      problem(
+        await api.send('PUT', `${BASE}/hu`, {
+          json: household('hu', { archivedAt: year0 }),
+          headers: match(1),
+        }),
+        422,
+        'invalid_record',
+      )
+      expect(await snapshot(client)).toBe(before)
+    }))
+
   it('answers a position outside the integer column with 422, not 500', () =>
     withApi(async (api, client) => {
       const r = await api.send('PUT', `${BASE}/hp`, {

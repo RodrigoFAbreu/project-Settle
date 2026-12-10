@@ -321,6 +321,41 @@ describe('the canonical timestamp check at the row boundary', () => {
   })
 })
 
+describe('timestamps PostgreSQL cannot store, on the write side', () => {
+  const fixture = readFixture('v2')
+  const household = fixture.households[0]!
+  const expense = fixture.expenses[0]!
+  const settlement = fixture.settlements[0]!
+  const unstorable = [
+    '0000-01-01T00:00:00.000Z',
+    '-000001-01-01T00:00:00.000Z',
+    '+010000-01-01T00:00:00.000Z',
+  ]
+
+  it.each(unstorable)('refuses %s in every write-side mapper', (value) => {
+    for (const field of ['createdAt', 'updatedAt', 'archivedAt'] as const) {
+      expect(() => householdToRow({ ...household, [field]: value }, 1)).toThrow(
+        RecordError,
+      )
+    }
+    for (const field of ['createdAt', 'updatedAt'] as const) {
+      expect(() => expenseToRow({ ...expense, [field]: value }, 1)).toThrow(
+        RecordError,
+      )
+      expect(() =>
+        settlementToRow({ ...settlement, [field]: value }, 1),
+      ).toThrow(RecordError)
+    }
+  })
+
+  it('still accepts the first storable instant', () => {
+    const first = '0001-01-01T00:00:00.000Z'
+    expect(() =>
+      householdToRow({ ...household, createdAt: first, updatedAt: first }, 1),
+    ).not.toThrow()
+  })
+})
+
 describe('the U+0000 check and the id rule', () => {
   const fixture = readFixture('v2')
   const NUL = 'a\u0000b'
