@@ -11813,12 +11813,12 @@
       "registry_path": "docs/ai-workflow/registry/ss-08-api-write-households-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-08-api-write-households-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "APPLYING_REVIEW_FEEDBACK",
+      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
       "plan_revision": 1,
-      "implementation_revision": 1,
+      "implementation_revision": 2,
       "functional_review_round": null,
       "base_commit": "5a2cee10be61ca5d59b7da5d0dfa861018a488f3",
-      "reviewed_implementation_head": "a067bb6037c584eddb672c0044f012e437ea2df7",
+      "reviewed_implementation_head": "22881cf6fe306ebfc20dfc92aa9e92f93c24630d",
       "current_checkpoint_id": null,
       "last_completed_checkpoint_id": "CP2",
       "checkpoints": {
@@ -11957,8 +11957,8 @@
           "external": 1
         }
       },
-      "state_revision": 16,
-      "last_transition": "2026-12-10T08:38:54Z",
+      "state_revision": 17,
+      "last_transition": "2026-12-10T08:40:19Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
