@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-07-api-read",
+  "dispositions": {
+    "F-0fd564cfe529": {
+      "disposition": "fixed"
+    },
+    "F-ef07ac595b82": {
+      "disposition": "fixed"
+    },
+    "F-3cac2da41765": {
+      "disposition": "fixed"
+    },
+    "F-6fa37449795b": {
+      "disposition": "fixed"
+    },
+    "F-10d796afe032": {
+      "disposition": "fixed"
+    },
+    "F-41051ee1d80b": {
+      "disposition": "fixed"
+    },
+    "F-97b9fe9838a5": {
+      "disposition": "fixed"
+    },
+    "F-57f23a2f04be": {
+      "disposition": "fixed"
+    },
+    "F-8b8e124ac6b9": {
+      "disposition": "fixed"
+    },
+    "F-d8e5d888e33d": {
+      "disposition": "fixed"
+    },
+    "F-69dbf7092310": {
+      "disposition": "fixed"
+    },
+    "F-9b2c75db1663": {
+      "disposition": "fixed"
+    },
+    "F-97bceee74ba1": {
+      "disposition": "fixed"
+    },
+    "F-3c730f160449": {
+      "disposition": "fixed"
+    },
+    "F-20babf5694c9": {
+      "disposition": "dropped",
+      "reason": "A wording point about the plan's CP2 test list; config.test.ts has no such assertion, so the code and tests are unaffected."
+    },
+    "F-d08e8bf9a3f5": {
+      "disposition": "dropped",
+      "reason": "REVIEW_REQUEST.md is a generated bundle file describing the earlier revision; the code is correct and IMPLEMENTATION_SUMMARY.md's round 2 section is accurate. No code or test change."
+    },
+    "F-7ce59c780d8f": {
+      "disposition": "dropped",
+      "reason": "The reviewer reran the three skipped tests against PostgreSQL itself and CI's database-backed run is the record that holds; no code change needed."
+    }
+  }
+}

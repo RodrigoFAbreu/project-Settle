@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": "ss-07-api-read",
+  "active_work_item_id": null,
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -10850,7 +10850,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-07-api-read-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-07-api-read-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_FUNCTIONAL_REVIEW",
+      "phase": "MILESTONE_COMPLETE",
       "plan_revision": 3,
       "implementation_revision": 2,
       "functional_review_round": null,
@@ -11209,8 +11209,8 @@
           "external": 2
         }
       },
-      "state_revision": 24,
-      "last_transition": "2026-12-10T05:15:59Z",
+      "state_revision": 25,
+      "last_transition": "2026-12-10T05:39:09Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -11494,6 +11494,314 @@
           "run_ref": "codex:20261210T051241Z-8a79ec0e",
           "reviewer_model": "openai/gpt-6.1-sol"
         }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:20:12Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "On host (Node 24.14, npm ci in server/) ran in server/ with TEST_DATABASE_URL unset: npm run typecheck, lint, format:check (all exit 0) and npm test: 10 files passed, 4 skipped (14); 108 passed, 53 skipped (161)."
+            },
+            "log_digest": "97fd9fa9f1dbf27f0dbfeea8618cf807dc222aee5455658e16d77b1133541aa8",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:20:12Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:20:12Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "On host ran SETTLE_REQUIRE_DB=1 npm test with TEST_DATABASE_URL unset: exit 1, 9 test files failed (the database-dependent ones) with 'SETTLE_REQUIRE_DB=1 but TEST_DATABASE_URL is not set: the database tests would silently not run'; 74 other tests passed; nothing skipped."
+            },
+            "log_digest": "70b08aeec399fc8226390f01823476cc503e3ec0cd9571faae649d82817a121d",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:20:12Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:20:12Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "On host ran PORT=8099 node server/src/main.ts from repo root with DATABASE_URL unset: GET /api/health 200; GET /api/v1/households 404 application/problem+json code not_found; SIGINT logged 'shutting down' then 'stopped' and the process exited, port freed."
+            },
+            "log_digest": "adbb439bcb3bfd04d18d38e8e14d672a771235676fe2f1e7dbcf368dcfb165b9",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:20:12Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:20:12Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "On host started postgres:17-alpine in Docker (host port 55432, removed afterwards); ran TEST_DATABASE_URL=postgres://postgres:***@localhost:55432/postgres SETTLE_REQUIRE_DB=1 npm test in server/: exit 0, 14 files passed, 161 tests passed, none skipped; \\dn afterwards lists only public (no t_ schema left)."
+            },
+            "log_digest": "0f30b7b17b02884189b95126e459134f72d9459af3e1c75f490ab289a1f47bd9",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:20:13Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:20:12Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "On host against throwaway postgres:17-alpine, scratch DB settle_review migrated with npm run migrate, seeded household, 2 members, 1 expense (receipt_key KEY1), 1 settlement via psql; server on PORT=8099 with DATABASE_URL; curl checked every bullet: list shapes with unreadable 0 and Cache-Control no-store, ETag \"1\" on single records, receiptKey filter (hit and empty list), 404 not_found for missing ids, 400 invalid_query for ?foo=1, empty receiptKey, repeated receiptKey, and query on members/households, 405 method_not_allowed for POST and DELETE, all problem+json; after UPDATE rev=2 ETag \"2\"; an expense naming a nonexistent member was left out with unreadable 1 and still in the table. Server stopped."
+            },
+            "log_digest": "bdae1e1caeaabfa51c7bacdd96b53bb74df74d59ee916381098aacab89c4cd17",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:20:13Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:20:12Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "On host against throwaway postgres: empty DB (no migrations): exit 1, no listener, message names 'npm run migrate'; after INSERT INTO schema_migrations (2,'x'): exit 1, 'schema version 2, newer than this server's 1'; DATABASE_URL with SECRET-PASSWORD-123 at 127.0.0.1:1: exit 1, 'could not connect' and the password appears in neither stdout nor stderr (grep count 0)."
+            },
+            "log_digest": "b5e10dcb5d06719b85b5691279abc401584b67c6dbb2901fbbdda165505b232e",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:20:13Z"
+          },
+          "flow-7": {
+            "flow_id": "flow-7",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:18:52Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "Context holds server/package-lock.json and server/src/db/ with connect, migrate, migrate-cli, pool, reads, records, schema, scrub; no testDatabase.ts and no test files. The script needs a release zip argument, and I used a dummy one."
+            },
+            "log_digest": "f1e6b84b18888b1d84a6eaf89f5b5261904d758419c039e200323fa32376eeac",
+            "run_ref": "controller:20261210T051820Z-45433305",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:18:52Z"
+          },
+          "flow-8": {
+            "flow_id": "flow-8",
+            "status": "passed",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "ran_at": "2026-12-10T05:18:52Z",
+            "summary": {
+              "checklist_blob": "c6489e86e493b5d170bdc7d6c0e99ca590565d8a",
+              "text": "Dockerfile has npm ci --omit=dev --ignore-scripts and asserts the pg and db/pool.ts imports. README has the Database and The read API sections, consistent with flows 3, 5 and 6. The literal git diff main could not run because the clone has no main ref. No ss-07 commit touches app/ or shared/; the last one to do so is 4197d0e, from PR #18."
+            },
+            "log_digest": "d4cff04475109f03688adf86aba3b30386dbbf3c2e0fbc2049dec026ac464223",
+            "run_ref": "controller:20261210T051820Z-45433305",
+            "reporter": "workflow-controller 1.32.0",
+            "identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:18:52Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 23,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/23"
+          },
+          "state": "open",
+          "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+          "observed_at": "2026-12-10T05:39:09Z",
+          "ingest_seq": 4,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "ecf9135000c3426b5b8907d5cf78115d6094e4bb",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-10T05:39:09Z",
+            "raw_sha256": "d28e8c2ba8834d28fd3a12678d2147a1ee189e5b0f07e33d138702454c858afa",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "c848a9b9bbdd88cdbb19f2aa633b368405a46ed7e4de946eca54d113fb2302c4",
+            "owner_argv": [
+              "/usr/bin/gh",
+              "repo",
+              "view",
+              "RodrigoFAbreu/project-Settle",
+              "--json",
+              "isInOrganization"
+            ],
+            "owner_type": "User",
+            "owner_raw_sha256": "2e3ece538abfb76d23915a59e3bc9c91a4b582cb4eec30657aea731401a5f4b4"
+          },
+          "fact_id": "9add9a2e78c38a288a8c52583aab4613067ee489874f8d56c4e6832e5f7487ef"
+        },
+        "pr_reported": {
+          "pr": {
+            "number": 23,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/23"
+          },
+          "state": "open",
+          "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+          "observed_at": "2026-12-10T05:38:21Z",
+          "ingest_seq": 2,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "ecf9135000c3426b5b8907d5cf78115d6094e4bb",
+          "provenance": {
+            "source": "orchestrator_forge",
+            "fetched_by": {
+              "name": "workflow-controller",
+              "version": "1.32.0"
+            },
+            "fetched_at": "2026-12-10T05:38:21Z",
+            "raw_sha256": "d28e8c2ba8834d28fd3a12678d2147a1ee189e5b0f07e33d138702454c858afa",
+            "run_ref": "controller:20261210T053821Z-06ff5ed6"
+          },
+          "fact_id": "8e4a0cfbe2d786720b987e07c7bfaf1d559b041af046121ce3ef9f9cb7618243"
+        },
+        "pr_keys": {
+          "reopened_for": [],
+          "applied": [],
+          "ingest_seq": 4
+        }
+      },
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6', 'flow-7', 'flow-8'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #23 at 1b0ca23a451e5b6daae166cf9a84241581b6fa91 is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "ecf9135000c3426b5b8907d5cf78115d6094e4bb",
+          "anchor_identity": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "461112a61bd3f5805c4ee12463c56d06dcf293febecdab196db4e65d798163bb",
+            "recorded_at": "2026-12-10T05:15:59Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "3d30e640ee5f0b3757925bacccfc2c0f5bf095c2b3c9b4ed5bb0151c9d758d9b",
+              "log_digest": "97fd9fa9f1dbf27f0dbfeea8618cf807dc222aee5455658e16d77b1133541aa8",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-2": {
+              "evidence_id": "d586a01339b05be51b8cdf6be5e1cc4a69ae9de18ebceae25ce227bc263104d6",
+              "log_digest": "70b08aeec399fc8226390f01823476cc503e3ec0cd9571faae649d82817a121d",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-3": {
+              "evidence_id": "56f672608eaa0aa6e1c135d874ff817704c6f514fa17b41b4e7350199fb6ee3d",
+              "log_digest": "adbb439bcb3bfd04d18d38e8e14d672a771235676fe2f1e7dbcf368dcfb165b9",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-4": {
+              "evidence_id": "acea9b94d88e3a7c3fc7cf821e250d8abf2a4e7943a6f0f31a38634a32b5fcb0",
+              "log_digest": "0f30b7b17b02884189b95126e459134f72d9459af3e1c75f490ab289a1f47bd9",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-5": {
+              "evidence_id": "642f237389847f57eb8c78022bbc3b709025e2c24f1c3383992ce287edd6b602",
+              "log_digest": "bdae1e1caeaabfa51c7bacdd96b53bb74df74d59ee916381098aacab89c4cd17",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-6": {
+              "evidence_id": "476ea54504cf24cc9b215e7b14d5ccfab30f8c1c4b85df70d052a3ea23fd552f",
+              "log_digest": "b5e10dcb5d06719b85b5691279abc401584b67c6dbb2901fbbdda165505b232e",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-7": {
+              "evidence_id": "793aee4fdfb2ac6049031592dbf6941570f4d177b31ab0995f1101e3d994eb69",
+              "log_digest": "f1e6b84b18888b1d84a6eaf89f5b5261904d758419c039e200323fa32376eeac",
+              "run_ref": "controller:20261210T051820Z-45433305"
+            },
+            "flow-8": {
+              "evidence_id": "31604cdc29dcc2f03e04a1dd66b8c54077ead719dd21d758db68c6eeaebfb45f",
+              "log_digest": "d4cff04475109f03688adf86aba3b30386dbbf3c2e0fbc2049dec026ac464223",
+              "run_ref": "controller:20261210T051820Z-45433305"
+            }
+          },
+          "pr": {
+            "fact_id": "9add9a2e78c38a288a8c52583aab4613067ee489874f8d56c4e6832e5f7487ef",
+            "head": "1b0ca23a451e5b6daae166cf9a84241581b6fa91",
+            "provenance": "workflow_gh",
+            "raw_sha256": "d28e8c2ba8834d28fd3a12678d2147a1ee189e5b0f07e33d138702454c858afa"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-10T05:39:09Z",
+        "workflow_release": "2.29.22"
       }
     }
   },
