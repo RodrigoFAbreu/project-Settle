@@ -70,6 +70,10 @@ type Row = Record<string, unknown>
 
 const UNIQUE_VIOLATION = '23505'
 
+/** `members.position` is an SQL `integer`: 32 bits, signed. */
+const POSITION_MIN = -2147483648
+const POSITION_MAX = 2147483647
+
 const HOUSEHOLD_RETURNING = `RETURNING id, v, rev, name, created_at, updated_at,
   archived_at`
 const MEMBER_RETURNING = `RETURNING id, v, rev, household_id, name, position,
@@ -154,6 +158,11 @@ export async function createHousehold(
     return fail('invalid_record')
   }
   const first = list as Member[]
+  if (
+    first.some((m) => m.position < POSITION_MIN || m.position > POSITION_MAX)
+  ) {
+    return fail('invalid_record')
+  }
   if (
     !isValidId(record.id) ||
     first.some((m) => !isValidId(m.id) || !isValidId(m.householdId))
@@ -268,6 +277,9 @@ export async function addMember(
     const { items, unreadable } = await listMembers(client, householdId)
     const readableMembers = items.map((m) => m.record)
     const position = Math.max(-1, ...readableMembers.map((m) => m.position)) + 1
+    // Positions are never reused, so a household whose last position is the
+    // largest the column holds cannot take another member.
+    if (position > POSITION_MAX) return fail('member_limit')
     const added: Member = { ...member, position }
     if (
       peakActiveWith(readableMembers, added) >

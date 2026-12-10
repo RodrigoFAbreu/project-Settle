@@ -621,6 +621,36 @@ describe.skipIf(!databaseAvailable)('the /api/v1 writes', () => {
       expect(await snapshot(client)).toBe(before)
     }))
 
+  it('answers a position outside the integer column with 422, not 500', () =>
+    withApi(async (api, client) => {
+      const r = await api.send('PUT', `${BASE}/hp`, {
+        json: {
+          household: household('hp'),
+          members: [member('a', 'hp', 2147483648)],
+        },
+        headers: NEW,
+      })
+      problem(r, 422, 'invalid_record')
+      const rows = await client.query('SELECT 1 FROM households')
+      expect(rows.rowCount).toBe(0)
+      const top = await api.send('PUT', `${BASE}/hq`, {
+        json: {
+          household: household('hq'),
+          members: [member('a', 'hq', 2147483647)],
+        },
+        headers: NEW,
+      })
+      expect(top.status).toBe(201)
+      problem(
+        await api.send('PUT', `${BASE}/hq/members/b`, {
+          json: newMember('b', 'hq'),
+          headers: NEW,
+        }),
+        409,
+        'member_limit',
+      )
+    }))
+
   it('keeps the contract: a household, its members, the limits and the references', () =>
     withApi(async (api, client) => {
       const { send } = api

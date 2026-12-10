@@ -155,6 +155,40 @@ describe.skipIf(!databaseAvailable)('household writes', () => {
       expect(await count(client, 'members')).toBe(1)
     }))
 
+  it('refuses a position outside the integer column and writes nothing', () =>
+    migrated(async (pool, client) => {
+      for (const position of [2147483648, -2147483649]) {
+        expect(
+          await createHousehold(pool, 'a1', household('a1'), [
+            member('m1', 'a1'),
+            member('m2', 'a1', { position }),
+          ]),
+        ).toMatchObject({ ok: false, code: 'invalid_record' })
+      }
+      expect(await count(client, 'households')).toBe(0)
+      expect(await count(client, 'members')).toBe(0)
+      // The largest position the column holds is accepted.
+      expect(
+        await createHousehold(pool, 'a1', household('a1'), [
+          member('m1', 'a1', { position: 2147483647 }),
+        ]),
+      ).toMatchObject({ ok: true })
+    }))
+
+  it('refuses a member add whose next position would overflow', () =>
+    migrated(async (pool, client) => {
+      await createHousehold(pool, 'a1', household('a1'), [
+        member('m1', 'a1', { position: 2147483647 }),
+      ])
+      expect(await addMember(pool, 'a1', 'm2', body('m2', 'a1'))).toMatchObject(
+        {
+          ok: false,
+          code: 'member_limit',
+        },
+      )
+      expect(await count(client, 'members')).toBe(1)
+    }))
+
   it('refuses more than 20 members and a member of another household', async () => {
     await migrated(async (pool, client) => {
       const many = Array.from({ length: 21 }, (_, i) =>
