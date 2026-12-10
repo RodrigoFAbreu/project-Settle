@@ -15,8 +15,8 @@ RUN mkdir /site && unzip -q /tmp/settle.zip -d /site \
  && test -f /site/vendor/ort/ort-wasm-simd-threaded.wasm \
  && chmod -R a+rX /site
 
-# The Node major of app/.nvmrc. The server has no runtime dependency, so there
-# is no npm install; Node runs the TypeScript sources directly.
+# The Node major of app/.nvmrc. Node runs the TypeScript sources directly; the
+# one runtime dependency, pg, is installed from the lock file.
 FROM node:24-alpine3.22
 ARG SETTLE_VERSION=unknown
 ARG SOURCE_REVISION=unknown
@@ -29,7 +29,8 @@ WORKDIR /app
 # ../../shared/src/ resolve unchanged. shared/ has no package file of its own,
 # so /app/package.json makes Node read its .ts files as modules.
 RUN printf '{"type":"module"}\n' > /app/package.json
-COPY server/package.json /app/server/package.json
+COPY server/package.json server/package-lock.json /app/server/
+RUN cd /app/server && npm ci --omit=dev --ignore-scripts
 COPY server/src /app/server/src
 COPY shared/src /app/shared/src
 COPY --from=site /site /app/site
@@ -37,7 +38,10 @@ COPY --from=site /site /app/site
 # module syntax without the package file, so the import alone would not catch
 # a missing /app/package.json: assert it explicitly too.
 RUN test -f /app/package.json \
- && cd /app/server && node --input-type=module -e "await import('../shared/src/money.ts')" \
+ && cd /app/server \
+ && node --input-type=module -e "await import('../shared/src/money.ts')" \
+ && node --input-type=module -e "await import('pg')" \
+ && node --input-type=module -e "await import('./src/db/pool.ts')" \
  && chmod -R a+rX /app
 ENV PORT=8080 \
     SITE_DIR=/app/site \

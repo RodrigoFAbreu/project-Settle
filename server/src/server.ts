@@ -1,7 +1,11 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import type pg from 'pg'
 import { ConfigError, type Config } from './config.ts'
-import { createHandler, type Route } from './handler.ts'
+import { apiRoutes } from './api.ts'
+import { assertSchemaCurrent, createPool } from './db/pool.ts'
+import { scrub } from './db/scrub.ts'
+import { createHandler, healthRoute, type Route } from './handler.ts'
 import type { Logger } from './log.ts'
 import { createSiteHandler } from './site.ts'
 
@@ -38,10 +42,28 @@ export async function startServer(
       )
     }
   }
+  let pool: pg.Pool | undefined
+  if (config.databaseUrl !== undefined) {
+    const url = config.databaseUrl
+    pool = createPool(url, () => logger.error('database connection error'))
+    try {
+      await assertSchemaCurrent(pool)
+    } catch (error) {
+      await pool.end().catch(() => undefined)
+      if (error instanceof ConfigError) throw error
+      const text = error instanceof Error ? error.message : String(error)
+      throw new ConfigError(
+        `could not connect to the database: ${scrub(text, url)}`,
+      )
+    }
+  }
+  const routes =
+    options.routes ??
+    (pool ? [healthRoute(config.version), ...apiRoutes(pool)] : undefined)
   const handler = createHandler({
     version: config.version,
     logger,
-    routes: options.routes,
+    routes,
     site,
   })
   let stopping = false
@@ -74,7 +96,10 @@ export async function startServer(
       const timer = setTimeout(() => server.closeAllConnections(), graceMs)
       server.close(() => {
         clearTimeout(timer)
-        resolve()
+        // The pool ends after the HTTP server has closed.
+        void (pool?.end() ?? Promise.resolve())
+          .catch(() => undefined)
+          .then(resolve)
       })
       server.closeIdleConnections()
     })

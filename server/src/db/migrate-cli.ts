@@ -2,20 +2,9 @@ import { ConfigError, loadConfig } from '../config.ts'
 import { createLogger } from '../log.ts'
 import { connect } from './connect.ts'
 import { migrate, MigrationError, STEPS } from './migrate.ts'
+import { scrub } from './scrub.ts'
 
 const logger = createLogger((line) => process.stdout.write(line))
-
-/** The URL carries a password: it is never printed, even inside an error. */
-function scrub(text: string, url: string): string {
-  const secrets = [url]
-  try {
-    const { password } = new URL(url)
-    if (password) secrets.push(password, decodeURIComponent(password))
-  } catch {
-    // Not a URL: the whole text is already in the list.
-  }
-  return secrets.reduce((acc, s) => acc.split(s).join('[redacted]'), text)
-}
 
 let databaseUrl: string | undefined
 try {

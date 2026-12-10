@@ -4,11 +4,11 @@ Settle is a static site (React/Vite, no backend, no database). The release ZIP
 (`settle-vX.Y.Z.zip`, built by `build-and-publish.yml`) is the only input. This directory
 packages it into an unprivileged nginx image that the homelab runs.
 
-| | |
-| --- | --- |
-| Image | `ghcr.io/rodrigofabreu/settle` (`linux/arm64`) |
-| Tags | `X.Y.Z` (immutable), the source commit SHA, and `latest` (the newest completed release) |
-| Port | 8080, user 101, read-only root filesystem, writes only to `/tmp` |
+|       |                                                                                                 |
+| ----- | ----------------------------------------------------------------------------------------------- |
+| Image | `ghcr.io/rodrigofabreu/settle` (`linux/arm64`)                                                  |
+| Tags  | `X.Y.Z` (immutable), the source commit SHA, and `latest` (the newest completed release)         |
+| Port  | 8080, user 101, read-only root filesystem, writes only to `/tmp`                                |
 | Files | `Dockerfile`, `nginx.conf`, `smoke-test.sh`; workflow `.github/workflows/build-and-publish.yml` |
 
 ## How a release becomes an image
@@ -72,12 +72,15 @@ unchanged. Nothing deploys it yet (`ss-14`).
   `latest` through the same `promote-image.yml` as `settle`.
 - **Constraints.** It runs as `node` (1000:1000) with a read-only root, only
   `/tmp` writable, and `PORT=8080`, `SITE_DIR=/app/site` and `SETTLE_VERSION`
-  set. It sets no `DATABASE_URL`: there is no database yet.
+  set. It sets no `DATABASE_URL`: the deployer supplies it (`ss-14`), and
+  without it the server runs without `/api/v1`. It carries
+  `src/db/migrate-cli.ts`, so `node src/db/migrate-cli.ts` migrates.
 - **Build.** `container/server/make-context.sh CONTEXT_DIR RELEASE.zip`
-  assembles the build context (the ZIP, `server/package.json`, the non-test
-  files of `server/src/` and `shared/src/`, and the Dockerfile); the pull
-  request job and the release job both use it. The server has no runtime
-  dependency, so there is no `npm install`.
+  assembles the build context (the ZIP, `server/package.json` and
+  `package-lock.json`, the non-test files of `server/src/`, `server/src/db/`
+  and `shared/src/`, and the Dockerfile); the pull request job and the release
+  job both use it. The server's one runtime dependency is `pg`, installed with
+  `npm ci --omit=dev --ignore-scripts`.
 - **Test.** `container/server/smoke-test.sh IMAGE RELEASE.zip VERSION` is the
   counterpart of `smoke-test.sh`, on port 18081. The `image` job of `tests.yml`
   builds and runs it on every pull request.

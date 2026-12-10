@@ -1,6 +1,6 @@
 export interface Config {
   readonly port: number
-  /** Read and kept, not used yet. It will carry a password: never log it. */
+  /** The API's database. Unset: no `/api/v1` routes. It carries a password: never log it. */
   readonly databaseUrl: string | undefined
   readonly version: string
   /** The built site's directory. Unset: the server answers the API only. */

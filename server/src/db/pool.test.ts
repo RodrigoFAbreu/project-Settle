@@ -1,10 +1,13 @@
 import { randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+import { ConfigError } from '../config.ts'
 import { connect } from './connect.ts'
-import { CONNECT_TIMEOUT_MS, createPool } from './pool.ts'
+import { migrate, STEPS } from './migrate.ts'
+import { assertSchemaCurrent, CONNECT_TIMEOUT_MS, createPool } from './pool.ts'
 import {
   databaseAvailable,
   urlForSchema,
+  withTestPool,
   withTestSchema,
 } from './testDatabase.ts'
 
@@ -63,4 +66,43 @@ describe.skipIf(!databaseAvailable)('the pool against PostgreSQL', () => {
         await pool.end().catch(() => undefined)
       }
     }))
+
+  describe('assertSchemaCurrent', () => {
+    it('passes on a database migrated to STEPS', () =>
+      withTestPool(async (pool, client) => {
+        await migrate(client, STEPS)
+        await expect(assertSchemaCurrent(pool)).resolves.toBeUndefined()
+      }))
+
+    it('rejects an empty database, naming the versions and migrate', () =>
+      withTestPool(async (pool) => {
+        const error = await assertSchemaCurrent(pool).catch((e: Error) => e)
+        expect(error).toBeInstanceOf(ConfigError)
+        expect((error as Error).message).toMatch(
+          new RegExp(`version 0.*needs ${STEPS.length}.*npm run migrate`),
+        )
+      }))
+
+    it('rejects an older version', () =>
+      withTestPool(async (pool, client) => {
+        await migrate(client, STEPS)
+        await client.query('DELETE FROM schema_migrations')
+        const error = await assertSchemaCurrent(pool).catch((e: Error) => e)
+        expect((error as Error).message).toMatch(/version 0.*npm run migrate/)
+      }))
+
+    it('rejects a newer version', () =>
+      withTestPool(async (pool, client) => {
+        await migrate(client, STEPS)
+        await client.query(
+          "INSERT INTO schema_migrations (version, name) VALUES ($1, 'future')",
+          [STEPS.length + 1],
+        )
+        const error = await assertSchemaCurrent(pool).catch((e: Error) => e)
+        expect(error).toBeInstanceOf(ConfigError)
+        expect((error as Error).message).toMatch(
+          new RegExp(`version ${STEPS.length + 1}.*newer.*${STEPS.length}`),
+        )
+      }))
+  })
 })

@@ -13,7 +13,18 @@ receipt-key filter, settlements), built on the shared readers. Two checkpoints.
   `npm test` pass with `TEST_DATABASE_URL` set (148 tests). Both deliberate
   breaks (no `ORDER BY` in `listMembers`; no member check in `listExpenses`)
   failed the tests meant to catch them and were reverted.
-- **CP2 (pending):** start-up wiring, schema check, image.
+- **CP2 (complete):** with `DATABASE_URL` set, `startServer` makes the pool,
+  asserts the schema version (`assertSchemaCurrent`, a `ConfigError` naming
+  `npm run migrate` or "newer"), registers `apiRoutes` and ends the pool in
+  `shutdown`; the scrub moved to `db/scrub.ts`. The image runs
+  `npm ci --omit=dev --ignore-scripts` and asserts `pg` and `db/pool.ts`
+  import; `make-context.sh` copies `package-lock.json` and `server/src/db/`
+  without `testDatabase.ts` or tests (run by hand into a throwaway directory:
+  the context holds those files, and the Dockerfile's import assertions pass
+  against it). From `server/`, `typecheck`, `lint`, `format:check` and
+  `npm test` pass with `TEST_DATABASE_URL` set (158 tests); `git diff main --
+  app shared` is empty. The image build itself (`npm ci`, ARM64) is left to the
+  pull request's `Image` job: it was not run here.
 
 ## Last completed: ss-06-db-schema — Add the PostgreSQL schema and migration runner
 

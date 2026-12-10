@@ -6,6 +6,13 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ConfigError } from './config.ts'
 import type { Route } from './handler.ts'
+import { migrate, STEPS } from './db/migrate.ts'
+import {
+  databaseAvailable,
+  loadFixture,
+  urlForSchema,
+  withTestSchema,
+} from './db/testDatabase.ts'
 import { createLogger } from './log.ts'
 import { startServer } from './server.ts'
 
@@ -201,6 +208,68 @@ describe('startServer', () => {
         expect(lines.join('')).not.toContain('request failed')
         expect(lines.join('')).not.toContain('"level":"error"')
       })
+    })
+  })
+
+  it('answers the problem+json 404 under /api/v1 without DATABASE_URL', async () => {
+    const running = await startServer(config, logger)
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:${running.port}/api/v1/households`,
+      )
+      expect(res.status).toBe(404)
+      expect(res.headers.get('content-type')).toContain(
+        'application/problem+json',
+      )
+      expect(await res.json()).toMatchObject({ code: 'not_found' })
+    } finally {
+      await running.shutdown()
+    }
+  })
+
+  describe.skipIf(!databaseAvailable)('with DATABASE_URL', () => {
+    it('serves the households of a migrated schema, and shutdown ends the pool', () =>
+      withTestSchema(async (client, schema) => {
+        await migrate(client, STEPS)
+        const fixture = await loadFixture(client, 'v2')
+        const running = await startServer(
+          { ...config, databaseUrl: urlForSchema(schema) },
+          logger,
+        )
+        try {
+          const base = `http://127.0.0.1:${running.port}`
+          expect((await fetch(`${base}/api/health`)).status).toBe(200)
+          const res = await fetch(`${base}/api/v1/households`)
+          expect(res.status).toBe(200)
+          const body = (await res.json()) as { items: unknown[] }
+          expect(body.items).toHaveLength(fixture.households.length)
+        } finally {
+          await running.shutdown()
+          await running.shutdown()
+        }
+      }))
+
+    it('refuses an unmigrated database with a ConfigError and listens nowhere', () =>
+      withTestSchema(async (_client, schema) => {
+        const error = await startServer(
+          { ...config, databaseUrl: urlForSchema(schema) },
+          logger,
+        ).catch((e: Error) => e)
+        expect(error).toBeInstanceOf(ConfigError)
+        expect((error as Error).message).toContain('npm run migrate')
+      }))
+
+    it('rejects an unreachable URL without its password', async () => {
+      const marker = 'SECRET-PASSWORD-123'
+      const error = await startServer(
+        {
+          ...config,
+          databaseUrl: `postgres://user:${marker}@127.0.0.1:1/x`,
+        },
+        logger,
+      ).catch((e: Error) => e)
+      expect(error).toBeInstanceOf(ConfigError)
+      expect((error as Error).message).not.toContain(marker)
     })
   })
 })
