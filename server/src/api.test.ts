@@ -253,6 +253,24 @@ describe.skipIf(!databaseAvailable)('the /api/v1 reads', () => {
       expect(await count()).toBe(before)
     }))
 
+  it('reads a household whose id is a pattern parameter name, literal or encoded', () =>
+    withApi(async ({ send }, client) => {
+      await client.query(
+        `INSERT INTO households (id, v, rev, name, created_at, updated_at)
+         SELECT ':householdId', v, 4, name, created_at, updated_at
+         FROM households WHERE id = 'h1'`,
+      )
+      const literal = await send('GET', '/api/v1/households/:householdId')
+      const encoded = await send('GET', '/api/v1/households/%3AhouseholdId')
+      expect(literal.status).toBe(200)
+      expect(encoded.status).toBe(200)
+      expect(literal.body).toBe(encoded.body)
+      expect(literal.headers.etag).toBe('"4"')
+      expect(encoded.headers.etag).toBe('"4"')
+      // The exact route still wins over the pattern.
+      expect((await send('GET', '/api/v1/households')).status).toBe(200)
+    }))
+
   it('answers 500 internal for a closed pool, leaking nothing, and logs only the route', () =>
     withApi(async ({ send, lines }, _client, pool) => {
       await pool.end()

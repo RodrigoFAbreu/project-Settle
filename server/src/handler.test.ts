@@ -232,6 +232,14 @@ describe('handler', () => {
       expect((await send('GET', '/things/one')).status).toBe(200)
     })
 
+    it('extracts parameters when the request equals the pattern text', async () => {
+      seen.length = 0
+      const { send } = await setup([route('/things/:a')])
+      expect((await send('GET', '/things/:a')).status).toBe(200)
+      expect((await send('GET', '/things/%3Aa')).status).toBe(200)
+      expect(seen).toEqual([{ a: ':a' }, { a: ':a' }])
+    })
+
     it('keeps the 405 rule and Allow for a pattern route', async () => {
       const { send } = await setup([route('/things/:a')])
       const r = await send('DELETE', '/things/1')

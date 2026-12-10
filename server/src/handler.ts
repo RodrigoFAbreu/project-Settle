@@ -95,8 +95,7 @@ function isV1Path(path: string): boolean {
 
 /** The route's decoded params when `path` matches its pattern, else `null`. */
 function matchPath(pattern: string, path: string): Params | null {
-  if (pattern === path) return {}
-  if (!pattern.includes(':')) return null
+  if (!pattern.includes(':')) return pattern === path ? {} : null
   const want = pattern.split('/')
   const have = path.split('/')
   if (want.length !== have.length) return null
