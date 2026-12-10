@@ -241,65 +241,82 @@ None. The last plan, `ss-06-db-schema`'s, is archived at
 
 ## Functional review checklist
 
-Item `ss-06-db-schema` (the server's PostgreSQL schema, a migration runner,
-`npm run migrate`, the row mapping, and a PostgreSQL service in the `server` CI
-job). Nothing changes in the app or the running server: `app/`, `shared/`,
-`container/`, the release scripts and `server/src/main.ts` are untouched.
-Flows 1-3 and 6 run offline with no database, `gh`, `claude`, `codex` or `ssh`,
-and write nothing inside the clone. Flows 4 and 5 need a PostgreSQL.
+Item `ss-07-api-read` (the server's read API under `/api/v1`: the queries in
+`server/src/db/reads.ts`, the routes in `server/src/api.ts`, `:name` path
+matching and problem+json errors in `handler.ts`, the connection pool and the
+start-up schema check in `server.ts`, and `pg` in the image). `app/` and
+`shared/` are untouched. Flows 1-3, 7 and 8 run offline with no database, `gh`,
+`claude`, `codex` or `ssh`, and write nothing inside the clone. Flows 4-6 need a
+PostgreSQL.
 
-**Setup:** branch `feature/ss-06-db-schema`, clean tree, Node 24,
+**Setup:** branch `feature/ss-07-api-read`, clean tree, Node 24,
 `server/node_modules` present (`npm ci` in `server/` once). Keep logs and
-scratch files outside the clone (for example `$TMPDIR`). For flows 4 and 5 start
-a throwaway PostgreSQL, for example `docker run --rm -d -p 5432:5432 -e
-POSTGRES_PASSWORD=settle postgres:17-alpine`.
+scratch files outside the clone (for example `$TMPDIR`). For flows 4-6 start a
+throwaway PostgreSQL, for example `docker run --rm -d -p 5432:5432 -e
+POSTGRES_PASSWORD=settle postgres:17-alpine`, and create a scratch database
+`settle_review`.
 
-**Test data:** none to seed. The tests load the app's frozen `v1.json` and
-`v2.json` fixtures themselves, each in its own schema. For flow 5 use a scratch
-database (`createdb` or `CREATE DATABASE settle_review`).
+**Test data:** none for flows 1-3. For flows 5 and 6, run `npm run migrate`
+with `DATABASE_URL` set to the scratch database, then insert one household, two
+members, an expense and a settlement with `psql` (the column names are in
+`\d households`, `\d members`, `\d expenses`, `\d settlements`; `v` is 1,
+`rev` defaults to 1). The database tests load the app's frozen fixtures
+themselves, each in its own schema.
 
 **Flows**
 
 1. **Automated checks, no database.** In `server/`: `npm run typecheck`, `lint`,
-   `format:check`, `npm test`. Expected: all pass; `npm test` reports 88 passed
-   and 19 skipped (11 files, one skipped) with `TEST_DATABASE_URL` unset.
+   `format:check`, `npm test`. Expected: all pass; `npm test` reports 108 passed
+   and 53 skipped (14 files, 4 skipped) with `TEST_DATABASE_URL` unset.
 2. **The guard.** `SETTLE_REQUIRE_DB=1 npm test` with `TEST_DATABASE_URL` unset
    fails (the database test files error, naming `TEST_DATABASE_URL`) instead of
    skipping.
-3. **`npm run migrate` without a database.** With `DATABASE_URL` unset it prints
-   `DATABASE_URL is required to migrate` on stderr and exits 1. With
-   `DATABASE_URL=postgres://u:SECRET-PASSWORD-123@127.0.0.1:1/x` it exits 1,
-   prints `could not migrate: ...`, and neither stdout nor stderr contains
-   `SECRET-PASSWORD-123`.
+3. **Server without a database.** Start `PORT=8099 node server/src/main.ts`
+   from the repository root with `DATABASE_URL` unset. `GET /api/health` answers
+   200. `GET /api/v1/households` answers 404 with `application/problem+json`
+   and `code` `not_found`. `Ctrl-C` shuts it down cleanly.
 4. **Database tests (needs PostgreSQL).** `TEST_DATABASE_URL=postgres://postgres:settle@localhost:5432/postgres
    SETTLE_REQUIRE_DB=1 npm test` in `server/`. Expected: all pass, none skipped
-   (about 107 tests), and no `t_...` schema is left behind afterwards
-   (`\dn` in `psql`).
-5. **`npm run migrate` against a real database (needs PostgreSQL).** With
-   `DATABASE_URL` set to the scratch database:
-   - First run logs `applied migration` (version 1, `create the ledger tables`)
-     then `migrations complete` with `applied` 1, exit 0.
-   - `\dt` shows `households`, `members`, `expenses`, `settlements` and
-     `schema_migrations`; `\d expenses` shows `v smallint NOT NULL`, `rev integer
-     NOT NULL DEFAULT 1`, `split jsonb NOT NULL`, `receipt jsonb`, and the
-     `household_id` foreign key `ON DELETE CASCADE`.
-   - Second run logs no `applied migration` line and `applied` 0, exit 0.
-   - `INSERT INTO schema_migrations (version, name) VALUES (2, 'x')` (check the
-     column names with `\d schema_migrations`) then a third run exits 1 with a
-     message naming versions 2 and 1, and changes nothing.
-6. **Read-only checks.** `git diff main -- container shared app
-   server/src/main.ts` is empty. `.github/workflows/tests.yml`'s `server` job
-   has a `postgres:17-alpine` service with `pg_isready` health options, and the
-   env `TEST_DATABASE_URL` and `SETTLE_REQUIRE_DB: '1'`. `server/README.md` has
-   a "Database" section whose content matches flows 2-5.
+   (161 tests), and no `t_...` schema is left behind (`\dn` in `psql`).
+5. **The read API against the scratch database (needs PostgreSQL).** Start the
+   server with `DATABASE_URL` set and `PORT=8099`, then with `curl -i`:
+   - `/api/v1/households` returns `{ "items": [{ "record", "rev" }], "unreadable": 0 }`,
+     `Cache-Control: no-store`.
+   - `/api/v1/households/{id}` returns the household and `ETag: "1"`.
+   - `/members`, `/expenses` and `/settlements` list the rows, ordered by `id`;
+     `/expenses/{expenseId}` and `/settlements/{settlementId}` return the record
+     with an `ETag`.
+   - `/expenses?receiptKey={key}` returns `{ "items": [...] }` for an expense
+     whose receipt has that key, and an empty list otherwise.
+   - A missing id answers 404 `not_found`. `?foo=1`, `?receiptKey=` (empty) and
+     a repeated `receiptKey` answer 400 `invalid_query`; any query on a route
+     other than the expenses list answers 400 too. `POST` or `DELETE` answers
+     405 `method_not_allowed`. All of these are `application/problem+json`.
+   - After `UPDATE expenses SET rev = 2 WHERE id = ...` the ETag reads `"2"`.
+   - A row the readers reject (for example an expense naming a member that does
+     not exist, inserted with `psql`) is left out and counted in `unreadable`;
+     the row is still in the table.
+6. **Start-up checks (needs PostgreSQL).** With `DATABASE_URL` set to an empty
+   database (no migrations), the server exits 1 without listening and names
+   `npm run migrate`. After `INSERT INTO schema_migrations (version, name)
+   VALUES (2, 'x')` it exits 1 naming a database "newer than this server". With
+   `DATABASE_URL=postgres://u:SECRET-PASSWORD-123@127.0.0.1:1/x` it exits 1 and
+   neither stdout nor stderr contains `SECRET-PASSWORD-123`.
+7. **Image context, no Docker.** `container/server/make-context.sh` into a
+   throwaway directory outside the clone: it holds `package-lock.json` and
+   `server/src/db/` without `testDatabase.ts` or any test file.
+8. **Read-only checks.** `git diff main -- app shared` is empty.
+   `container/server/Dockerfile` runs `npm ci --omit=dev --ignore-scripts` and
+   asserts that `pg` and `db/pool.ts` import. `server/README.md` has the
+   "Database" and "The read API" sections and they match flows 3, 5 and 6.
 
-**Known limitations / out of scope:** no endpoint reads or writes the tables;
-the server does not connect to a database when it starts; the image has no `pg`
-(so `npm run migrate` runs from `server/` only); no pooling, authentication or
-owner column; PostgreSQL deployment is `ss-14`. That the CI service container
-works is proven only by the pull request's `Server (checks)` job. In the
-Controller's sandbox there is no Docker, no PostgreSQL and no network: flows 4
-and 5 are then not run and the pull request's job is the evidence.
+**Known limitations / out of scope:** read-only (no writes, `PUT` or `POST`);
+no authentication or owner column (ADR 0007, decision 10); no pagination; no
+`If-None-Match` handling (the `ETag` is only reported); the app does not call
+the API yet. The ARM64 image build (`npm ci`) is exercised first by the pull
+request's `Image` job, not here. In the Controller's sandbox there is no Docker,
+no PostgreSQL and no network: flows 4-6 are then not run and the pull request's
+`Server (checks)` job is the evidence.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is
