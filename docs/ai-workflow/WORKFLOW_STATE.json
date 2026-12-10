@@ -10850,7 +10850,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-07-api-read-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-07-api-read-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "APPLYING_REVIEW_FEEDBACK",
       "plan_revision": 3,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -10990,12 +10990,12 @@
           "external": 2
         },
         "implementation": {
-          "local": 0,
-          "external": 0
+          "local": 1,
+          "external": 1
         }
       },
-      "state_revision": 18,
-      "last_transition": "2026-12-10T04:56:20Z",
+      "state_revision": 20,
+      "last_transition": "2026-12-10T05:02:40Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -11173,7 +11173,76 @@
               "at": "2026-12-10T04:39:02Z"
             }
           ]
+        },
+        "F-6fa37449795b": {
+          "digest": "6fa37449795be8abef02eecdbdea1a81b23970fd7e5656d68420321984afc456",
+          "text": "[substantive] `server/src/server.test.ts`'s \"refuses an unmigrated database\" test checks only the `ConfigError` and its `npm run migrate` text. The plan's CP2 test list also asks it to show that nothing listens and the pool is closed, and asks for a test that `shutdown` ends the pool. The code does both (`server.ts` ends the pool before it throws, which is before `createServer`, and ends it again in `shutdown`), so the user would see nothing go wrong today. A later change that skipped `pool.end()` would leak connections, and no test would catch it. `REVIEW_REQUEST.md` discloses the gap, but `IMPLEMENTATION_SUMMARY.md`'s CP2 test bullet says the test covers \"nothing listens, pool closed\", which is wrong. Add the assertions, for example by spying `pg.Pool.prototype.end` or by checking that `pg_stat_activity` has no connection for the schema's role after the rejection, or correct the summary.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "f575aecd671934a1590a4b65ee56bdfc9f4b0724e70a10652ac2e7baddc912bf",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T04:59:54Z"
+            }
+          ]
+        },
+        "F-ef07ac595b82": {
+          "digest": "ef07ac595b82342e8b973a3afb0f8e6802337d736414720e8ab80ecba249895f",
+          "text": "[substantive] `startServer` does not end the pool when `server.listen` fails after the schema check, for example with `EADDRINUSE`. `main.ts` rethrows that error, so the process dies and nothing leaks in production. An in-process caller such as a test would keep up to five idle connections open until the pool's idle timeout. One more `pool?.end()` on the listen-rejection path would close this.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "f575aecd671934a1590a4b65ee56bdfc9f4b0724e70a10652ac2e7baddc912bf",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T04:59:54Z"
+            }
+          ]
+        },
+        "F-3cac2da41765": {
+          "digest": "3cac2da417651883fd4937b63223bbccce24dbc0d661d2dec8ec842e4f7b80c0",
+          "text": "`matchPath` (`server/src/handler.ts`) returns `{}` when the request path is equal to a pattern route's literal text, for example `GET /api/v1/households/:householdId/members`. The handler then gets `params.householdId === undefined`, and `id(...)`'s `as string` hides that. `pg` sends it as `NULL`, so the request answers 404 or an empty 200 list, which is harmless. Only try the exact-equality shortcut for patterns with no `:`.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "f575aecd671934a1590a4b65ee56bdfc9f4b0724e70a10652ac2e7baddc912bf",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T04:59:54Z"
+            }
+          ]
+        },
+        "F-0fd564cfe529": {
+          "digest": "0fd564cfe52984ac9feb899716edf197cb312aeff41c0fba3046b13a228ed721",
+          "text": "**O1 — Close the pool after an HTTP listen failure.** In `server/src/server.ts:83`, a listen error rejects startup after the pool has connected, without ending that pool. Add cleanup around this startup path.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "f575aecd671934a1590a4b65ee56bdfc9f4b0724e70a10652ac2e7baddc912bf",
+              "verdict": "REVISE",
+              "at": "2026-12-10T05:02:40Z"
+            }
+          ]
         }
+      },
+      "implementation_review_stages": {
+        "review_content_id": "f575aecd671934a1590a4b65ee56bdfc9f4b0724e70a10652ac2e7baddc912bf",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "95db2088f51819a86a03583ecef6822e872d443617298602435e8984b9e7b968",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-10T04:59:54Z",
+          "verdict_sha256": "ca0cd56324170b4236fd12aeeae35df9836b005c9ca7f4fa6a108e07eb9de946",
+          "run_ref": "session:local .ai-review/ss-07-api-read/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": null
       }
     }
   },
