@@ -259,8 +259,70 @@ None. The last plan, `ss-07-api-read`'s, is archived at
 
 ## Functional review checklist
 
-None. The last one, `ss-07-api-read`'s, passed (flows 1-8) and the milestone was
-accepted.
+`ss-08-api-write-households` (implementation revision 3). Server-only: `git diff
+main -- app shared` is empty, so no browser flow applies. Every flow is `curl`
+against the server, offline.
+
+**Setup** (from `server/`; Node 24, a PostgreSQL 17; no network beyond localhost):
+
+```sh
+docker run --rm -d --name settle-pg -p 5432:5432 -e POSTGRES_PASSWORD=settle postgres:17-alpine
+export DATABASE_URL=postgres://postgres:settle@localhost:5432/postgres
+npm ci && npm run migrate
+PORT=3000 npm start &        # logs one JSON line per request
+B=http://localhost:3000/api/v1
+```
+
+Without Docker, any reachable PostgreSQL works; flow 0 covers a host with none.
+
+**Test data:** none to seed; each flow creates its own ids. `J='-H Content-Type:application/json'`
+and `-i` on every `curl` to see status and headers. Timestamps are ISO, e.g.
+`2026-01-01T00:00:00.000Z`. The household body is `{"household":{"v":1,"id":"h1","name":"Flat","createdAt":T,"updatedAt":T},"members":[{"v":1,"id":"m1","householdId":"h1","name":"Ana","position":1,"joinedOn":"2026-01-01"}]}`.
+
+0. **Automated checks (any host).** `npm run typecheck && npm run lint && npm run
+   format:check && npm test`. Expect all green; 234 tests with `TEST_DATABASE_URL`
+   set (the database tests are reported skipped without it).
+1. **Create a household with its members.** `curl -i -X PUT $J -H 'If-None-Match: *' -d '<body>' $B/households/h1`.
+   Expect 201, the household, `ETag: "1"`, `Location` of `/api/v1/households/h1`.
+   `GET $B/households/h1` and `$B/households/h1/members` show the household and
+   `m1`.
+2. **Create again (repeat).** Same request. Expect 409 `already_exists` with
+   `current: { record, rev: 1 }`, `record` equal to what was sent.
+3. **Replace with the right and a stale tag.** PUT the household record with a new
+   `name` and `If-Match: "1"`: 200, `ETag: "2"`. Repeat the same request: 409
+   `version_conflict` with `current.rev` 2 and the new name.
+4. **Preconditions.** No header: 428 `precondition_required`. Both headers, `If-Match: *`,
+   `If-Match: W/"1"`, `If-Match: "1", "2"`, `If-None-Match: "1"`: each 400
+   `invalid_precondition`.
+5. **Add a member.** PUT `.../members/m2` with `If-None-Match: *` and a body
+   **without** `position`: 201, the member with `position` 2, `ETag: "1"`, `Location`.
+   Repeat: 409 `already_exists`; `current.record` equals the body ignoring
+   `position` and `v`.
+6. **Replace a member.** PUT `m2` with `If-Match: "1"` and a new `name`, `position` 2:
+   200, `ETag: "2"`. Changing `position`, `id` or `householdId` gives 422
+   `immutable_field` or `id_mismatch`; the stored member is unchanged on `GET`.
+7. **Delete a member.** `DELETE .../members/m2` with `If-Match: "2"`: 204, then `GET`
+   is 404 `member_not_found`. A stale tag: 409 `version_conflict`; no `If-Match`: 428.
+   Delete of an unknown member: 404.
+8. **Bad input.** Body `{` : 400 `invalid_json`. `Content-Type: text/plain`: 415. A body
+   over 64 KiB (`head -c 70000 /dev/zero | tr '\0' a`): 413 `body_too_large` and the
+   connection closes. An id of 65 characters or with `.`: 422 `invalid_id`. A name
+   containing `\u0000`, or a timestamp PostgreSQL cannot hold (`"createdAt":"+275760-09-13T00:00:00.000Z"` or year `0000`): 422 `invalid_record`. A `PUT` of a household whose
+   path id differs from the body id: 422 `id_mismatch`. Unknown household: 404
+   `household_not_found`. Every error is `application/problem+json`,
+   `Cache-Control: no-store`, and its body never quotes the input.
+9. **Concurrency.** Fire ten `PUT .../members/mN` creates in parallel on one
+   household (`for i in $(seq 1 10); do curl ... & done; wait`): each 201 with
+   a distinct `position` 1 to 10 in order of arrival, none 500, and `GET .../members`
+   lists ten. Fire five replaces with the same `If-Match`: exactly one 200, four 409.
+10. **Logs and secrets.** The server's stdout shows only method, status, duration and
+    route name; never the URL, a body or `DATABASE_URL`.
+
+**Known limitations / out of scope:** no household delete; expense and settlement
+writes are `ss-09`; the app does not call these endpoints yet; no auth; the
+server does not migrate itself (flow setup runs `npm run migrate`). A row that
+exists but does not read is not rewritten (replace or delete: 404, create:
+409 `id_in_use`), and is covered by the automated tests, not by a flow.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is
