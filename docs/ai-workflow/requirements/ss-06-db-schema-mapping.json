@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-06-db-schema",
+  "requirements": {
+    "REQ-1": {
+      "description": "A migration runner applies numbered steps in one transaction under an advisory lock, records them in schema_migrations, refuses a database newer than its step list and an invalid list, rolls everything back when a step fails, and is run by npm run migrate from DATABASE_URL without ever printing the URL",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-2": {
+      "description": "Schema version 1 creates households, members, expenses and settlements mirroring the ADR 0005 stores, each record with its format version v, a server-owned rev, client-generated text ids and timestamps, with household foreign keys that cascade on delete",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-3": {
+      "description": "A row mapping reads records back through the shared readers: the app's v1.json and v2.json fixture records load into the tables and read back equal, and rows or timestamps the readers reject raise typed errors",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-4": {
+      "description": "Tests against a real PostgreSQL prove the upgrade from the first schema version keeps every row and a failing step rolls back, with a per-test schema and a skip-or-fail rule so CI cannot silently skip them",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2",
+        "CP3"
+      ]
+    },
+    "REQ-5": {
+      "description": "CI runs the server job with a PostgreSQL service container and SETTLE_REQUIRE_DB=1, and the README documents the layout, the runner, the local test setup and the rule that later schema changes need a step and an upgrade check",
+      "checkpoint_ids": [
+        "CP3"
+      ]
+    }
+  }
+}

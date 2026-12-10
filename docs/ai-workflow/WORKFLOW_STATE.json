@@ -10052,6 +10052,794 @@
         "evaluated_at": "2026-12-03T01:10:33Z",
         "workflow_release": "2.29.10"
       }
+    },
+    "ss-06-db-schema": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-06-db-schema",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-06-db-schema-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-06-db-schema-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-06-db-schema-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "MILESTONE_COMPLETE",
+      "plan_revision": 2,
+      "implementation_revision": 1,
+      "functional_review_round": null,
+      "base_commit": "9fb490566c92f23d22ab55f93bc349d7dcf5d4ea",
+      "reviewed_implementation_head": "52a025559042e91a1e575762d9e970b4e028c337",
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": "CP3",
+      "checkpoints": {
+        "CP1": {
+          "status": "COMPLETE",
+          "start_commit": "dccf7f66dbf0381e329bf73c3996cb87080ac05c"
+        },
+        "CP2": {
+          "status": "COMPLETE",
+          "start_commit": "f405fd8dde3e514ad1be195b32b24ba5df9b541e"
+        },
+        "CP3": {
+          "status": "COMPLETE",
+          "start_commit": "c6a2367ea41d3a8f72b74ea4a11b33c882484fc6"
+        }
+      },
+      "current_bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+        "approved_review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-06-db-schema-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "0a5acbf94b75ebe9dd3e040a5a6af5b0cc416584"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-06-db-schema-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "124f95953a41d5d81b0085cb76d33f234b1a33a7"
+          },
+          {
+            "path": "docs/milestones/ss-06-db-schema-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "8a478f76bd29d78bd8598f31f346ed8c128621b6"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-03T02:18:22Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+            "ledger": {
+              "local": {
+                "bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "bb351477bdf5d9419550114f087f69b05a7af47261dde9243b63bc911a6b662a",
+                "ledger_entry_sha256": "949210df4dcfc5c73703db1c7c1887cfbee733cdf9e52e131a847540d538ff7e",
+                "run_ref": "session:local .ai-review/ss-06-db-schema/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "d0e81f3ff5ae81ea12d2f295a5f309257b37198db4c98b4044b3cec74fae3712",
+                "ledger_entry_sha256": "ea01b7430944f140594ab200589bf04f7a9b9b39d9c353b71935dfb897352256",
+                "run_ref": "codex:20261203T021432Z-5ab181ff",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-03T02:18:22Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+        "approved_review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+        "review_content_manifest": [
+          {
+            "path": ".github/workflows/tests.yml",
+            "exists": true,
+            "mode": "100644",
+            "blob": "cf6cfa6d6ca0b0408263dd27929d061b4c170446"
+          },
+          {
+            "path": "docs/ai-workflow/registry/ss-06-db-schema-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "10c9ae4d5fe45cbfe290b68c068c10d8f4192891"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "1192a24870d034ab3afc17b154ccc2fe530b4e8b"
+          },
+          {
+            "path": "server/package-lock.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fad853bed701c50baccb909c80d8102fc02fac93"
+          },
+          {
+            "path": "server/package.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "35e9991b2e4ac2c1096e6b106d7c9c676eefbae2"
+          },
+          {
+            "path": "server/src/db/connect.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "2d07d533af944daf7a8eb294497fec2d895a4c4b"
+          },
+          {
+            "path": "server/src/db/migrate-cli.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "3fc66a70908e9af21ab4597997b4c3a212663178"
+          },
+          {
+            "path": "server/src/db/migrate-cli.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "239817ac5e8c4c66fc57143ededdb37b58291284"
+          },
+          {
+            "path": "server/src/db/migrate.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "7b8e7d30674ba8b53d33812df455c0287b5e210e"
+          },
+          {
+            "path": "server/src/db/migrate.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a40d283cf054e439493269b72f86966c6cedd292"
+          },
+          {
+            "path": "server/src/db/records.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "4e1a83cb051c92c0758f0f28f1f578fc90113174"
+          },
+          {
+            "path": "server/src/db/records.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "db7842b9203f7699b9155eec5261b2144b34f476"
+          },
+          {
+            "path": "server/src/db/schema.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f4ca6f87172055951f5db9f1f8d1101e1441a412"
+          },
+          {
+            "path": "server/src/db/testDatabase.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "54855bc8cbdccda337889caa2279db0a31ba6d85"
+          },
+          {
+            "path": "server/src/db/upgrade.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ebce7c95a3b2bfb97b56367349bbeb37b7061a04"
+          }
+        ],
+        "reviewed_content_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-03T03:17:06Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "ledger": {
+              "local": {
+                "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "3157827a19e2e70a47ede9c55a7d986ede90278df9bf1ee15c2c8d4e183e2f24",
+                "ledger_entry_sha256": "6a27eba5937347d812fb93d499db75fc47d088533872bdc28d87cd0d8c2e5484",
+                "run_ref": "session:local .ai-review/ss-06-db-schema/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "4e7d7c4eed765ce976846ce90c087f257f5ff2f01b2646c1f02c910ba2e86870",
+                "ledger_entry_sha256": "307cc1cb6a8cd0f594dba2aa1e9839bd4465ed91fc8781dadbc8197485baf523",
+                "run_ref": "codex:20261203T031257Z-0965d352",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-03T03:17:06Z",
+          "workflow_release": "2.29.10"
+        }
+      },
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-03T02:13:52Z",
+          "verdict_sha256": "bb351477bdf5d9419550114f087f69b05a7af47261dde9243b63bc911a6b662a",
+          "run_ref": "session:local .ai-review/ss-06-db-schema/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-03T02:15:46Z",
+          "verdict_sha256": "d0e81f3ff5ae81ea12d2f295a5f309257b37198db4c98b4044b3cec74fae3712",
+          "run_ref": "codex:20261203T021432Z-5ab181ff",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 2
+        },
+        "implementation": {
+          "local": 1,
+          "external": 1
+        }
+      },
+      "state_revision": 22,
+      "last_transition": "2026-12-10T01:09:45Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-03T02:11:44Z",
+        "consumed": {
+          "review_content_id": "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+          "plan_revision": 2
+        },
+        "bound": {
+          "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+          "bundle_id": "5f2eadf4afea8cdd093b5735e55540b34c67c165efe5cd040e3020ab18f66098",
+          "plan_revision": 2
+        }
+      },
+      "optional_findings": {
+        "F-9ab8ac359e14": {
+          "digest": "9ab8ac359e14b9ce8fd2d775ca7e802420ee08197572218afe0e75dd52fc368f",
+          "text": "O1 (connect.ts, date parsing): returning a `date` column's raw text as `YYYY-MM-DD` holds only under PostgreSQL's default `DateStyle` (`ISO, ...`); a server configured with `SQL` or `German` style would send `12/03/2026`, and every member and expense would then fail `…FromRow` with `StoredRecordError` (loud, not silent). Pinning `DateStyle=ISO` in the client's startup options (or formatting the columns with `to_char` in the read SQL) removes the dependency; a one-line test under `SET DateStyle = 'SQL, DMY'` would show it.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:06:10Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:13:52Z"
+            }
+          ]
+        },
+        "F-4959d6a7870d": {
+          "digest": "4959d6a7870d15822af29623c16c92136f22e5f2bdd1d1e0f3b6a1e483c73688",
+          "text": "O2 (migrate.ts, isolation): the \"second instance waits, then finds nothing to do\" argument relies on READ COMMITTED, where each statement after the lock takes a fresh snapshot. With a database default of `REPEATABLE READ` or `SERIALIZABLE`, the waiting transaction's snapshot is taken by the lock statement before it blocks, so it reads no `schema_migrations` rows, re-runs step 1 and fails on an existing table. Starting the run with `BEGIN ISOLATION LEVEL READ COMMITTED` makes the plan's guarantee independent of server settings.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:06:10Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:13:52Z"
+            }
+          ]
+        },
+        "F-6abb486c4ad7": {
+          "digest": "6abb486c4ad7368d3744c9bd8482e66d6ce86ceefa8240309315bf6cf9e0e51a",
+          "text": "O3 (records.test.ts, fixture loading): `v2.json` holds `v1.json`'s households, members and expenses with the same ids, so the two files must load into separate per-test schemas, or the second load fails on duplicate ids. The plan implies this but does not say it.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:06:10Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:13:52Z"
+            }
+          ]
+        },
+        "F-577237b70388": {
+          "digest": "577237b703885bb10224940fb03efa8899afe2f65659883057e387793e3529f8",
+          "text": "O4 (tests.yml, service wiring): the `server` job runs on the runner, not in a container, so `TEST_DATABASE_URL=...@localhost:5432` needs the service to publish `ports: ['5432:5432']`; without it, CI fails with `SETTLE_REQUIRE_DB=1` (loud, as intended).",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:06:10Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:13:52Z"
+            }
+          ]
+        },
+        "F-c2a205102d8a": {
+          "digest": "c2a205102d8ab17fe82662c8529fdfd89e8990836e04a45ddf286f08c241c3e9",
+          "text": "O5 (upgrade.test.ts): besides counts, ids and \"the columns the record reads use are unchanged\", reading every row back through the `…FromRow` functions and comparing it `toEqual` the `v2.json` record after step 2 would make the upgrade check the same assertion as the fresh-install read-back, and would be the stronger pattern for later steps to copy.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:06:10Z"
+            },
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "dcd681027b05f97cf3365a34f1f5ed8503506d7204ef9bb9cd5af0abdb934847",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T02:13:52Z"
+            }
+          ]
+        },
+        "F-f7b8f807e730": {
+          "digest": "f7b8f807e730c66270aa1b16c37ef3fb02a5624b8ecdbb74fc813955d83ef5b2",
+          "text": "O1 (`server/src/db/records.ts:146`, `householdToRow` and the other `…ToRow` functions): a string containing U+0000 is accepted by the shared readers (`isString` in `shared/src/records.ts`), but PostgreSQL rejects it. An expense receipt with `merchant: 'A\\u0000B'` fails the insert with `unsupported Unicode escape sequence` (jsonb), and a household name with the same character fails with `invalid byte sequence for encoding \"UTF8\": 0x00` (text). Both errors are raw `pg` errors, not `RecordError`; I reproduced each against PostgreSQL 17. Nothing writes through these functions in this slice, so the user sees nothing today. Once `ss-07`/`ss-08` sync records, a record holding such a string would be refused as a server error on every retry instead of as a clear rejected record. That is a write-contract decision for those slices (refuse with `RecordError` in `…ToRow`, or validate in the shared readers), not a defect in this milestone.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T03:12:31Z"
+            }
+          ]
+        },
+        "F-7f6efe7a3c86": {
+          "digest": "7f6efe7a3c86914602c50954a07115a9051494a91c770cc7acc86ad179cff213",
+          "text": "O1 — `server/src/db/migrate-cli.test.ts:39`: the connection-refused error contains no credentials, so this test passes even if `scrub` is removed. Add a regression whose error contains the full URL and both encoded and decoded password forms.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+              "verdict": "APPROVE",
+              "at": "2026-12-03T03:15:49Z"
+            }
+          ]
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "c3fb4d42276d321a3c4b4cb3cef426a0cc76d8575e771eade298002987c0213a"
+      ],
+      "implementation_review_stages": {
+        "review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-03T03:12:31Z",
+          "verdict_sha256": "3157827a19e2e70a47ede9c55a7d986ede90278df9bf1ee15c2c8d4e183e2f24",
+          "run_ref": "session:local .ai-review/ss-06-db-schema/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0ae2e3bef56e81dee30ff86688b1ccea1323cf14e9f2ea73706157d8e54c1b36",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-03T03:15:49Z",
+          "verdict_sha256": "4e7d7c4eed765ce976846ce90c087f257f5ff2f01b2646c1f02c910ba2e86870",
+          "run_ref": "codex:20261203T031257Z-0965d352",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "In server/ on the host (Node v24.14.0, npm ci first): npm run typecheck, lint, format:check, test. All exit 0; npm test: 10 files passed, 1 skipped; 88 passed, 19 skipped (107) with TEST_DATABASE_URL unset, as expected."
+            },
+            "log_digest": "f37baed7b4fa7da6b96f853c2879f7d2444c14e2781905e6935d980206a328c4",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "SETTLE_REQUIRE_DB=1 npm test with TEST_DATABASE_URL unset: exit 1; 4 test files failed with 'SETTLE_REQUIRE_DB=1 but TEST_DATABASE_URL is not set: the database tests would silently not run'; 77 other tests passed. Guard works, no tracked file mutated."
+            },
+            "log_digest": "6344288e71903620df97363d86a7d34dd847562531122231557364578538db32",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "npm run migrate with DATABASE_URL unset: stderr 'DATABASE_URL is required to migrate', exit 1. With DATABASE_URL=postgres://u:SECRET-PASSWORD-123@127.0.0.1:1/x: stderr 'could not migrate: connect ECONNREFUSED 127.0.0.1:1', exit 1, zero occurrences of SECRET-PASSWORD-123 in stdout+stderr."
+            },
+            "log_digest": "14143c74ae2b4a1f7743172ecb8de9a07f62938b6a3adc019d30aa6159dbdb21",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "Throwaway postgres:17-alpine in Docker on port 55432 (instead of 5432, to avoid a clash). TEST_DATABASE_URL=...localhost:55432/postgres SETTLE_REQUIRE_DB=1 npm test in server/: exit 0, 11 files passed, 107 tests passed, none skipped. \\dn afterwards shows only public (no t_... schema left)."
+            },
+            "log_digest": "7076bc6023b05f63df7b0d64566f35763719f4f822817adf314a52a777a77446",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "Same Docker PostgreSQL, scratch DB settle_review. Run 1: 'applied migration' (v1 'create the ledger tables') then 'migrations complete' applied 1, exit 0. \\dt shows households, members, expenses, settlements, schema_migrations; \\d expenses shows v smallint NOT NULL, rev integer NOT NULL DEFAULT 1, split jsonb NOT NULL, receipt jsonb, household_id FK ON DELETE CASCADE. Run 2: no applied line, applied 0, exit 0. After INSERT version 2: run 3 exit 1, 'the database is at migration 2 but this server knows only 1: refusing to touch it'; schema_migrations rows and tables unchanged. Container removed afterwards."
+            },
+            "log_digest": "1279524b6cfdd19075ffbe30636e06f8e76d7103219539bd393b85bd2bae8cb5",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "git diff main -- container shared app server/src/main.ts is empty (local main exists). tests.yml server job has postgres:17-alpine service with pg_isready health options (cmd, interval, timeout, retries), env TEST_DATABASE_URL and SETTLE_REQUIRE_DB: '1'. server/README.md has a '## Database' section (connect/migrate/schema files, migration runner, migrate CLI, Database tests with TEST_DATABASE_URL and SETTLE_REQUIRE_DB guard) matching flows 2-5."
+            },
+            "log_digest": "309d5416a84763204baf8b1c70ef5575aefaa8417b2d10cc5c770cc36219c5e3",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 21,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/21"
+          },
+          "state": "open",
+          "head": "cac1aa729e8c8c9b56d3f7eba7c53a56f76c4fca",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+          "observed_at": "2026-12-10T01:09:45Z",
+          "ingest_seq": 5,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-10T01:09:45Z",
+            "raw_sha256": "196e604c989660c85d48e9bbb2582b8e19b354db49599b09ecdbb84c88935a01",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "c848a9b9bbdd88cdbb19f2aa633b368405a46ed7e4de946eca54d113fb2302c4",
+            "owner_argv": [
+              "/usr/bin/gh",
+              "repo",
+              "view",
+              "RodrigoFAbreu/project-Settle",
+              "--json",
+              "isInOrganization"
+            ],
+            "owner_type": "User",
+            "owner_raw_sha256": "2e3ece538abfb76d23915a59e3bc9c91a4b582cb4eec30657aea731401a5f4b4"
+          },
+          "fact_id": "9ffc7363862a33205de468929a95d5b908b8d051e9f24c9e367928af23c6672f"
+        },
+        "pr_reported": {
+          "pr": {
+            "number": 21,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/21"
+          },
+          "state": "open",
+          "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "failure",
+            "failing": [
+              "workflow-conformance"
+            ]
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+          "observed_at": "2026-12-03T03:32:17Z",
+          "ingest_seq": 2,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+          "provenance": {
+            "source": "orchestrator_forge",
+            "fetched_by": {
+              "name": "workflow-controller",
+              "version": "1.32.0"
+            },
+            "fetched_at": "2026-12-03T03:32:17Z",
+            "raw_sha256": "158a04a7f583c4e662cc279e19f0de10716427e989511f4087cc5f53565e4aae",
+            "run_ref": "controller:20261203T033217Z-a64c559a"
+          },
+          "fact_id": "9706721fe518e14d3f0c0fe5b42b2259fb98be478a4a475b54b9afa3d064d6e5"
+        },
+        "pr_keys": {
+          "reopened_for": [
+            "[21,\"checks_failed\",\"fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85\",[\"workflow-conformance\"]]"
+          ],
+          "applied": [],
+          "ingest_seq": 5
+        }
+      },
+      "reopenings": [
+        {
+          "n": 1,
+          "at": "2026-12-03T03:32:34Z",
+          "from_phase": "AWAITING_FUNCTIONAL_REVIEW",
+          "cause": "checks_failed",
+          "pr_number": 21,
+          "pr_head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+          "fact_id": "8ffb747ad7276bf2737ecdd9de2c2e616fe66b435fc5753fe469fa5b3b347259",
+          "key": "[21,\"checks_failed\",\"fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85\",[\"workflow-conformance\"]]"
+        }
+      ],
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #21 at cac1aa729e8c8c9b56d3f7eba7c53a56f76c4fca is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+          "anchor_identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:17:06Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "646abef7142036a58afb89ba628e36a557d0bcb7e2232caac2045072ed3bcb0a",
+              "log_digest": "f37baed7b4fa7da6b96f853c2879f7d2444c14e2781905e6935d980206a328c4",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-2": {
+              "evidence_id": "bf1b63f9d2bdf58415f4edf93fae5ccd4905a6630ab9448685f575c7b9f678f9",
+              "log_digest": "6344288e71903620df97363d86a7d34dd847562531122231557364578538db32",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-3": {
+              "evidence_id": "9bb559f151758452a06b9760204efe391a0edb2bde7f30cedd21c8b1110f1f70",
+              "log_digest": "14143c74ae2b4a1f7743172ecb8de9a07f62938b6a3adc019d30aa6159dbdb21",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-4": {
+              "evidence_id": "799a5dcd08de8a1ae99b5f3d633184fbb7437a6c24380fb501b65e868c045f68",
+              "log_digest": "7076bc6023b05f63df7b0d64566f35763719f4f822817adf314a52a777a77446",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-5": {
+              "evidence_id": "131ab83e98f2b7e5ea8872148889b844506a77dede96690a26bbc045924ae3cb",
+              "log_digest": "1279524b6cfdd19075ffbe30636e06f8e76d7103219539bd393b85bd2bae8cb5",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-6": {
+              "evidence_id": "31741f276e932451757244a6c98a317c91399f13953e55ea44ef24c74ead585b",
+              "log_digest": "309d5416a84763204baf8b1c70ef5575aefaa8417b2d10cc5c770cc36219c5e3",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            }
+          },
+          "pr": {
+            "fact_id": "9ffc7363862a33205de468929a95d5b908b8d051e9f24c9e367928af23c6672f",
+            "head": "cac1aa729e8c8c9b56d3f7eba7c53a56f76c4fca",
+            "provenance": "workflow_gh",
+            "raw_sha256": "196e604c989660c85d48e9bbb2582b8e19b354db49599b09ecdbb84c88935a01"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-10T01:09:45Z",
+        "workflow_release": "2.29.22"
+      }
     }
   },
   "gate_policy_adoption": {

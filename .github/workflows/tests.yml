@@ -9,7 +9,10 @@ name: Tests
 #          tooling at the repository root, is separate.
 #   server the Node server (server/), which imports shared/ the same way:
 #          typecheck, lint, format and unit tests, run from server/. No
-#          browser, no build and no sudo.
+#          browser, no build and no sudo. A PostgreSQL service container
+#          (postgres:17-alpine) runs beside it, so the database tests run
+#          for real; SETTLE_REQUIRE_DB=1 makes a missing database fail the
+#          job instead of skipping those tests.
 #   image  the container images (container/ and container/server/), built as
 #          the release builds them but from this commit's own app build instead
 #          of a published ZIP, on a native ARM64 runner, then smoke-tested under
@@ -111,6 +114,22 @@ jobs:
     defaults:
       run:
         working-directory: server
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: settle-ci-only
+          POSTGRES_DB: settle_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:settle-ci-only@localhost:5432/settle_test
+      SETTLE_REQUIRE_DB: '1'
     steps:
       - uses: actions/checkout@v7
         with:

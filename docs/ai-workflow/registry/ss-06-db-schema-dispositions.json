@@ -1,0 +1,29 @@
+{
+  "dispositions": {
+    "F-4959d6a7870d": {
+      "disposition": "fixed"
+    },
+    "F-577237b70388": {
+      "disposition": "fixed"
+    },
+    "F-6abb486c4ad7": {
+      "disposition": "fixed"
+    },
+    "F-7f6efe7a3c86": {
+      "disposition": "follow-up",
+      "link": "https://github.com/RodrigoFAbreu/project-Settle/blob/main/docs/items/ss-14-deploy-homelab.md"
+    },
+    "F-9ab8ac359e14": {
+      "disposition": "fixed"
+    },
+    "F-c2a205102d8a": {
+      "disposition": "fixed"
+    },
+    "F-f7b8f807e730": {
+      "disposition": "follow-up",
+      "link": "https://github.com/RodrigoFAbreu/project-Settle/blob/main/docs/items/ss-08-api-write-households.md"
+    }
+  },
+  "schema_version": 1,
+  "work_item_id": "ss-06-db-schema"
+}

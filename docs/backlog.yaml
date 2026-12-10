@@ -74,7 +74,7 @@ items:
     detail: docs/items/ss-05-server-image.md
   - id: ss-06-db-schema
     title: "Add the PostgreSQL schema and migration runner"
-    status: next
+    status: done
     order: 14
     depends_on: [ss-04-server-skeleton]
     size: 3
