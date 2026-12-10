@@ -37,6 +37,32 @@ function canonical(table: string, field: string, value: string): string {
   return value
 }
 
+/** Whether any string in `value` (a key or a value) holds U+0000. */
+function hasNul(value: unknown): boolean {
+  if (typeof value === 'string') return value.includes('\u0000')
+  if (Array.isArray(value)) return value.some(hasNul)
+  if (typeof value === 'object' && value !== null) {
+    return Object.entries(value).some(([k, v]) => hasNul(k) || hasNul(v))
+  }
+  return false
+}
+
+/**
+ * PostgreSQL text and jsonb cannot hold U+0000, and the shared readers accept
+ * it, so a record that carries one is refused here rather than as a driver
+ * error (`ss-06`'s follow-up).
+ */
+function noNul(table: string, record: unknown): void {
+  if (hasNul(record)) {
+    throw new RecordError(`a ${table} record holds a U+0000 character`)
+  }
+}
+
+/** An id as the app makes them: 1 to 64 characters of `A-Za-z0-9_-`. */
+export function isValidId(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
+}
+
 /** `null` in a column is an absent field in the record, never `''`. */
 function present(row: Row): Row {
   const out: Row = {}
@@ -86,6 +112,7 @@ export const HOUSEHOLD_SELECT = `SELECT id, v, rev, name, created_at, updated_at
   archived_at FROM households WHERE id = $1`
 
 export function householdToRow(record: Household, rev: number): unknown[] {
+  noNul('households', record)
   return [
     record.id,
     record.v,
@@ -129,6 +156,7 @@ export const MEMBER_SELECT = `SELECT id, v, rev, household_id, name, position,
   joined_on, left_on FROM members WHERE id = $1`
 
 export function memberToRow(record: Member, rev: number): unknown[] {
+  noNul('members', record)
   return [
     record.id,
     record.v,
@@ -167,6 +195,7 @@ export const EXPENSE_SELECT = `SELECT id, v, rev, household_id, description,
   FROM expenses WHERE id = $1`
 
 export function expenseToRow(record: Expense, rev: number): unknown[] {
+  noNul('expenses', record)
   return [
     record.id,
     record.v,
@@ -218,6 +247,7 @@ export const SETTLEMENT_SELECT = `SELECT id, v, rev, household_id, from_id,
   FROM settlements WHERE id = $1`
 
 export function settlementToRow(record: Settlement, rev: number): unknown[] {
+  noNul('settlements', record)
   return [
     record.id,
     record.v,

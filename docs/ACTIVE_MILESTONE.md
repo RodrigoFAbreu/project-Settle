@@ -1,6 +1,26 @@
 # Active Milestone
 
-## Last completed: ss-07-api-read — Serve the ledger's read endpoints
+## In progress: ss-08-api-write-households — Add write endpoints for households and members
+
+M5.5 slice 8. The `PUT` and `DELETE` writes for households and members (ADR
+0007, decisions 5 to 7): one transaction that locks the household row, checks
+the `rev` and the repository's contract, and writes (CP1), then the routes with
+`If-Match` / `If-None-Match: *` (CP2). Plan: `docs/milestones/ss-08-api-write-households-PLAN.md`.
+
+- **CP1 (complete):** `server/src/db/writes.ts` (`createHousehold`,
+  `replaceHousehold`, `addMember`, `replaceMember`, `deleteMember`, each a
+  result union with a stable code) with `writes.test.ts` (29 tests against
+  PostgreSQL, including the concurrent create, add and replace cases and the
+  `FOR SHARE` wait), and `records.ts` now refuses U+0000 in the four `...ToRow`
+  functions and has `isValidId`. From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass (194 tests, with `TEST_DATABASE_URL`).
+  Two deliberate breaks, each reverted: dropping `FOR UPDATE` from the
+  household lock fails the concurrent-add and the lock test; comparing no
+  `rev` in `replaceHousehold` fails the stale-write tests.
+- **CP2 (next):** the body reader, `sendProblem` extras, `apiWrites.ts` and the
+  server wiring.
+
+## Previously completed: ss-07-api-read — Serve the ledger's read endpoints
 
 M5.5 slice 7. The `/api/v1` reads (households, members, expenses with the
 receipt-key filter, settlements), built on the shared readers: queries in
