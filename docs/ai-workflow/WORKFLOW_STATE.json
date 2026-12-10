@@ -11813,7 +11813,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-08-api-write-households-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-08-api-write-households-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "APPLYING_REVIEW_FEEDBACK",
       "plan_revision": 1,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -11953,12 +11953,12 @@
           "external": 1
         },
         "implementation": {
-          "local": 0,
-          "external": 0
+          "local": 1,
+          "external": 1
         }
       },
-      "state_revision": 14,
-      "last_transition": "2026-12-10T08:30:39Z",
+      "state_revision": 16,
+      "last_transition": "2026-12-10T08:38:54Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -12079,7 +12079,48 @@
               "at": "2026-12-10T08:11:54Z"
             }
           ]
+        },
+        "F-fc5e50b56e97": {
+          "digest": "fc5e50b56e9787dce92f2c130f0f387e1979bae015c150468eb23bb73e4bd96f",
+          "text": "**O1: a household create whose member `position` is past PostgreSQL's `integer` range answers 500, not 422.** `readMember` accepts any safe integer, `createHousehold` (`server/src/db/writes.ts:184-186`) inserts it into `members.position` (an SQL `integer`), and the driver's 22003 is rethrown as `internal`. The transaction rolls back, so nothing is written, and the app never sends such a position. The plan-stage reviewer raised this too (as a missing test), and it is still open. It could be fixed with a range check (0 to 2^31-1) before the insert, giving `invalid_record`, plus a test. A replace cannot reach it because `position` must equal the stored value.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "70d6dc1d6e36f10f5d75cc9d223d7d0e1addfd54ef4074241ec4bc46c99b662c",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T08:35:11Z"
+            }
+          ]
+        },
+        "F-49642ad52e84": {
+          "digest": "49642ad52e846eed5c32be27fd0f3e3db6e8b475d0ddfe2603d5c369ddcdf26d",
+          "text": "**O2: on a member create, `already_exists` wins over `id_mismatch`.** `addMember` (`writes.ts:257-267`) answers a member id that already exists before it compares the body's `id`/`householdId` with the URL. `REVIEW_REQUEST.md` already lists this as a known limitation. It does no harm: nothing is written, and `current` is the stored record, so a client comparing `current.record` with its body sees a difference and does not count the request as done. I'm noting it only so the order is a deliberate choice.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "70d6dc1d6e36f10f5d75cc9d223d7d0e1addfd54ef4074241ec4bc46c99b662c",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T08:35:11Z"
+            }
+          ]
         }
+      },
+      "implementation_review_stages": {
+        "review_content_id": "70d6dc1d6e36f10f5d75cc9d223d7d0e1addfd54ef4074241ec4bc46c99b662c",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "44a6a8648a18dcfe3d7eb964ebaf9eb57a35e44c00f0e9689c26e12bae27cd31",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-10T08:35:11Z",
+          "verdict_sha256": "3402378bb12c677d76a1dd6b9e4d299fe42a0d0266db61aee63f5ebd6ba8e998",
+          "run_ref": "session:local .ai-review/ss-08-api-write-households/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": null
       }
     }
   },
