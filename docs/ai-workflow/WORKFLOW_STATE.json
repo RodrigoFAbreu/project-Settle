@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": "ss-06-db-schema",
+  "active_work_item_id": null,
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -10062,7 +10062,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-06-db-schema-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-06-db-schema-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_FUNCTIONAL_REVIEW",
+      "phase": "MILESTONE_COMPLETE",
       "plan_revision": 2,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -10371,8 +10371,8 @@
           "external": 1
         }
       },
-      "state_revision": 20,
-      "last_transition": "2026-12-03T03:17:06Z",
+      "state_revision": 22,
+      "last_transition": "2026-12-10T01:09:45Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -10555,6 +10555,290 @@
           "run_ref": "codex:20261203T031257Z-0965d352",
           "reviewer_model": "openai/gpt-6.1-sol"
         }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "In server/ on the host (Node v24.14.0, npm ci first): npm run typecheck, lint, format:check, test. All exit 0; npm test: 10 files passed, 1 skipped; 88 passed, 19 skipped (107) with TEST_DATABASE_URL unset, as expected."
+            },
+            "log_digest": "f37baed7b4fa7da6b96f853c2879f7d2444c14e2781905e6935d980206a328c4",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "SETTLE_REQUIRE_DB=1 npm test with TEST_DATABASE_URL unset: exit 1; 4 test files failed with 'SETTLE_REQUIRE_DB=1 but TEST_DATABASE_URL is not set: the database tests would silently not run'; 77 other tests passed. Guard works, no tracked file mutated."
+            },
+            "log_digest": "6344288e71903620df97363d86a7d34dd847562531122231557364578538db32",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "npm run migrate with DATABASE_URL unset: stderr 'DATABASE_URL is required to migrate', exit 1. With DATABASE_URL=postgres://u:SECRET-PASSWORD-123@127.0.0.1:1/x: stderr 'could not migrate: connect ECONNREFUSED 127.0.0.1:1', exit 1, zero occurrences of SECRET-PASSWORD-123 in stdout+stderr."
+            },
+            "log_digest": "14143c74ae2b4a1f7743172ecb8de9a07f62938b6a3adc019d30aa6159dbdb21",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "Throwaway postgres:17-alpine in Docker on port 55432 (instead of 5432, to avoid a clash). TEST_DATABASE_URL=...localhost:55432/postgres SETTLE_REQUIRE_DB=1 npm test in server/: exit 0, 11 files passed, 107 tests passed, none skipped. \\dn afterwards shows only public (no t_... schema left)."
+            },
+            "log_digest": "7076bc6023b05f63df7b0d64566f35763719f4f822817adf314a52a777a77446",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "Same Docker PostgreSQL, scratch DB settle_review. Run 1: 'applied migration' (v1 'create the ledger tables') then 'migrations complete' applied 1, exit 0. \\dt shows households, members, expenses, settlements, schema_migrations; \\d expenses shows v smallint NOT NULL, rev integer NOT NULL DEFAULT 1, split jsonb NOT NULL, receipt jsonb, household_id FK ON DELETE CASCADE. Run 2: no applied line, applied 0, exit 0. After INSERT version 2: run 3 exit 1, 'the database is at migration 2 but this server knows only 1: refusing to touch it'; schema_migrations rows and tables unchanged. Container removed afterwards."
+            },
+            "log_digest": "1279524b6cfdd19075ffbe30636e06f8e76d7103219539bd393b85bd2bae8cb5",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+            "ran_at": "2026-12-03T03:20:23Z",
+            "summary": {
+              "checklist_blob": "4651090e6212aaaa6117741c3ba23439f3bfb3a1",
+              "text": "git diff main -- container shared app server/src/main.ts is empty (local main exists). tests.yml server job has postgres:17-alpine service with pg_isready health options (cmd, interval, timeout, retries), env TEST_DATABASE_URL and SETTLE_REQUIRE_DB: '1'. server/README.md has a '## Database' section (connect/migrate/schema files, migration runner, migrate CLI, Database tests with TEST_DATABASE_URL and SETTLE_REQUIRE_DB guard) matching flows 2-5."
+            },
+            "log_digest": "309d5416a84763204baf8b1c70ef5575aefaa8417b2d10cc5c770cc36219c5e3",
+            "run_ref": "manual:host-rerun-2026-12-03",
+            "reporter": "settle host-rerun worker",
+            "identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:20:23Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 21,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/21"
+          },
+          "state": "open",
+          "head": "cac1aa729e8c8c9b56d3f7eba7c53a56f76c4fca",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+          "observed_at": "2026-12-10T01:09:45Z",
+          "ingest_seq": 5,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-10T01:09:45Z",
+            "raw_sha256": "196e604c989660c85d48e9bbb2582b8e19b354db49599b09ecdbb84c88935a01",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "c848a9b9bbdd88cdbb19f2aa633b368405a46ed7e4de946eca54d113fb2302c4",
+            "owner_argv": [
+              "/usr/bin/gh",
+              "repo",
+              "view",
+              "RodrigoFAbreu/project-Settle",
+              "--json",
+              "isInOrganization"
+            ],
+            "owner_type": "User",
+            "owner_raw_sha256": "2e3ece538abfb76d23915a59e3bc9c91a4b582cb4eec30657aea731401a5f4b4"
+          },
+          "fact_id": "9ffc7363862a33205de468929a95d5b908b8d051e9f24c9e367928af23c6672f"
+        },
+        "pr_reported": {
+          "pr": {
+            "number": 21,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/21"
+          },
+          "state": "open",
+          "head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "failure",
+            "failing": [
+              "workflow-conformance"
+            ]
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+          "observed_at": "2026-12-03T03:32:17Z",
+          "ingest_seq": 2,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+          "provenance": {
+            "source": "orchestrator_forge",
+            "fetched_by": {
+              "name": "workflow-controller",
+              "version": "1.32.0"
+            },
+            "fetched_at": "2026-12-03T03:32:17Z",
+            "raw_sha256": "158a04a7f583c4e662cc279e19f0de10716427e989511f4087cc5f53565e4aae",
+            "run_ref": "controller:20261203T033217Z-a64c559a"
+          },
+          "fact_id": "9706721fe518e14d3f0c0fe5b42b2259fb98be478a4a475b54b9afa3d064d6e5"
+        },
+        "pr_keys": {
+          "reopened_for": [
+            "[21,\"checks_failed\",\"fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85\",[\"workflow-conformance\"]]"
+          ],
+          "applied": [],
+          "ingest_seq": 5
+        }
+      },
+      "reopenings": [
+        {
+          "n": 1,
+          "at": "2026-12-03T03:32:34Z",
+          "from_phase": "AWAITING_FUNCTIONAL_REVIEW",
+          "cause": "checks_failed",
+          "pr_number": 21,
+          "pr_head": "fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85",
+          "fact_id": "8ffb747ad7276bf2737ecdd9de2c2e616fe66b435fc5753fe469fa5b3b347259",
+          "key": "[21,\"checks_failed\",\"fb2376a6e9b9f6a7b20dadf542a2c20afe7c7c85\",[\"workflow-conformance\"]]"
+        }
+      ],
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #21 at cac1aa729e8c8c9b56d3f7eba7c53a56f76c4fca is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "52a025559042e91a1e575762d9e970b4e028c337",
+          "anchor_identity": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "00341047fe83f5f8f2365690021472eea55c4955c00b7f998a164359f83f490f",
+            "recorded_at": "2026-12-03T03:17:06Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "646abef7142036a58afb89ba628e36a557d0bcb7e2232caac2045072ed3bcb0a",
+              "log_digest": "f37baed7b4fa7da6b96f853c2879f7d2444c14e2781905e6935d980206a328c4",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-2": {
+              "evidence_id": "bf1b63f9d2bdf58415f4edf93fae5ccd4905a6630ab9448685f575c7b9f678f9",
+              "log_digest": "6344288e71903620df97363d86a7d34dd847562531122231557364578538db32",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-3": {
+              "evidence_id": "9bb559f151758452a06b9760204efe391a0edb2bde7f30cedd21c8b1110f1f70",
+              "log_digest": "14143c74ae2b4a1f7743172ecb8de9a07f62938b6a3adc019d30aa6159dbdb21",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-4": {
+              "evidence_id": "799a5dcd08de8a1ae99b5f3d633184fbb7437a6c24380fb501b65e868c045f68",
+              "log_digest": "7076bc6023b05f63df7b0d64566f35763719f4f822817adf314a52a777a77446",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-5": {
+              "evidence_id": "131ab83e98f2b7e5ea8872148889b844506a77dede96690a26bbc045924ae3cb",
+              "log_digest": "1279524b6cfdd19075ffbe30636e06f8e76d7103219539bd393b85bd2bae8cb5",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            },
+            "flow-6": {
+              "evidence_id": "31741f276e932451757244a6c98a317c91399f13953e55ea44ef24c74ead585b",
+              "log_digest": "309d5416a84763204baf8b1c70ef5575aefaa8417b2d10cc5c770cc36219c5e3",
+              "run_ref": "manual:host-rerun-2026-12-03"
+            }
+          },
+          "pr": {
+            "fact_id": "9ffc7363862a33205de468929a95d5b908b8d051e9f24c9e367928af23c6672f",
+            "head": "cac1aa729e8c8c9b56d3f7eba7c53a56f76c4fca",
+            "provenance": "workflow_gh",
+            "raw_sha256": "196e604c989660c85d48e9bbb2582b8e19b354db49599b09ecdbb84c88935a01"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-10T01:09:45Z",
+        "workflow_release": "2.29.22"
       }
     }
   },

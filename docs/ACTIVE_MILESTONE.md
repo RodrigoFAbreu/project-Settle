@@ -1,6 +1,22 @@
 # Active Milestone
 
-## Last completed: ss-05-server-image — Publish the Settle server image
+## Last completed: ss-06-db-schema — Add the PostgreSQL schema and migration runner
+
+M5.5 slice 6. The server's schema version 1 (households, members, expenses,
+settlements, each with `v` and a server-owned `rev`), a migration runner
+(`server/src/db/migrate.ts`: one transaction, advisory lock, newer-database
+refusal), `npm run migrate`, the row mapping (`records.ts`) and a
+`postgres:17-alpine` service in the `server` CI job. `pg` is the server's first
+runtime dependency. Three checkpoints. Accepted on 2026-12-10, by policy.
+
+- **Verification:** six functional flows passed; PR #21 checks are green. The CI
+  service container is first exercised by the pull request's `Server (checks)` job.
+- **Optional findings:** seven. Five fixed, two follow-ups (a credential-scrub
+  regression test for `ss-14`; NUL characters in strings for `ss-08`). See
+  `docs/milestones/completed/ss-06-db-schema-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-06-db-schema-PLAN.md`.
+
+## Previously completed: ss-05-server-image — Publish the Settle server image
 
 M5.5 slice 5. The Node server serves the built site when `SITE_DIR` is set
 (`server/src/site.ts`, routing in `handler.ts`, start-up check in `server.ts`),
@@ -101,52 +117,13 @@ No app code changes. Accepted on 2026-11-22.
   it). See `docs/milestones/completed/lidl-layout-fixture-findings.md`.
 - **Plan:** archived at `docs/milestones/completed/lidl-layout-fixture-PLAN.md`.
 
-## In progress: ss-06-db-schema — Add the PostgreSQL schema and migration runner
-
-M5.5 slice 6. Three checkpoints (plan: `docs/milestones/ss-06-db-schema-PLAN.md`).
-
-- **CP1 (complete):** the migration runner (`server/src/db/migrate.ts`: one
-  transaction, advisory lock, newer-database refusal), the typed `pg` client
-  (`connect.ts`), `npm run migrate` (`migrate-cli.ts`, never prints the URL) and
-  the per-test schema helper (`testDatabase.ts`). `pg` is the server's first
-  runtime dependency. From `server/`, `typecheck`, `lint`, `format:check` and
-  `npm test` pass against PostgreSQL 17 (94 tests; 8 pass and 9 are skipped
-  without `TEST_DATABASE_URL`).
-- **CP2 (complete):** schema version 1 (`server/src/db/schema.ts`: households,
-  members, expenses, settlements, each with `v` and a server-owned `rev`; the
-  household is the only foreign key, `ON DELETE CASCADE`), `STEPS = [schemaV1]`,
-  and the row mapping (`records.ts`: `…ToRow`/`…FromRow` through the shared
-  readers, `RecordError`, `StoredRecordError`). `connect.ts` now parses `jsonb`.
-  `v1.json` and `v2.json` read back equal; `upgrade.test.ts` is the upgrade
-  check (a successful step 2, and a failed one rolled back in full). Both
-  deliberate breaks (`split` as `text`, no cascade on `settlements`) fail the
-  intended tests. The `migrate` script, missing from CP1's `package.json`, is
-  added. From `server/`, the four checks pass against PostgreSQL 17 (105 tests).
-- **CP3 (complete):** the `server` job in `.github/workflows/tests.yml` gains a
-  `postgres:17-alpine` service with `TEST_DATABASE_URL` and
-  `SETTLE_REQUIRE_DB: '1'`; `server/README.md` documents the layout, the
-  `rev`/`v` split, the runner's contract, `npm run migrate`, running the
-  database tests, and the rule that a schema change is a new step with an
-  upgrade check. The workflow file parses as YAML; `tests.yml` classifies
-  `protected` and `ci.yml` `excluded`. Locally, `SETTLE_REQUIRE_DB=1` without
-  `TEST_DATABASE_URL` fails `npm test`, and without it the database tests are
-  skipped. The service container itself is first exercised by the pull
-  request's `Server (checks)` job; no PostgreSQL ran in this checkpoint.
-- **Self-review (complete):** three of the plan reviewers' optional findings
-  fixed. `connect` pins `DateStyle` to ISO (a server or URL asking for SQL
-  style no longer breaks every date and timestamp read), `migrate` begins
-  `ISOLATION LEVEL READ COMMITTED` (two runs under a `repeatable read` default
-  no longer fail the waiting one), and `upgrade.test.ts` reads every row back
-  through the mapping after step 2. Each new test fails without its fix. From
-  `server/`, the four checks pass against PostgreSQL 17.
-
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-06-db-schema` (add the
-PostgreSQL schema and migration runner). M5.5 is cut into slices (`ss-01` to
-`ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them in order, each
-is one milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops
-work, not a Controller item.
+`/milestone-plan` takes the next backlog item: `ss-07-api-read` (serve the
+ledger's read endpoints). M5.5 is cut into slices (`ss-01` to `ss-14`,
+`docs/items/milestone-5-5.md`); the Controller takes them in order, each is one
+milestone and one squash PR. `ss-14-deploy-homelab` is homelab-gitops work, not
+a Controller item.
 
 ## Before that: M5 — Balances and settling up
 
@@ -233,8 +210,8 @@ None.
 
 ## Active plan
 
-None. The last plan, `ss-05-server-image`'s, is archived at
-`docs/milestones/completed/ss-05-server-image-PLAN.md`.
+None. The last plan, `ss-06-db-schema`'s, is archived at
+`docs/milestones/completed/ss-06-db-schema-PLAN.md`.
 
 ## Functional review checklist
 
