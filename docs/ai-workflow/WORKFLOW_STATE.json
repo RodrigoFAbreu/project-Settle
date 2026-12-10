@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": null,
+  "active_work_item_id": "ss-08-api-write-households",
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -11802,6 +11802,275 @@
         },
         "evaluated_at": "2026-12-10T05:39:09Z",
         "workflow_release": "2.29.22"
+      }
+    },
+    "ss-08-api-write-households": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-08-api-write-households",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-08-api-write-households-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-08-api-write-households-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-08-api-write-households-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "IMPLEMENTING",
+      "plan_revision": 1,
+      "implementation_revision": null,
+      "functional_review_round": null,
+      "base_commit": "5a2cee10be61ca5d59b7da5d0dfa861018a488f3",
+      "reviewed_implementation_head": null,
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": null,
+      "checkpoints": {},
+      "current_bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+        "approved_review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-08-api-write-households-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "603998a9bb5fd326a4533ebc587f6e75b19a2b1d"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-08-api-write-households-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9b2fa4f0fbc82479bba8f370173017d5652d6a5c"
+          },
+          {
+            "path": "docs/milestones/ss-08-api-write-households-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f3488bdf8ed59e76776b1e3ab1010f2e9d3c4e91"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-10T08:14:17Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+            "ledger": {
+              "local": {
+                "bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "fb3117e034fb3c480e448db51c4e6a920c56025b74332e148fe21a378a2e3f8b",
+                "ledger_entry_sha256": "87fc5e1df8eb68e54e0cc3680e28f2dad215bc774e7dcde4e2a87b58af3071b0",
+                "run_ref": "session:local /home/rodrigo/Workspace/project-Settle/.ai-review/ss-08-api-write-households/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "2e65f9d16a837383c82cb332979c0a882ef4b0e658ef17e85a27eb35e4bdf864",
+                "ledger_entry_sha256": "9fed21db009fba350563508ca76a001347bf8a5342b854661b6a8a82d53a7244",
+                "run_ref": "codex:20261210T080935Z-692da042",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-10T08:14:17Z",
+          "workflow_release": "2.29.22"
+        }
+      },
+      "technical_approval": null,
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-10T08:09:12Z",
+          "verdict_sha256": "fb3117e034fb3c480e448db51c4e6a920c56025b74332e148fe21a378a2e3f8b",
+          "run_ref": "session:local /home/rodrigo/Workspace/project-Settle/.ai-review/ss-08-api-write-households/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-10T08:11:54Z",
+          "verdict_sha256": "2e65f9d16a837383c82cb332979c0a882ef4b0e658ef17e85a27eb35e4bdf864",
+          "run_ref": "codex:20261210T080935Z-692da042",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 1
+        },
+        "implementation": {
+          "local": 0,
+          "external": 0
+        }
+      },
+      "state_revision": 9,
+      "last_transition": "2026-12-10T08:14:17Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-10T08:07:09Z",
+        "consumed": {
+          "review_content_id": "3f8ad3060b71d6807fa135bf2ace28e04e4a743cf940354426662fbc5da8c3a3",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+          "plan_revision": 1
+        },
+        "bound": {
+          "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+          "bundle_id": "5a62c29917b5a81fe8b7accef99d267dae14dfebcb457be709091f3ff8ff1f72",
+          "plan_revision": 1
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "3f8ad3060b71d6807fa135bf2ace28e04e4a743cf940354426662fbc5da8c3a3"
+      ],
+      "optional_findings": {
+        "F-8e6538682292": {
+          "digest": "8e653868229269950e08f79bd2577f4b04a874f9cf634215f187ddfaafb61436",
+          "text": "**O-1: member writes under a household row that exists but does not read.**\n  The repository's `renameMember`, `setMemberLeft` and `deleteMember` never\n  read the household record (only `addMember` and `createHousehold`'s callers\n  do), so they succeed in a household whose own record is unreadable. The plan\n  locks the row first but does not say whether a member replace or delete then\n  requires the household to read. State that member replace and delete only\n  lock the row (any existing row, readable or not), as the repository does, so\n  the implementation does not add a 404 the browser store does not have.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3f8ad3060b71d6807fa135bf2ace28e04e4a743cf940354426662fbc5da8c3a3",
+              "verdict": "REVISE",
+              "at": "2026-12-10T08:05:46Z"
+            }
+          ]
+        },
+        "F-9bf6aaebed16": {
+          "digest": "9bf6aaebed166b521e32ab875414c09b794ed839152fff7313f7b7d9f0694d6a",
+          "text": "**O-2: the `FOR UPDATE` deliberate break on `addMember` is timing-dependent.**\n  Ten concurrent adds on a pool of several connections will very likely repeat\n  a position without the lock, but nothing forces the interleaving. A\n  deterministic companion test, like the `FOR SHARE` one (a second connection\n  holds the household row `FOR UPDATE`, an `addMember` started meanwhile is\n  still pending after 200 ms), would make that break fail every time.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3f8ad3060b71d6807fa135bf2ace28e04e4a743cf940354426662fbc5da8c3a3",
+              "verdict": "REVISE",
+              "at": "2026-12-10T08:05:46Z"
+            }
+          ]
+        },
+        "F-afed59b52e06": {
+          "digest": "afed59b52e0657407215795280e0c404d1accacd3566c3729ad2bfbb9fb3031e",
+          "text": "**O-3: the place of the URL `invalid_id` check in the validation order is\n  not stated.** \"Every id (URL and body) must be ... 422 `invalid_id`, in the\n  URL as well\" does not say whether a bad URL id is checked with the path\n  (before 400/428) or with the body. Saying \"with the path, before the\n  preconditions\" keeps the codes stable for `ss-10`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "3f8ad3060b71d6807fa135bf2ace28e04e4a743cf940354426662fbc5da8c3a3",
+              "verdict": "REVISE",
+              "at": "2026-12-10T08:05:46Z"
+            }
+          ]
+        },
+        "F-1296f8664359": {
+          "digest": "1296f8664359e05b67bc40d5415a8b7f9491ec3f3286ce47ed768e779f8bda89",
+          "text": "**O-4: CP2's `api.test.ts` amendment needs the write routes in that file's\n  harness.** `api.test.ts` builds its handler from\n  `[healthRoute(...), ...apiRoutes(pool)]` only (line 48). As written, the\n  existing 405 test keeps passing unchanged, and an expectation of\n  `Allow: GET, PUT` on `/households/{id}` cannot pass. With `writeRoutes`\n  registered, a `PUT` on that path is a real route, not a 405, so the loop must\n  drop it there. The implementer should add `writeRoutes(pool)` to that\n  harness, as `server.ts` does, or leave the test as a read-only-harness test.\n  The production `Allow` is already covered by `apiWrites.test.ts`'s\n  other-paths 405 test.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T08:09:12Z"
+            }
+          ]
+        },
+        "F-01b4552f0e00": {
+          "digest": "01b4552f0e00fd3345057e7919be80f6664b8ee6113f16e40fd5ba3aa6941330",
+          "text": "**O-5: id equality on the two create bodies is implied, not stated.** \"What a\n  replace may change\" gives `id_mismatch` for the replace bodies. For the\n  creates, the plan states only that a member's `householdId` inside the\n  household create must match. It should also say that the household create's\n  `household.id`, and the member create's `id` and `householdId`, must equal the\n  URL's (422 `id_mismatch`). The plan says the member-create body \"may omit\"\n  `v`, but `readMember` requires `v === RECORD_VERSION`. The server should\n  therefore set `v` and a placeholder `position` before running the shared\n  reader, as `addMember` does with `{ ...member, v: RECORD_VERSION, position }`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T08:09:12Z"
+            }
+          ]
+        },
+        "F-d2fdb65ef69f": {
+          "digest": "d2fdb65ef69f1a04e9e4a4f1bda286b2c666c44aa3f76f76511b4275fb195aab",
+          "text": "**O1 — Include the read-test harness in CP2’s routing adjustment.** The plan expects `Allow: GET, PUT` in `api.test.ts`, but its server currently registers only `apiRoutes(pool)` (`server/src/api.test.ts:48`). Register `writeRoutes(pool)` there too, and exclude the newly supported household PUT from the methods still expected to return 405.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T08:11:54Z"
+            }
+          ]
+        },
+        "F-0d5265247edc": {
+          "digest": "0d5265247edca26e4ab2de1a768e0fa7f922f84e434db93986f2d753de9dafb8",
+          "text": "**O2 — Reconcile the documented error for changing `v`.** The plan promises `immutable_field` for a changed `v`, but specifies shared-reader validation first. Both readers immediately reject an unsupported `v`, producing `invalid_record` before the immutable-field check. Align the documentation and planned assertions with one validation order; both outcomes safely refuse the write.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T08:11:54Z"
+            }
+          ]
+        }
       }
     }
   },
