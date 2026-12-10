@@ -51,6 +51,12 @@ export function sendJson(
   res.end(text)
 }
 
+/** The members a write's problem may add: the stored record, and a reason. */
+export interface ProblemExtras {
+  readonly current?: unknown
+  readonly reason?: string
+}
+
 /**
  * Every error under `/api/v1` is `application/problem+json` with a stable
  * `code` and no text that quotes input (ADR 0007, decision 5).
@@ -60,8 +66,14 @@ export function sendProblem(
   status: number,
   code: string,
   headers: Record<string, string> = {},
+  extra: ProblemExtras = {},
 ): void {
-  const text = JSON.stringify({ type: 'about:blank', status, code })
+  const body: Record<string, unknown> = { type: 'about:blank', status, code }
+  // The extras follow the fixed members and cannot replace them.
+  for (const [key, value] of Object.entries(extra)) {
+    if (!(key in body) && value !== undefined) body[key] = value
+  }
+  const text = JSON.stringify(body)
   res.writeHead(status, {
     'Content-Type': 'application/problem+json',
     'Content-Length': Buffer.byteLength(text),

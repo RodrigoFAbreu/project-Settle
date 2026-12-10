@@ -17,8 +17,16 @@ the `rev` and the repository's contract, and writes (CP1), then the routes with
   Two deliberate breaks, each reverted: dropping `FOR UPDATE` from the
   household lock fails the concurrent-add and the lock test; comparing no
   `rev` in `replaceHousehold` fails the stale-write tests.
-- **CP2 (next):** the body reader, `sendProblem` extras, `apiWrites.ts` and the
-  server wiring.
+- **CP2 (complete):** `server/src/body.ts` (`readJsonBody`: 415, 413 past
+  64 KiB with the connection closed, 400, nothing quoted), `sendProblem` extras
+  (`current`, `reason`, never over `code` or `status`), `server/src/apiWrites.ts`
+  (`households.put`, `members.put`, `members.delete`, with the precondition
+  parsing and the status mapping) registered in `server.ts` after the reads, and
+  "The write API" in `server/README.md`. From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass (234 tests, with `TEST_DATABASE_URL`);
+  `git diff main -- app shared` is empty. Two deliberate breaks, each reverted:
+  no 428 fails the precondition test, and writing `current` from the sent body
+  fails four tests (stale write, repeats, races, already-exists).
 
 ## Previously completed: ss-07-api-read — Serve the ledger's read endpoints
 
