@@ -11813,7 +11813,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-08-api-write-households-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-08-api-write-households-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "AWAITING_FUNCTIONAL_REVIEW",
       "plan_revision": 1,
       "implementation_revision": 3,
       "functional_review_round": null,
@@ -11922,7 +11922,168 @@
           "workflow_release": "2.29.22"
         }
       },
-      "technical_approval": null,
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "de3702578e180802e575ea9896598f51a4bd4dd7b737c3ee34189e61c4feee42",
+        "approved_review_content_id": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-08-api-write-households-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fd435e1eb77c97701569514931554135cbf6a74b"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "122a48cd6c5cac1987a40005dedfc22352b1e4e4"
+          },
+          {
+            "path": "server/src/api.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "e43590593c5ad57e817661abc9ec26937201851c"
+          },
+          {
+            "path": "server/src/apiWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "66f288ffb164aa88bc298c6e2497856899e65d37"
+          },
+          {
+            "path": "server/src/apiWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "680f1ee1b53a782419429de8d8ee07c9f7dbf5fc"
+          },
+          {
+            "path": "server/src/body.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "321b10e92ccae47e6d48b57c28af335f855122d6"
+          },
+          {
+            "path": "server/src/body.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "d56bba0fa3a193a342f48d64f45fd4af90631b1d"
+          },
+          {
+            "path": "server/src/db/records.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "246e4a9bc742f527d022400d041692212de67756"
+          },
+          {
+            "path": "server/src/db/records.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "dcc210567e906162d1cdaab9b6c6223bba960822"
+          },
+          {
+            "path": "server/src/db/writes.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "88b5ce0ae284ebd02bf047f5ec97c1b5587fdeca"
+          },
+          {
+            "path": "server/src/db/writes.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "61ff029b192f9135de2d88472a8034277f6faa40"
+          },
+          {
+            "path": "server/src/handler.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9ce8d1618bf288183e8cc87042f753d8d9fe1800"
+          },
+          {
+            "path": "server/src/handler.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "b90f84d13232938acde04d6d80d2f80eb29f2385"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "c826c64772d7e60c7b223c05b5bf110f686122d4"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6c3bfd37b86f62a7e4b6d0ded0bf8c0b5d5a7769"
+          }
+        ],
+        "reviewed_content_commit": "18b45c6edf22afa5b83522a8bc9fe20ad0a2364a",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-10T08:54:33Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "ledger": {
+              "local": {
+                "bundle_id": "de3702578e180802e575ea9896598f51a4bd4dd7b737c3ee34189e61c4feee42",
+                "verdict": "APPROVE",
+                "round": 3,
+                "verdict_sha256": "07c120e7ece9256545b1e995cca0f7a4ae77a30bde53237af3c2aac798b992bc",
+                "ledger_entry_sha256": "a8d698b8cbc82631559dab6d9f26d5ad934e1268f919360ac8f8032dff06de7b",
+                "run_ref": "session:local .ai-review/ss-08-api-write-households/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "de3702578e180802e575ea9896598f51a4bd4dd7b737c3ee34189e61c4feee42",
+                "verdict": "APPROVE",
+                "round": 3,
+                "verdict_sha256": "0e4762c4c339708ab3fb2203c1698e18fc1174cd1e00535c751ff36dca335fbe",
+                "ledger_entry_sha256": "1db11527fb74fb84cee35f00348b995fcba681140b6400d86f6dbdc1391bd1ec",
+                "run_ref": "codex:20261210T085036Z-0c217620",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-10T08:54:33Z",
+          "workflow_release": "2.29.22"
+        }
+      },
       "technical_review_block_pins": [],
       "plan_review_stages": {
         "review_content_id": "8382f8823320e61edb29462d693868ca4d4da84650f2054c57071ec0f7cc2317",
@@ -11953,12 +12114,12 @@
           "external": 1
         },
         "implementation": {
-          "local": 2,
-          "external": 1
+          "local": 3,
+          "external": 2
         }
       },
-      "state_revision": 19,
-      "last_transition": "2026-12-10T08:47:41Z",
+      "state_revision": 22,
+      "last_transition": "2026-12-10T08:54:33Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -12110,17 +12271,25 @@
         }
       },
       "implementation_review_stages": {
-        "review_content_id": "70d6dc1d6e36f10f5d75cc9d223d7d0e1addfd54ef4074241ec4bc46c99b662c",
+        "review_content_id": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
         "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
-          "bundle_id": "44a6a8648a18dcfe3d7eb964ebaf9eb57a35e44c00f0e9689c26e12bae27cd31",
+          "bundle_id": "de3702578e180802e575ea9896598f51a4bd4dd7b737c3ee34189e61c4feee42",
           "verdict": "APPROVE",
-          "round": 1,
-          "completed_at": "2026-12-10T08:35:11Z",
-          "verdict_sha256": "3402378bb12c677d76a1dd6b9e4d299fe42a0d0266db61aee63f5ebd6ba8e998",
+          "round": 3,
+          "completed_at": "2026-12-10T08:49:41Z",
+          "verdict_sha256": "07c120e7ece9256545b1e995cca0f7a4ae77a30bde53237af3c2aac798b992bc",
           "run_ref": "session:local .ai-review/ss-08-api-write-households/feedback/REVIEW_FEEDBACK.md",
           "reviewer_model": "anthropic/claude-opus-5-5"
         },
-        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": null
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "de3702578e180802e575ea9896598f51a4bd4dd7b737c3ee34189e61c4feee42",
+          "verdict": "APPROVE",
+          "round": 3,
+          "completed_at": "2026-12-10T08:53:07Z",
+          "verdict_sha256": "0e4762c4c339708ab3fb2203c1698e18fc1174cd1e00535c751ff36dca335fbe",
+          "run_ref": "codex:20261210T085036Z-0c217620",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
       }
     }
   },
