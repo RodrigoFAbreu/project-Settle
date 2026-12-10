@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": null,
+  "active_work_item_id": "ss-07-api-read",
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -10839,6 +10839,332 @@
         },
         "evaluated_at": "2026-12-10T01:09:45Z",
         "workflow_release": "2.29.22"
+      }
+    },
+    "ss-07-api-read": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-07-api-read",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-07-api-read-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-07-api-read-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-07-api-read-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "IMPLEMENTING",
+      "plan_revision": 3,
+      "implementation_revision": null,
+      "functional_review_round": null,
+      "base_commit": "91bd5635684e155738155148a777363bc2b27b8d",
+      "reviewed_implementation_head": null,
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": null,
+      "checkpoints": {},
+      "current_bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+        "approved_review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-07-api-read-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "ed4161ad549a944e357cb573f64764817e56d515"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-07-api-read-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9dddef75c4ce73630bed3ee81491427475364131"
+          },
+          {
+            "path": "docs/milestones/ss-07-api-read-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "b303dedc178bed6cd647eff77b2c00e4b569d22a"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-10T04:42:40Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+            "ledger": {
+              "local": {
+                "bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+                "verdict": "APPROVE",
+                "round": 3,
+                "verdict_sha256": "df7548f236eaf3a30aec2247ae001416ed360589bb7b277f1bbab32d00f17b5f",
+                "ledger_entry_sha256": "b1128c98edf82eb76826b4f5637b9dacaa5bf514b096d5b2a3df07149964a894",
+                "run_ref": "session:local .ai-review/ss-07-api-read/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+                "verdict": "APPROVE",
+                "round": 3,
+                "verdict_sha256": "f177ce7a8c660b4622b3b378fadd0802a5f44f7f02d6a643f58f45c88ec7fee1",
+                "ledger_entry_sha256": "07f4b11deada424da7fb431811416cf20345b3a15c1f9c9870cfae85b2872265",
+                "run_ref": "codex:20261210T043925Z-185c3656",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-10T04:42:40Z",
+          "workflow_release": "2.29.22"
+        }
+      },
+      "technical_approval": null,
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+          "verdict": "APPROVE",
+          "round": 3,
+          "completed_at": "2026-12-10T04:39:02Z",
+          "verdict_sha256": "df7548f236eaf3a30aec2247ae001416ed360589bb7b277f1bbab32d00f17b5f",
+          "run_ref": "session:local .ai-review/ss-07-api-read/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+          "verdict": "APPROVE",
+          "round": 3,
+          "completed_at": "2026-12-10T04:40:28Z",
+          "verdict_sha256": "f177ce7a8c660b4622b3b378fadd0802a5f44f7f02d6a643f58f45c88ec7fee1",
+          "run_ref": "codex:20261210T043925Z-185c3656",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 3,
+          "external": 2
+        },
+        "implementation": {
+          "local": 0,
+          "external": 0
+        }
+      },
+      "state_revision": 13,
+      "last_transition": "2026-12-10T04:42:40Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-10T04:37:04Z",
+        "consumed": {
+          "review_content_id": "00969c76ba9f625b2a43ae5fa4130153a1dbb9c8a782fb70f9ef57c9327bf5ab",
+          "plan_revision": 2,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+          "plan_revision": 3
+        },
+        "bound": {
+          "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+          "bundle_id": "3ece582da911459df0d36581e12f84df60c6db0315090a73589b8fdeadf240e4",
+          "plan_revision": 3
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "00969c76ba9f625b2a43ae5fa4130153a1dbb9c8a782fb70f9ef57c9327bf5ab",
+        "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d"
+      ],
+      "optional_findings": {
+        "F-97bceee74ba1": {
+          "digest": "97bceee74ba189693c2210b2ea6350ded7743a87c501cee59203a37ea248895e",
+          "text": "[substantive] Existing `main.test.ts` tests break in CP2: `start()` (`server/src/main.test.ts:20-27`) gives every child `DATABASE_URL=postgres://user:SECRET-MARKER-123@db/x`. Once the server connects at start-up when that variable is set, the start-and-answer, second-signal and `SITE_DIR` tests would all fail to start on the unresolvable host `db`. The plan calls the file \"existing, extended\" but never says the default must change. Say that those tests drop the default `DATABASE_URL`, and that the \"never logs the URL\" assertions move to the new migrated-database start test so the coverage stays.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d",
+              "verdict": "REVISE",
+              "at": "2026-12-10T01:48:13Z"
+            }
+          ]
+        },
+        "F-41051ee1d80b": {
+          "digest": "41051ee1d80bba491acd7f80aca49cbceca3b2d1fc41efe3c3b910eb7209613d",
+          "text": "[substantive] `parseTimestamptz` (`server/src/db/connect.ts:15-26`) throws during row parsing on a corrupted value such as `'infinity'`, a BC date or a year past 9999, all of which fit a `timestamptz` column. One such row would fail a whole list with a 500 instead of being skipped and counted, as H1 and the plan's \"unreadable skipped and counted\" require. The plan's corruption cases (`v`, name) don't reach this. Consider adding one corrupted-`created_at` case to `reads.test.ts`, and having the parser return text the reader rejects instead of throwing. Alternatively, record it as a known limitation.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d",
+              "verdict": "REVISE",
+              "at": "2026-12-10T01:48:13Z"
+            }
+          ]
+        },
+        "F-10d796afe032": {
+          "digest": "10d796afe032a34fd1d637126f646560c5a1dca8c72fb3d210128346d6c1238c",
+          "text": "[substantive] The pool sets no `connectionTimeoutMillis`, so the start-up schema check against a host that drops packets waits for the operating system's TCP timeout (about 2 minutes) before exiting 1. A short connect timeout would make `ss-14`'s crash-loop on a database that is not ready yet faster and clearer.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d",
+              "verdict": "REVISE",
+              "at": "2026-12-10T01:48:13Z"
+            }
+          ]
+        },
+        "F-9b2c75db1663": {
+          "digest": "9b2c75db166344b04ce3eed323e159ed1a253f4f308ad9a3bd036f9fefdfd805",
+          "text": "[substantive] `/api/v1` responses set no `Cache-Control`. `/api/health` sends `no-store`, and ledger data changes under the reader. `Cache-Control: no-store` (or `no-cache`) on the API answers would keep any intermediary from serving a stale list before `ss-10` adds conditional reads.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d",
+              "verdict": "REVISE",
+              "at": "2026-12-10T01:48:13Z"
+            }
+          ]
+        },
+        "F-69dbf7092310": {
+          "digest": "69dbf7092310ff214efa7fac1e055c70450875c72993f720517b304156a1efee",
+          "text": "[substantive] The plan does not say what a query string on any route other than the expenses list does (for example `/api/v1/households?x=1`). It is presumably ignored. Stating that, or answering 400 `invalid_query` there too for consistency, would leave the implementer nothing to guess.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d",
+              "verdict": "REVISE",
+              "at": "2026-12-10T01:48:13Z"
+            }
+          ]
+        },
+        "F-20babf5694c9": {
+          "digest": "20babf5694c9a7dea19a094cf2538fcfd1421b5ebcf7b797937dd7f3ab099ecc",
+          "text": "`config.test.ts`'s \"one assertion that the comment-only edit changed no value\" proves nothing that the existing tests don't already prove, and could be dropped from CP2's test list.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "ccf3c3136a2680bcfb9b8dbb57809a09f653dd8a609719c6c95cd4b14a37fa2d",
+              "verdict": "REVISE",
+              "at": "2026-12-10T01:48:13Z"
+            }
+          ]
+        },
+        "F-57f23a2f04be": {
+          "digest": "57f23a2f04bec7c54ddd73a59e0721886564f23e2b303b61a5af829dcc0d1583",
+          "text": "[substantive] The plan doesn't say how a reference-checking list cleans up a failed transaction. A pooled client released after a query inside `BEGIN ... READ ONLY` fails is left in an aborted transaction. If it goes back to the pool that way, every later request that gets that client fails with \"current transaction is aborted\", a 500 on reads that should succeed. The planned test only checks that the client is released. Say that a failure runs `ROLLBACK`, or releases with `client.release(error)` so the pool discards the client. Add a test that a pool of size 1 still answers a list after a failed one.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "00969c76ba9f625b2a43ae5fa4130153a1dbb9c8a782fb70f9ef57c9327bf5ab",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T03:04:23Z"
+            }
+          ]
+        },
+        "F-d8e5d888e33d": {
+          "digest": "d8e5d888e33dcc26f8aa122743a094bfe57968cbdc1fc5476a65d88ce30a8b33",
+          "text": "[substantive] Start-up connection failures other than the schema check have no stated exit path. Examples are an unreachable host, failed authentication, or the 5 s timeout. `server/src/main.ts:19-27` writes one line and exits 1 only for a `ConfigError`, and re-throws anything else as an uncaught error with a stack trace. The plan says the connection text is scrubbed, and `server.test.ts` checks that the marker is absent. Say also that `startServer` turns a connection failure into a `ConfigError` carrying the scrubbed text. Then `main.test.ts` can assert a one-line exit 1 for an unreachable URL, as it does for the unmigrated database.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "00969c76ba9f625b2a43ae5fa4130153a1dbb9c8a782fb70f9ef57c9327bf5ab",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T03:04:23Z"
+            }
+          ]
+        },
+        "F-3c730f160449": {
+          "digest": "3c730f160449dd51d9621124bd00546df88bb604087aae5ca2170fcbc8a2b6b5",
+          "text": "The Dockerfile's own comment (`container/server/Dockerfile:18-19`, \"The server has no runtime dependency, so there is no npm install\") becomes false in CP2. Correct it together with the `container/README.md` bullets. Keep `chmod -R a+rX /app` after `npm ci`, so user 1000 can read `node_modules`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "00969c76ba9f625b2a43ae5fa4130153a1dbb9c8a782fb70f9ef57c9327bf5ab",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T03:04:23Z"
+            }
+          ]
+        },
+        "F-97b9fe9838a5": {
+          "digest": "97b9fe9838a509905f4dbae97b9a19025042c5e4763f8c7d83f5eca9d8328fd8",
+          "text": "[substantive] The canonical-timestamp check as written in the plan, `new Date(text).toISOString() === text`, throws a `RangeError` for exactly the values it targets (`'infinity'`, a BC date, a year past 9999 all give an invalid `Date`, and `toISOString()` on one throws). A literal implementation would make a list fail with 500 instead of skipping the row. Check `Number.isNaN(date.getTime())` first, as the write side's `canonical` (`server/src/db/records.ts:29-37`) already does, and throw `StoredRecordError`. The planned `records.test.ts` cases (which expect `StoredRecordError` for `'infinity'`) would catch the mistake, so this is a heads-up, not a plan defect.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 3,
+              "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T04:39:02Z"
+            }
+          ]
+        },
+        "F-8b8e124ac6b9": {
+          "digest": "8b8e124ac6b9541f3ff6de3bce121b6092cfb8dc10c3d65ef2fa146656367138",
+          "text": "[substantive] For the two reference-checking lists, the plan's test only checks that the pooled connection is \"released when a query fails\". If the client goes back to the pool while its `REPEATABLE READ` transaction is aborted, every later request on that connection fails (\"current transaction is aborted\") until the process restarts. On failure, run `ROLLBACK` before `release()`, or call `release(error)` so the pool throws the client away. Have the spied-client test assert one or the other.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 3,
+              "review_content_id": "f685b009fffd0f9f726585b8a4973dd537af3486dc5d77fd7a26ef3add644444",
+              "verdict": "APPROVE",
+              "at": "2026-12-10T04:39:02Z"
+            }
+          ]
+        }
       }
     }
   },

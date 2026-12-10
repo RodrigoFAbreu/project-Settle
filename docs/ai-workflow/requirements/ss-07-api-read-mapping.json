@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-07-api-read",
+  "requirements": {
+    "REQ-1": {
+      "description": "GET /api/v1 endpoints list and get households, list members, list and get expenses (with the receiptKey filter) and list and get settlements; a single read's body is the record as the shared reader returns it with its rev as the ETag, a list is {items:[{record,rev}],unreadable}",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-2": {
+      "description": "The reads keep the store interface's semantics: an unreadable row is skipped, counted and never deleted or rewritten; expense and settlement lists keep only records whose members are readable members of the household, from one repeatable-read snapshot; nested lists of an unknown household are empty; a single record of another household is 404; lists are in id order",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-3": {
+      "description": "Every error under /api/v1, including the handler's own unmatched-path 404, 405 and 500, is application/problem+json with a stable code and no input text (not_found, invalid_query, method_not_allowed, internal) and Cache-Control no-store, while /api/health and the site keep their JSON answers; an unknown or repeated query parameter, or any query parameter on a route other than the expenses list, is 400; every non-GET method is 405 with Allow GET and writes nothing; route paths may hold :name segments that are percent-decoded; /api/health and the site are unchanged",
+      "checkpoint_ids": [
+        "CP1"
+      ]
+    },
+    "REQ-4": {
+      "description": "The server makes a pg pool and registers the API routes only when DATABASE_URL is set, refuses to start on a database whose schema version is missing, older or newer than the server's step list with a message that never contains the URL or password, never migrates itself, and ends the pool at shutdown",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-5": {
+      "description": "The server image installs pg and carries the non-test files of server/src/db so it connects and can run the migrate command; the build asserts pg and the pool module load; the smoke test without a database is unchanged",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    },
+    "REQ-6": {
+      "description": "The server README and the container README document the URLs, shapes, errors, the start-up check and that the data is readable by anyone who can reach the port",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    }
+  }
+}
