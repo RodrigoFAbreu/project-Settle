@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": "ss-09-api-write-ledger",
+  "active_work_item_id": null,
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
