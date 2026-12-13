@@ -1,11 +1,22 @@
 # Active Milestone
 
-## In progress: ss-08-api-write-households — Add write endpoints for households and members
+## Next action
+
+`/milestone-plan ss-09-api-write-ledger` — Add write endpoints for expenses and
+settlements, ready for `PLANNING`.
+
+## Previously completed: ss-08-api-write-households — Add write endpoints for households and members
 
 M5.5 slice 8. The `PUT` and `DELETE` writes for households and members (ADR
 0007, decisions 5 to 7): one transaction that locks the household row, checks
 the `rev` and the repository's contract, and writes (CP1), then the routes with
-`If-Match` / `If-None-Match: *` (CP2). Plan: `docs/milestones/ss-08-api-write-households-PLAN.md`.
+`If-Match` / `If-None-Match: *` (CP2). Two checkpoints. Accepted on 2026-12-13,
+by policy.
+
+- **Verification:** eleven functional flows passed; PR #24 checks are green.
+- **Optional findings:** nine. Seven fixed, two dropped with reasons. See
+  `docs/milestones/completed/ss-08-api-write-households-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-08-api-write-households-PLAN.md`.
 
 - **CP1 (complete):** `server/src/db/writes.ts` (`createHousehold`,
   `replaceHousehold`, `addMember`, `replaceMember`, `deleteMember`, each a

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": "ss-08-api-write-households",
+  "active_work_item_id": null,
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -11813,7 +11813,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-08-api-write-households-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-08-api-write-households-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_FUNCTIONAL_REVIEW",
+      "phase": "MILESTONE_COMPLETE",
       "plan_revision": 1,
       "implementation_revision": 3,
       "functional_review_round": null,
@@ -12118,8 +12118,8 @@
           "external": 2
         }
       },
-      "state_revision": 22,
-      "last_transition": "2026-12-10T08:54:33Z",
+      "state_revision": 23,
+      "last_transition": "2026-12-13T17:02:07Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -12290,6 +12290,374 @@
           "run_ref": "codex:20261210T085036Z-0c217620",
           "reviewer_model": "openai/gpt-6.1-sol"
         }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Ran `npm run typecheck && npm run lint && npm run format:check && npm test` in server/ with TEST_DATABASE_URL set: all green, 17 files, 242 tests passed (checklist said 234; count is higher, none skipped or failed)."
+            },
+            "log_digest": "75322dd6c54c78306d3f2141cba65aba2fa49a9b3430b7422c369dd8f4aa5b05",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. PUT h1 with If-None-Match: *: 201, household body, ETag \"1\", Location /api/v1/households/h1. GET household and GET members show h1 and m1."
+            },
+            "log_digest": "171469f788d66e798b6ad3ed04097ac1dd308cc7e08a65e440921b382f8c5b9d",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. Repeat create: 409 already_exists with current {record (equal to what was sent), rev:1}."
+            },
+            "log_digest": "714a0599340c75d70130869a6ad47d00334bdebe51f8ead98292ee0d8be64b31",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. PUT of the bare household record with new name and If-Match \"1\": 200, ETag \"2\"; repeat: 409 version_conflict, current.rev 2, new name. (First attempt sent the create body with members and got 422 invalid_record: my error, replace takes the bare record per src/apiWrites.ts; flow3.log kept.)"
+            },
+            "log_digest": "6bbfaed7e37303f97fe71a0a2351eb41fd6d31a25b6a8e542ef08bbfabb0b1b3",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. No precondition header: 428 precondition_required. Both headers, If-Match *, If-Match W/\"1\", If-Match \"1\", \"2\", If-None-Match \"1\": each 400 invalid_precondition."
+            },
+            "log_digest": "e78ea884dacf185648c984c628391fc096b628c1a1ebb74c811ea4a5270c1af9",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. PUT m2 without position, If-None-Match *: 201, position 2, ETag \"1\", Location set. Repeat: 409 already_exists with current.record equal to the body."
+            },
+            "log_digest": "4423e399ba43f8980eed1e6f01d6391009582320c9c9edac08dcf98b6f95c8c5",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-7": {
+            "flow_id": "flow-7",
+            "status": "passed",
+            "head": "aebcc4d9e9e9610c0c33750d3bf5b585a400628b",
+            "ran_at": "2026-12-13T16:37:40Z",
+            "summary": {
+              "checklist_blob": "89ea543c0aea81b009a1e836ace162e0e716252d",
+              "text": "Host rerun by the Settle controller session on Node v24.14.0 against a throwaway postgres:17-alpine (docker), `npm run migrate` then `npm start` in server/, curl as in the corrected checklist. Step 6: added m2 without position (201, position 2, ETag \"1\"); replaced m2 with If-Match \"1\" and a new name: 200, ETag \"2\". Read through GET .../members: the list shows m2 as Benjamin, rev 2; GET .../members/m2 is 405 with Allow: PUT, DELETE, as the corrected checklist says. (The earlier host run recorded the immutable-field and id_mismatch 422 cases for this flow; they are not re-run here.)"
+            },
+            "log_digest": "4b838b313dcf5010558bf07d69dac00e22c0728f9b5047b3bc2ad614a1142358",
+            "run_ref": "operator:ss-08-flow-7-corrected",
+            "reporter": "settle controller session (operator run)",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-13T16:37:40Z"
+          },
+          "flow-8": {
+            "flow_id": "flow-8",
+            "status": "passed",
+            "head": "aebcc4d9e9e9610c0c33750d3bf5b585a400628b",
+            "ran_at": "2026-12-13T16:37:40Z",
+            "summary": {
+              "checklist_blob": "89ea543c0aea81b009a1e836ace162e0e716252d",
+              "text": "Host rerun by the Settle controller session on Node v24.14.0 against a throwaway postgres:17-alpine (docker), `npm run migrate` then `npm start` in server/, curl as in the corrected checklist. Step 7: DELETE m2 with stale If-Match \"1\": 409 version_conflict with current rev 2; no If-Match: 428 precondition_required; If-Match \"2\": 204; GET .../members no longer lists m2; a repeated DELETE of m2: 404 member_not_found; DELETE of an unknown member: 404 member_not_found; GET .../members/m2 is 405 (the member path has no GET)."
+            },
+            "log_digest": "4b838b313dcf5010558bf07d69dac00e22c0728f9b5047b3bc2ad614a1142358",
+            "run_ref": "operator:ss-08-flow-8-corrected",
+            "reporter": "settle controller session (operator run)",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-13T16:37:40Z"
+          },
+          "flow-9": {
+            "flow_id": "flow-9",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. Bad JSON `{`: 400 invalid_json. text/plain: 415. 70000-byte body: 413 body_too_large with Connection: close. 65-char id and id with `.`: 422 invalid_id. Name with \\u0000, createdAt +275760-09-13 and year 0000: each 422 invalid_record. Path/body id mismatch: 422 id_mismatch. Member PUT into unknown household: 404 household_not_found. All errors application/problem+json with Cache-Control: no-store; bodies are only type/status/code, never quote input. Note: a plain GET of an unknown household is 404 `not_found`, not household_not_found (reads, not part of this flow)."
+            },
+            "log_digest": "09f5325cf8ca63235b08ba17efe1ecd8e19e241f565a0b4c5901faa0fb42dc88",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:34Z"
+          },
+          "flow-10": {
+            "flow_id": "flow-10",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. Created household h10 (with member q1 at position 1), then ten parallel member creates: all 201, none 500, positions distinct 2..11 (household already had one member, so 2..11 rather than 1..10), GET members lists 11. Five parallel replaces with same If-Match \"1\": exactly one 200, four 409; stored n1 is rev 2. (First attempt, flow9.log, hit 409 id_in_use because my body reused member id m1 across households; and my first replace body changed position and got 422: my errors, rerun fixed.)"
+            },
+            "log_digest": "ff4e6b0308c11ea710ea8a1cfd20eea97b0f5a20daf13efbceac136d1626b2ac",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:35Z"
+          },
+          "flow-11": {
+            "flow_id": "flow-11",
+            "status": "passed",
+            "head": "73ff39e711877998e4b18e4ca25250e835e0b3a8",
+            "ran_at": "2026-12-10T09:10:34Z",
+            "summary": {
+              "checklist_blob": "3c9bd6367f4cab186b945eb67cd290826e2a208b",
+              "text": "Host rerun on Node v24.14.0, postgres:17-alpine in Docker, `npm ci && npm run migrate` in server/, `PORT=3000 npm start`, curl as in the checklist. Server stdout (99 lines, all requests from flows 1-10): every request line has only method, status, durationMs, route, time, level, msg; no URL, body, name or DATABASE_URL (grep for postgres/h1/Ana/Flat gives 0)."
+            },
+            "log_digest": "9d2d66d2a0f528742f452ef9bd50d9fb0a5d18be7f4ec3bab2203940dcb6c55a",
+            "run_ref": "manual:host-rerun-2026-12-10",
+            "reporter": "settle host-rerun worker",
+            "identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T09:10:35Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 24,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/24"
+          },
+          "state": "open",
+          "head": "aebcc4d9e9e9610c0c33750d3bf5b585a400628b",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+          "observed_at": "2026-12-13T17:02:07Z",
+          "ingest_seq": 4,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "18b45c6edf22afa5b83522a8bc9fe20ad0a2364a",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-13T17:02:07Z",
+            "raw_sha256": "fe6c834985b2e907457c8e2c87cfabeafed0672b38661f88adc74e8d242062a9",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "c848a9b9bbdd88cdbb19f2aa633b368405a46ed7e4de946eca54d113fb2302c4",
+            "owner_argv": [
+              "/usr/bin/gh",
+              "repo",
+              "view",
+              "RodrigoFAbreu/project-Settle",
+              "--json",
+              "isInOrganization"
+            ],
+            "owner_type": "User",
+            "owner_raw_sha256": "2e3ece538abfb76d23915a59e3bc9c91a4b582cb4eec30657aea731401a5f4b4"
+          },
+          "fact_id": "41157ebd0c41c97d860aad4072a8f43fe143c28958074bf7a71783a4a18fd5bd"
+        },
+        "pr_reported": {
+          "pr": {
+            "number": 24,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/24"
+          },
+          "state": "open",
+          "head": "aebcc4d9e9e9610c0c33750d3bf5b585a400628b",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+          "observed_at": "2026-12-13T17:01:12Z",
+          "ingest_seq": 2,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "18b45c6edf22afa5b83522a8bc9fe20ad0a2364a",
+          "provenance": {
+            "source": "orchestrator_forge",
+            "fetched_by": {
+              "name": "workflow-controller",
+              "version": "1.32.0"
+            },
+            "fetched_at": "2026-12-13T17:01:12Z",
+            "raw_sha256": "fe6c834985b2e907457c8e2c87cfabeafed0672b38661f88adc74e8d242062a9",
+            "run_ref": "controller:20261213T170112Z-23ccddeb"
+          },
+          "fact_id": "775c42e37e833dc47d5c3b3fe980c21da79c193254e09550e68a7d3b73ddbce4"
+        },
+        "pr_keys": {
+          "reopened_for": [],
+          "applied": [],
+          "ingest_seq": 4
+        }
+      },
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-10', 'flow-11', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6', 'flow-7', 'flow-8', 'flow-9'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #24 at aebcc4d9e9e9610c0c33750d3bf5b585a400628b is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "18b45c6edf22afa5b83522a8bc9fe20ad0a2364a",
+          "anchor_identity": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "eeee7bd91fc7596d0e22dd0b3b1558256cb9b88af4379142b8912af0cb395645",
+            "recorded_at": "2026-12-10T08:54:33Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "31cf46c09f41c956b003c3b07ed4089cc00771129dea91ab7d02d780bf2986c6",
+              "log_digest": "75322dd6c54c78306d3f2141cba65aba2fa49a9b3430b7422c369dd8f4aa5b05",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-10": {
+              "evidence_id": "467fe144d67d1e3e51d3670a80033306d20f57e074f455b931ac673e8572925c",
+              "log_digest": "ff4e6b0308c11ea710ea8a1cfd20eea97b0f5a20daf13efbceac136d1626b2ac",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-11": {
+              "evidence_id": "c65fc03183edd0f517705a388af162fd7adffb5bede5d2d1097f14d912f0b0ba",
+              "log_digest": "9d2d66d2a0f528742f452ef9bd50d9fb0a5d18be7f4ec3bab2203940dcb6c55a",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-2": {
+              "evidence_id": "394fb26630d906da98a386191861c830f0ba4b39e06f12dfed67e31b3a2bc7bd",
+              "log_digest": "171469f788d66e798b6ad3ed04097ac1dd308cc7e08a65e440921b382f8c5b9d",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-3": {
+              "evidence_id": "e85002c9a95eb1cb311b5c754189318db22fe126ea86f3353974cf03ad371e69",
+              "log_digest": "714a0599340c75d70130869a6ad47d00334bdebe51f8ead98292ee0d8be64b31",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-4": {
+              "evidence_id": "ab83fa30b135b5cd674220c018e4fa068b7a4f0093964ffa4ec2739e277b957e",
+              "log_digest": "6bbfaed7e37303f97fe71a0a2351eb41fd6d31a25b6a8e542ef08bbfabb0b1b3",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-5": {
+              "evidence_id": "8dee148769fc650838a92af2c847bf3156d8a84b801e7553dfb5ffd23bc5b074",
+              "log_digest": "e78ea884dacf185648c984c628391fc096b628c1a1ebb74c811ea4a5270c1af9",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-6": {
+              "evidence_id": "502cbed3c3624701b16c9bbe04885a110e68fe31e378ad67a3f0b4e0386caeba",
+              "log_digest": "4423e399ba43f8980eed1e6f01d6391009582320c9c9edac08dcf98b6f95c8c5",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            },
+            "flow-7": {
+              "evidence_id": "ce05137e501575a3a1b68f4ec19d07c7226812c85a795828411d7678dda876a3",
+              "log_digest": "4b838b313dcf5010558bf07d69dac00e22c0728f9b5047b3bc2ad614a1142358",
+              "run_ref": "operator:ss-08-flow-7-corrected"
+            },
+            "flow-8": {
+              "evidence_id": "3cb852e7ed68fae77555269dae8f7180f3bf9b8dafb27b770a71e839e5c424fd",
+              "log_digest": "4b838b313dcf5010558bf07d69dac00e22c0728f9b5047b3bc2ad614a1142358",
+              "run_ref": "operator:ss-08-flow-8-corrected"
+            },
+            "flow-9": {
+              "evidence_id": "0f037391dea6a3cee99ebade59b9ffe042c88d3a2dc0195ebb3c714d12a8e926",
+              "log_digest": "09f5325cf8ca63235b08ba17efe1ecd8e19e241f565a0b4c5901faa0fb42dc88",
+              "run_ref": "manual:host-rerun-2026-12-10"
+            }
+          },
+          "pr": {
+            "fact_id": "41157ebd0c41c97d860aad4072a8f43fe143c28958074bf7a71783a4a18fd5bd",
+            "head": "aebcc4d9e9e9610c0c33750d3bf5b585a400628b",
+            "provenance": "workflow_gh",
+            "raw_sha256": "fe6c834985b2e907457c8e2c87cfabeafed0672b38661f88adc74e8d242062a9"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-13T17:02:07Z",
+        "workflow_release": "2.29.22"
       }
     }
   },
