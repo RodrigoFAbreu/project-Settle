@@ -1229,6 +1229,21 @@ describe('parseReceiptText: damaged prices and the printed total', () => {
     expect(receipt.items.map((i) => i.needsCheck)).toEqual([false, true, true])
   })
 
+  it('gives an unreadable line total from unit price and quantity when it closes the total', () => {
+    const receipt = parse(
+      ...head,
+      'Pao 1,29 A',
+      'Arroz Agulha 1,64 2 2 B',
+      'Total 4,57',
+      'MULTIBANCO 4,57',
+    )
+    expect(receipt.items.map((i) => [i.name, i.lineTotal])).toEqual([
+      ['Pao', 129],
+      ['Arroz Agulha', 328],
+    ])
+    expect(receipt.items[1]?.needsCheck).toBe(true)
+  })
+
   it('puts a lost separator back', () => {
     const receipt = parse(
       ...head,

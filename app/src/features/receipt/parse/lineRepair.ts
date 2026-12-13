@@ -109,7 +109,9 @@ const PACK_SIZE = /^\d+x\d+(?:[.,]\d+)?\p{L}*$/iu
 
 /** Surely not a word of a product name. */
 function isSureNoise(token: string): boolean {
-  if (/\p{Ll}\p{Lu}{2,}/u.test(token)) return true // `bSTS`, `qqAB`
+  // A lower-case start and then capitals with no vowel: `bSTS`. A word with a
+  // letter mis-cased (`cUBOS`, `qqAB`) has a vowel and may be a real word.
+  if (/^\p{Ll}+(?:(?![AEIOUÁÀÂÃÉÊÍÓÔÕÚ])\p{Lu}){2,}$/u.test(token)) return true
   if (/\d\p{L}+\d/u.test(token) && !PACK_SIZE.test(token)) return true // `7L9`
   if (/^\d+\p{L}{2,}$/u.test(token) && !UNIT_SUFFIX.test(token)) return true // `2ot`
   if (/\p{L}\d\p{L}/u.test(token)) return true // `O2stoisv`
@@ -122,7 +124,7 @@ function isProbableNoise(token: string): boolean {
   if (/^\p{Ll}{1,6}$/u.test(token)) return true // `teis`, `msboq`, `bi`
   if (/^\d{1,3}$/.test(token)) return true // `02`
   if (/^\p{Ll}{2,}\d+$/u.test(token)) return true // `su2`
-  if (/^\p{Ll}{1,3}\p{Lu}$/u.test(token)) return true // `qqA`
+  if (/^\p{Ll}{1,3}\p{Lu}{1,3}$/u.test(token)) return true // `qqA`, `qqAB`
   if (/^\d{1,3}[.,]\d{1,2}$/.test(token)) return true // `0.20`
   return false
 }

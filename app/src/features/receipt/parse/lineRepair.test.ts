@@ -67,6 +67,8 @@ describe('trimNoiseTail', () => {
       'Bolo de cenoura',
       'Iogurte Grego 4x120g',
       'Cerveja Sagres 6x33cl',
+      'BATATA AOS cUBOS',
+      'LEITE ACORES mEIO GORDO',
     ]) {
       expect(trim(name)).toBe(name)
     }
