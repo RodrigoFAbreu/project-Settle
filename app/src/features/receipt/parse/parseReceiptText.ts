@@ -3,6 +3,7 @@
  * ("Parsing rules (D11, specified)"). It takes lines of text with a
  * confidence each, from OCR or a PDF text layer, and never throws.
  */
+import { repairLineText, trimNoiseTail } from './lineRepair.ts'
 import {
   cents,
   multiplyRatio,
@@ -231,7 +232,7 @@ function splitWords(text: string): string[] {
 }
 
 function analyse(text: string, confidence: number): Line {
-  const tokens = tokenizeLine(text)
+  const tokens = tokenizeLine(repairLineText(text))
   const words: string[] = []
   const desc: string[] = []
   for (const token of tokens) {
@@ -1000,6 +1001,22 @@ function readQuantity(
         }
       }
     }
+    // Column layout, `Name P Q L` (the unit price before the quantity).
+    const after = tokens[priceAt + 1]
+    if (after?.kind === 'number' && priceAt + 1 < lastAt) {
+      const quantity = ratioOf(after.text)
+      if (
+        quantity !== undefined &&
+        multiplyRatio(price.value, quantity.numerator, quantity.denominator) ===
+          total
+      ) {
+        return {
+          quantity,
+          unitPrice: price.value,
+          used: [priceAt, priceAt + 1],
+        }
+      }
+    }
     // Quantity first, `Q Name P L`.
     const first = wholeQuantity(tokens[0])
     if (first !== undefined && multiplyRatio(price.value, first, 1) === total) {
@@ -1079,7 +1096,11 @@ function readItem(line: Line, hasQuantityColumn: boolean): ParsedItem {
   ) {
     nameTokens.shift()
   }
-  const name = nameTokens.join(' ').trim()
+  // Show-through text from the back of the paper reads as noise after the
+  // name; it's dropped, and the row is checked.
+  const nameKept = trimNoiseTail(nameTokens)
+  const trimmed = nameKept.length !== nameTokens.length
+  const name = nameKept.join(' ').trim()
 
   const item: ParsedItem = {
     name,
@@ -1090,6 +1111,7 @@ function readItem(line: Line, hasQuantityColumn: boolean): ParsedItem {
     needsCheck:
       line.confidence < 60 ||
       line.fixed ||
+      trimmed ||
       tokens.some((token) => isGarbledQuantity(token)),
   }
   const evidence = endEvidenceOf(line)
