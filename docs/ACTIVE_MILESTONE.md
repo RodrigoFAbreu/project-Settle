@@ -1,9 +1,26 @@
 # Active Milestone
 
-## Next action
+## Active: ss-09-api-write-ledger — Add write endpoints for expenses and settlements
 
-`/milestone-plan ss-09-api-write-ledger` — Add write endpoints for expenses and
-settlements, ready for `PLANNING`.
+M5.5 slice 9. The ledger writes (ADR 0007, decisions 5 to 7): a save is one
+transaction that locks the household row, checks the repository's contract and
+writes (CP1 settlements, CP2 expenses with the members the save dialog adds),
+reached by four `PUT` / `DELETE` routes (CP3). Three checkpoints. Plan:
+`docs/milestones/ss-09-api-write-ledger-PLAN.md`.
+
+- **CP1 (complete):** `server/src/db/ledgerWrites.ts` (`saveSettlement`,
+  `deleteSettlement`, on a generic `writeRecord` / `deleteRecord` core that CP2
+  reuses) and `db/writes.ts` exporting its plumbing (`lockHousehold` now takes
+  `FOR UPDATE` or `FOR SHARE`) and the codes `missing_reference`,
+  `expense_not_found`, `settlement_not_found`; `ledgerWrites.test.ts` (24 tests
+  against PostgreSQL, including the forced-interleave concurrent replace and
+  the `FOR SHARE` / `deleteMember` wait). From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass (266 tests, with `TEST_DATABASE_URL`);
+  `git diff main -- app shared` is empty and `writes.test.ts` is untouched. Two
+  deliberate breaks, each reverted: no lock on the settlement row fails the
+  concurrent-replace test, and skipping the member check fails the
+  `missing_reference` tests.
+- **CP2:** not started. **CP3:** not started.
 
 ## Previously completed: ss-08-api-write-households — Add write endpoints for households and members
 

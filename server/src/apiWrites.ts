@@ -28,6 +28,9 @@ const STATUS: Record<WriteCode, number> = {
   id_in_use: 409,
   member_limit: 409,
   member_in_use: 409,
+  missing_reference: 409,
+  expense_not_found: 404,
+  settlement_not_found: 404,
 }
 
 type Accepted = { kind: 'create' } | { kind: 'replace'; rev: number }

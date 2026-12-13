@@ -4,8 +4,10 @@ import {
   RECORD_VERSION,
   peakActiveWith,
   referencedMemberIds,
+  type Expense,
   type Household,
   type Member,
+  type Settlement,
 } from '../../../shared/src/household.ts'
 import { readHousehold, readMember } from '../../../shared/src/records.ts'
 import { listMembers } from './reads.ts'
@@ -47,32 +49,35 @@ export type WriteCode =
   | 'id_in_use'
   | 'member_limit'
   | 'member_in_use'
+  | 'missing_reference'
+  | 'expense_not_found'
+  | 'settlement_not_found'
 
 export interface WriteFailure {
   ok: false
   code: WriteCode
   /** The stored record that read, for `version_conflict` and `already_exists`. */
-  current?: Stored<Household> | Stored<Member>
+  current?: Stored<Household | Member | Expense | Settlement>
   reason?: 'referenced' | 'unreadable'
 }
 
 export type Written<T> = { ok: true; stored: Stored<T> } | WriteFailure
 export type Deleted = { ok: true } | WriteFailure
 
-function fail(
+export function fail(
   code: WriteCode,
   extra: Pick<WriteFailure, 'current' | 'reason'> = {},
 ): WriteFailure {
   return { ok: false, code, ...extra }
 }
 
-type Row = Record<string, unknown>
+export type Row = Record<string, unknown>
 
-const UNIQUE_VIOLATION = '23505'
+export const UNIQUE_VIOLATION = '23505'
 
 /** `members.position` is an SQL `integer`: 32 bits, signed. */
 const POSITION_MIN = -2147483648
-const POSITION_MAX = 2147483647
+export const POSITION_MAX = 2147483647
 
 const HOUSEHOLD_RETURNING = `RETURNING id, v, rev, name, created_at, updated_at,
   archived_at`
@@ -84,7 +89,7 @@ const MEMBER_RETURNING = `RETURNING id, v, rev, household_id, name, position,
  * `ok`, rolled back for a failure or a throw (a `RecordError` becomes
  * `invalid_record`). A connection whose rollback fails is released broken.
  */
-async function inTransaction<T extends { ok: boolean }>(
+export async function inTransaction<T extends { ok: boolean }>(
   pool: pg.Pool,
   body: (client: pg.PoolClient) => Promise<T | WriteFailure>,
 ): Promise<T | WriteFailure> {
@@ -111,7 +116,7 @@ async function inTransaction<T extends { ok: boolean }>(
   }
 }
 
-function readable<T>(read: () => Stored<T>): Stored<T> | null {
+export function readable<T>(read: () => Stored<T>): Stored<T> | null {
   try {
     return read()
   } catch (error) {
@@ -120,26 +125,29 @@ function readable<T>(read: () => Stored<T>): Stored<T> | null {
   }
 }
 
-type Locked =
+export type Locked =
   | { state: 'missing' }
   | { state: 'unreadable' }
   | { state: 'ok'; stored: Stored<Household> }
 
-/** The household row, locked: any existing row, readable or not. */
-async function lockHousehold(
+/**
+ * The household row, locked: any existing row, readable or not. `FOR UPDATE`
+ * unless the caller asks for `FOR SHARE` (the ledger saves, which only need
+ * the household and its members not to change under them).
+ */
+export async function lockHousehold(
   client: pg.PoolClient,
   id: string,
+  mode: 'FOR UPDATE' | 'FOR SHARE' = 'FOR UPDATE',
 ): Promise<Locked> {
-  const { rows } = await client.query<Row>(`${HOUSEHOLD_SELECT} FOR UPDATE`, [
-    id,
-  ])
+  const { rows } = await client.query<Row>(`${HOUSEHOLD_SELECT} ${mode}`, [id])
   const row = rows[0]
   if (row === undefined) return { state: 'missing' }
   const stored = readable(() => householdFromRow(row))
   return stored === null ? { state: 'unreadable' } : { state: 'ok', stored }
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
@@ -241,7 +249,7 @@ export async function replaceHousehold(
 /* members */
 
 /** A member body to add: the server decides `position`, so a body has none. */
-function readNewMember(body: unknown): Member | null {
+export function readNewMember(body: unknown): Member | null {
   if (!isObject(body) || 'position' in body) return null
   return readMember({ ...body, v: body.v ?? RECORD_VERSION, position: 0 })
 }
