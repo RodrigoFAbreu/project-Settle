@@ -8,7 +8,8 @@ root=$(git rev-parse --show-toplevel)
 out="$root/dist"
 rm -rf "$out"
 mkdir -p "$out"
-(cd "$root/app" && npm ci && npm run build)
+# The version is shown on the Settings page (app/src/app/version.ts).
+(cd "$root/app" && npm ci && VITE_SETTLE_VERSION="$version" npm run build)
 (cd "$root/app/dist" && zip -qr "$out/settle-v$version.zip" .)
 (cd "$out" && sha256sum "settle-v$version.zip" > SHA256SUMS)
 echo "built $out/settle-v$version.zip"
