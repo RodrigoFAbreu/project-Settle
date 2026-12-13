@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-08-api-write-households",
+  "plan_revision": 1,
+  "checkpoints": [
+    {
+      "id": "CP1",
+      "name": "the write transactions, with the version check and the contract",
+      "depends_on": [],
+      "complexity": 3,
+      "session_target": 1
+    },
+    {
+      "id": "CP2",
+      "name": "the PUT and DELETE routes, wired into the server",
+      "depends_on": [
+        "CP1"
+      ],
+      "complexity": 2,
+      "session_target": 1
+    }
+  ]
+}

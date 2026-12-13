@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-08-api-write-households",
+  "dispositions": {
+    "F-01b4552f0e00": {
+      "disposition": "fixed",
+      "note": "readNewMember sets v and a placeholder position before the shared reader; addMember and createHousehold compare ids with the URL and answer id_mismatch (server/src/db/writes.ts)."
+    },
+    "F-0d5265247edc": {
+      "disposition": "dropped",
+      "reason": "Both validation orders refuse the write and nothing is stored; the implementation answers invalid_record for an unsupported v, which is the shared reader's behaviour. Reviewer called it a documentation alignment only."
+    },
+    "F-1296f8664359": {
+      "disposition": "fixed",
+      "note": "server/src/api.test.ts registers writeRoutes(pool) in its harness (line 49)."
+    },
+    "F-49642ad52e84": {
+      "disposition": "dropped",
+      "reason": "already_exists before id_mismatch on a member create is a deliberate, documented order (REVIEW_REQUEST known limitation); nothing is written and current carries the stored record, so a client never counts the request as done."
+    },
+    "F-8e6538682292": {
+      "disposition": "fixed",
+      "note": "Member replace and delete only lock the household row (lockedMember) and add no 404; db/writes.test.ts 'replaces and deletes in a household whose own row does not read' covers it."
+    },
+    "F-9bf6aaebed16": {
+      "disposition": "fixed",
+      "note": "db/writes.test.ts has the deterministic companion test: 'an add waits for the household row lock and then completes'."
+    },
+    "F-afed59b52e06": {
+      "disposition": "fixed",
+      "note": "apiWrites.ts checked() validates the path ids (422 invalid_id) before the query and the preconditions."
+    },
+    "F-d2fdb65ef69f": {
+      "disposition": "fixed",
+      "note": "server/src/api.test.ts registers writeRoutes(pool) alongside apiRoutes(pool)."
+    },
+    "F-fc5e50b56e97": {
+      "disposition": "fixed",
+      "note": "Commit 22881cf refuses member positions outside the integer column as invalid_record, with tests in db/writes.test.ts and apiWrites.test.ts."
+    }
+  }
+}
