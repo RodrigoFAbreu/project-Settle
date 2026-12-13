@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_work_item_id": null,
+  "active_work_item_id": "ss-09-api-write-ledger",
   "work_items": {
     "milestone-0": {
       "work_item_type": "product",
@@ -12658,6 +12658,289 @@
         },
         "evaluated_at": "2026-12-13T17:02:07Z",
         "workflow_release": "2.29.22"
+      }
+    },
+    "ss-09-api-write-ledger": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-09-api-write-ledger",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-09-api-write-ledger-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "IMPLEMENTING",
+      "plan_revision": 2,
+      "implementation_revision": null,
+      "functional_review_round": null,
+      "base_commit": "e0e46ce5addb150229ec8ee7719918d15848df02",
+      "reviewed_implementation_head": null,
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": null,
+      "checkpoints": {},
+      "current_bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+        "approved_review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f10f678ba555b8458f17482ddba63edfc60b5b31"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a40b0f2e9401dd1d0f18dca22569491c7b00548b"
+          },
+          {
+            "path": "docs/milestones/ss-09-api-write-ledger-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9073a26093369f551e9966a18a1d44b69ec9ff93"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-13T17:40:59Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+            "ledger": {
+              "local": {
+                "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "618eaad2ca57c519da83ea0510bd7d50e46508387d4a54a6c5463e9531fbf892",
+                "ledger_entry_sha256": "6ff74f780f6e958cb377ccf6c62b59afe0a8b66667d7747c5dba338e63180e44",
+                "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "b4caef10651edcb08e2ce27c1a5eb80eca0bca1e12b8f940e6bc47ca404dbb39",
+                "ledger_entry_sha256": "436d7c7710853c04126ed0da2142f3c68751eb5a16a37f2bcd4211da6fca3c7b",
+                "run_ref": "codex:20261213T173652Z-cc35a8f6",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-13T17:40:59Z",
+          "workflow_release": "2.29.22"
+        }
+      },
+      "technical_approval": null,
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-13T17:36:03.000Z",
+          "verdict_sha256": "618eaad2ca57c519da83ea0510bd7d50e46508387d4a54a6c5463e9531fbf892",
+          "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-13T17:39:01Z",
+          "verdict_sha256": "b4caef10651edcb08e2ce27c1a5eb80eca0bca1e12b8f940e6bc47ca404dbb39",
+          "run_ref": "codex:20261213T173652Z-cc35a8f6",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 1
+        },
+        "implementation": {
+          "local": 0,
+          "external": 0
+        }
+      },
+      "state_revision": 9,
+      "last_transition": "2026-12-13T17:40:59Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-13T17:32:50.000Z",
+        "consumed": {
+          "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+          "plan_revision": 2
+        },
+        "bound": {
+          "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+          "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+          "plan_revision": 2
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1"
+      ],
+      "optional_findings": {
+        "F-7bb859e8eb77": {
+          "digest": "7bb859e8eb77c90a18aa41a7fdab7ff5acd464b1925c3c9247f20195450d3626",
+          "text": "**O1. Unreadable expense/settlement rows can never be deleted through the API.** The plan answers `expense_not_found`/`settlement_not_found` for a delete of a row that does not read. The repository's `deleteExpense`/`deleteSettlement` delete any id. The member delete of `ss-08` refuses with `member_in_use`/`unreadable` while any unreadable expense or payment of the household exists, so a single corrupted row blocks every member delete in that household until someone repairs it in SQL. That may be the intended fail-closed choice: the app sees no ids for unreadable rows anyway. If so, record it under \"Known limitations\" so `ss-10` does not rediscover it.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-1dce095ff7de": {
+          "digest": "1dce095ff7dea94e78eb566b41a519fdc74b753c4d1c2e2a734572d774831fe6",
+          "text": "**O2. \"As the repository's `replacing` check does\" overstates the match.** The repository compares only the stored `householdId` field, so it *would* overwrite an unreadable row of the same household. The plan refuses (`*_not_found`). The server's rule is stricter and defensible. Say so instead of calling it the same rule.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-02a9081c2d30": {
+          "digest": "02a9081c2d306f8f9cb780d9a088d0f45d057304e9ac2ae45036da5ed24ce068",
+          "text": "**O3. Create re-select that finds no row is unspecified.** After `ON CONFLICT (id) DO NOTHING` inserts nothing, a delete committed between the insert and the re-select leaves no row. Say what the answer is (for example `id_in_use`, or a retry of the insert), so that the implementation does not produce `internal`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-504dd457bbdc": {
+          "digest": "504dd457bbdcdd082b7f7b05283a0dd100403cde5867f31171e2a0d5623af141",
+          "text": "**O4. CP3's second deliberate break may not be detected as written.** The test for \"writing the `current` of a 409 from the sent body instead of the stored row\" only fails if the stale request's body differs from the stored record. If the stale `PUT` resends the record the first write stored, a `current` built from the body is identical. State that the stale request sends a different body, and assert `current.rev`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-36c6768ea685": {
+          "digest": "36c6768ea6857917fe2ed637e6513f1543d6708f3c7a1418379a3cf770578eef",
+          "text": "**O5. The `{ expense, members }` envelope gives the new members no `rev`.** `ETag` is the expense's. New members are always at `rev` 1, so `ss-10` can infer it, but the README's \"The write API\" should say so explicitly, or the envelope's members could carry `{ record, rev }` like `current` does.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-9e624f6aeeaf": {
+          "digest": "9e624f6aeeafbe5e211af38324ecc1c06da54fc31d591754726530e6cfa1c392",
+          "text": "**O1. New members are not held to `ss-08`'s id format.** `addMember` (`server/src/db/writes.ts`) refuses a member id or `householdId` that fails `isValidId` (`A-Za-z0-9_-`, 1 to 64) with `invalid_id`, and that check sits in `addMember`, not in `readNewMember`, which the plan reuses. The plan's \"New members\" paragraph lists `member_limit`, `missing_reference`, `id_in_use` and the `position` rule, but no id-format rule. An expense save could therefore store a member with an id such as `a b` or a 100-character id. The `ss-08` member routes reject that id in the URL (`invalid_id`), so nobody could rename that member, mark them as left or delete them. The app always uses `crypto.randomUUID()`, so the app itself never hits this. Suggested fix: apply `isValidId` to each new member's `id` and `householdId` (422 `invalid_id`), as `addMember` does, and add one CP2 case.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T17:36:03.000Z"
+            }
+          ]
+        },
+        "F-1f349ef185e1": {
+          "digest": "1f349ef185e1d28f322cd5e41bbb87e56383b58dcc30cafe8e5fba8293efc9ab",
+          "text": "**O2. The CP3 maximal-body test needs its member data spelled out.** The plan wants 50 `newMembers` saved with an itemised expense (201), then \"the same expense replaced with `If-Match`\" (200). This only works if three things hold. The household starts with no members. No more than 20 of the 50 are active on the same day (`peakActiveWith`), so they need staggered `joinedOn`/`leftOn` periods. The replace sends no `newMembers` again; otherwise it gets `id_in_use` or `member_limit`. Also, \"the largest valid itemised expense\" is not bounded by the shared reader. Item and person ids, and the receipt's `merchant`, `merchantTaxId` and `date`, have no length limit. The 512 KiB limit covers what the app generates (UUID ids, names of at most 60 characters even when fully `\\u` escaped, about 250 KB in all), and that is the right claim to make. Wording only. The implementer will find the setup anyway.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T17:36:03.000Z"
+            }
+          ]
+        },
+        "F-89668a48f3c2": {
+          "digest": "89668a48f3c2601306b27f0398117ae17076b4064d32f572413398ee83d551ef",
+          "text": "CP1’s field-rule test (`docs/milestones/ss-09-api-write-ledger-PLAN.md:215`) expects a changed `v` to return `immutable_field`. The reused shared readers reject unsupported versions first, producing `invalid_record`, as existing household tests establish. Align that expectation with the readers; both outcomes remain HTTP 422.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T17:39:01Z"
+            }
+          ]
+        }
       }
     }
   },
