@@ -25,6 +25,9 @@
 | 19 | [Let a self-hosted deployment choose the server store](items/ss-11-store-selection.md) `ss-11-store-selection` | Next | 2 | ss-10-http-store, ss-05-server-image |
 | 20 | [Import this device's data into the server](items/ss-12-import-local.md) `ss-12-import-local` | Next | 3 | ss-11-store-selection, ss-09-api-write-ledger |
 | 21 | [Drive two browsers against one server end to end](items/ss-13-two-browsers-e2e.md) `ss-13-two-browsers-e2e` | Next | 2 | ss-12-import-local |
-| 22 | [Deploy the server and PostgreSQL on the homelab](items/ss-14-deploy-homelab.md) `ss-14-deploy-homelab` | Idea | - | ss-05-server-image, ss-13-two-browsers-e2e |
-| 23 | M6 Export, import, backup and sharing `milestone-6` | Idea | - | - |
-| 24 | M7 Installable PWA and public deployment `milestone-7` | Idea | - | - |
+| 22 | [Publish the Settle images for amd64 as well](items/ss-13b-amd64-images.md) `ss-13b-amd64-images` | Next | 2 | ss-05-server-image |
+| 23 | [Deploy the server and PostgreSQL on the homelab](items/ss-14-deploy-homelab.md) `ss-14-deploy-homelab` | Idea | - | ss-13b-amd64-images, ss-13-two-browsers-e2e |
+| 24 | M6 Export, import, backup and sharing `milestone-6` | Idea | - | - |
+| 25 | M7 Installable PWA and public deployment `milestone-7` | Idea | - | - |
+| 26 | [Experiment: a small model on the Nitro GPU reads receipts](items/exp-gpu-receipt-reader.md) `exp-gpu-receipt-reader` | Idea | - | ss-14-deploy-homelab |
+| 27 | [Receipt reading follow-ups: the date's last digit and weighed-line details](items/receipt-read-followups.md) `receipt-read-followups` | Idea | - | - |

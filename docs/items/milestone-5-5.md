@@ -24,7 +24,8 @@ check per record. Authentication is deliberately out of scope. ADR 0007 (the fir
 11. `ss-11-store-selection`: Let a self-hosted deployment choose the server store
 12. `ss-12-import-local`: Import this device's data into the server
 13. `ss-13-two-browsers-e2e`: Drive two browsers against one server end to end
-14. `ss-14-deploy-homelab`: Deploy the server and PostgreSQL on the homelab (homelab-gitops; not a Controller item)
+14. `ss-13b-amd64-images`: Publish the Settle images for amd64 as well (the server will run on `amd64-node-01`)
+15. `ss-14-deploy-homelab`: Deploy the server and PostgreSQL on the homelab (homelab-gitops; not a Controller item)
 
 **Rules for every slice:** one new mechanism at most; the local-first build keeps working unchanged; a
 schema change needs a migration step and an upgrade check; receipt reading stays in the browser; real
