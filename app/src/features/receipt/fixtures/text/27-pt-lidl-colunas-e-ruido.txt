@@ -1,0 +1,20 @@
+Mercado Exemplo Lda
+Rua das Amostras 12
+1000-001 Lisboa
+NIF 500123454
+Fatura Simplificada FS 2026/12346
+2026-12-13 11:05
+EUR
+Pao Integral 1,29 A
+Queijo Fresco Natural bSTS 1,49 A
+Arroz Agulha Exemplo 1,64 2 3,28 B
+Promoção -0,78
+Sumo de Laranja 0,75 X 4 3,00 A
+Preparado Carne Exemplo 11,69 2 2338 B
+Cola Zero Exemplo 02 teis msboq 2ot 3,69 A
+Deposito 0.10 0,10 8 0,80F
+Deposito 0.20 0,20 F
+qqA sr osiniqo
+------------
+Total 36,35
+MULTIBANCO 36,35

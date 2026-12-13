@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { repairLineText, trimNoiseTail } from './lineRepair.ts'
+
+describe('repairLineText', () => {
+  it('restores a leading zero in front of a multiplication sign', () => {
+    expect(repairLineText('DELICIA DE MACA ,75 X 4 3,00 A')).toBe(
+      'DELICIA DE MACA 0,75 X 4 3,00 A',
+    )
+  })
+
+  it('restores a lost decimal separator when the arithmetic closes', () => {
+    expect(repairLineText('PREPARADO CARNE PIC. 11,69 2 2338 B')).toBe(
+      'PREPARADO CARNE PIC. 11,69 x 2 23,38 B',
+    )
+    expect(repairLineText('PREPARADO CARNE PIC. 11,69 x 2 2338 B')).toBe(
+      'PREPARADO CARNE PIC. 11,69 x 2 23,38 B',
+    )
+    expect(repairLineText('Deposito 0,10 8 080F')).toBe(
+      'Deposito 0,10 x 8 0,80F',
+    )
+  })
+
+  it('leaves a total that does not match the unit price and quantity', () => {
+    expect(repairLineText('PREPARADO 11,69 2 2339 B')).toBe(
+      'PREPARADO 11,69 2 2339 B',
+    )
+    expect(repairLineText('BEBIDA 129 A')).toBe('BEBIDA 129 A')
+    expect(repairLineText('PAO 1,29 A')).toBe('PAO 1,29 A')
+  })
+})
+
+describe('trimNoiseTail', () => {
+  const trim = (name: string) => trimNoiseTail(name.split(' ')).join(' ')
+
+  it('removes mirrored show-through text after a name', () => {
+    expect(trim('PEPINOS AGRIDOCE bSTS')).toBe('PEPINOS AGRIDOCE')
+    expect(trim('Coca Cola Zero 02 teis msboq 2ot')).toBe('Coca Cola Zero')
+    expect(trim('Deposito bi qqAB ošinigo su2')).toBe('Deposito')
+    expect(trim('BATATAS RUSTICAS E 7L9')).toBe('BATATAS RUSTICAS E')
+  })
+
+  it('keeps names that are real', () => {
+    for (const name of [
+      'MonsterUltraWhite Se',
+      'Pão de Forma',
+      'LEITE MEIO GORDO 1L',
+      'AGUA 1.5L',
+      'MORTADELA C/AZEITONAS FATIA',
+      'Coca Cola Zero',
+      'Bolo de cenoura',
+      'Iogurte Grego 4x120g',
+      'Cerveja Sagres 6x33cl',
+    ]) {
+      expect(trim(name)).toBe(name)
+    }
+  })
+
+  it('keeps one token', () => {
+    expect(trimNoiseTail(['2ot'])).toEqual(['2ot'])
+  })
+})
