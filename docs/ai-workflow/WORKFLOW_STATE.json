@@ -12659,6 +12659,877 @@
         "evaluated_at": "2026-12-13T17:02:07Z",
         "workflow_release": "2.29.22"
       }
+    },
+    "ss-09-api-write-ledger": {
+      "work_item_type": "product",
+      "work_item_kind": "product",
+      "work_item_id": "ss-09-api-write-ledger",
+      "parent_work_item_id": null,
+      "plan_path": "docs/milestones/ss-09-api-write-ledger-PLAN.md",
+      "registry_path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
+      "mapping_path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
+      "governing_workflow_version": "2.2",
+      "phase": "MILESTONE_COMPLETE",
+      "plan_revision": 2,
+      "implementation_revision": 1,
+      "functional_review_round": null,
+      "base_commit": "e0e46ce5addb150229ec8ee7719918d15848df02",
+      "reviewed_implementation_head": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+      "current_checkpoint_id": null,
+      "last_completed_checkpoint_id": "CP3",
+      "checkpoints": {
+        "CP1": {
+          "status": "COMPLETE",
+          "start_commit": "4e91ea5fd64a0c741d183f8e4334e72092a82275"
+        },
+        "CP2": {
+          "status": "COMPLETE",
+          "start_commit": "fde8dec18f622b62f3f0f371dcb3ab04fabbc079"
+        },
+        "CP3": {
+          "status": "COMPLETE",
+          "start_commit": "d088f17212d0bb0aa0e9598899f5fa9c4f8502f9"
+        }
+      },
+      "current_bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+      "plan_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+        "approved_review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f10f678ba555b8458f17482ddba63edfc60b5b31"
+          },
+          {
+            "path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a40b0f2e9401dd1d0f18dca22569491c7b00548b"
+          },
+          {
+            "path": "docs/milestones/ss-09-api-write-ledger-PLAN.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9073a26093369f551e9966a18a1d44b69ec9ff93"
+          }
+        ],
+        "reviewed_content_commit": null,
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-13T17:40:59Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+            "ledger": {
+              "local": {
+                "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "618eaad2ca57c519da83ea0510bd7d50e46508387d4a54a6c5463e9531fbf892",
+                "ledger_entry_sha256": "6ff74f780f6e958cb377ccf6c62b59afe0a8b66667d7747c5dba338e63180e44",
+                "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+                "verdict": "APPROVE",
+                "round": 2,
+                "verdict_sha256": "b4caef10651edcb08e2ce27c1a5eb80eca0bca1e12b8f940e6bc47ca404dbb39",
+                "ledger_entry_sha256": "436d7c7710853c04126ed0da2142f3c68751eb5a16a37f2bcd4211da6fca3c7b",
+                "run_ref": "codex:20261213T173652Z-cc35a8f6",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-13T17:40:59Z",
+          "workflow_release": "2.29.22"
+        }
+      },
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+        "approved_review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-09-api-write-ledger-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fb3112e96269e948080ee04df4361b53e353d014"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "78ed6088aa22ca928b5d13b641b8c99bebb86488"
+          },
+          {
+            "path": "server/src/api.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "885588f0c9fb4214735f77579f8578868da64466"
+          },
+          {
+            "path": "server/src/apiLedgerWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "0dc5cf608f7c0603d26b6a93d81ce9c18276d2ca"
+          },
+          {
+            "path": "server/src/apiLedgerWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "3eca505942a72e617ddec946103d01381266647b"
+          },
+          {
+            "path": "server/src/apiWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6640acff64e3c1564acc40db3fe63870c6f8e19b"
+          },
+          {
+            "path": "server/src/apiWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "bae52fcb746dcebd136f1978c8c583413ce36149"
+          },
+          {
+            "path": "server/src/body.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9e44a528ac59a558f46564c518265e92ff8b4003"
+          },
+          {
+            "path": "server/src/db/ledgerWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "5d80352df7e337730da031404cb28bbe02e2b650"
+          },
+          {
+            "path": "server/src/db/ledgerWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "47f766551bd1e38b4c30e7c4b8e4738cb5dc3ad7"
+          },
+          {
+            "path": "server/src/db/writes.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a2cecd21b19cb34ca34ea34c63b48b889a8b6ac6"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6d7c6f6b15d342e8d77545022fdcf7080709dabb"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f5063cf85e0fa69725bba02b2e08bfec3d69f88b"
+          }
+        ],
+        "reviewed_content_commit": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-13T18:44:53Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "ledger": {
+              "local": {
+                "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "953f35fd485b6276e87db3696d312fe13ce45bf3e93bffa98efba867427cd424",
+                "ledger_entry_sha256": "e280adca774b342380e9a6e939ad948ec0fe87ada302606dd9f59d78627f4382",
+                "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "6c995f41ecf7cb23f121dc5378a9fd2e1c9f304b40ce100f5495e4d38a9a784a",
+                "ledger_entry_sha256": "30773b4238092503cd739ab11af746da4429f103ba35b9d0858a08627c83e91d",
+                "run_ref": "codex:20261213T184228Z-85b2bb9c",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-13T18:44:53Z",
+          "workflow_release": "2.29.22"
+        }
+      },
+      "technical_review_block_pins": [],
+      "plan_review_stages": {
+        "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+        "LOCAL_MODEL_PLAN_REVIEW": {
+          "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-13T17:36:03.000Z",
+          "verdict_sha256": "618eaad2ca57c519da83ea0510bd7d50e46508387d4a54a6c5463e9531fbf892",
+          "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_PLAN_REVIEW": {
+          "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+          "verdict": "APPROVE",
+          "round": 2,
+          "completed_at": "2026-12-13T17:39:01Z",
+          "verdict_sha256": "b4caef10651edcb08e2ce27c1a5eb80eca0bca1e12b8f940e6bc47ca404dbb39",
+          "run_ref": "codex:20261213T173652Z-cc35a8f6",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "functional_acceptance_status": null,
+      "blocking_decisions": [],
+      "review_round_counts": {
+        "plan": {
+          "local": 2,
+          "external": 1
+        },
+        "implementation": {
+          "local": 1,
+          "external": 1
+        }
+      },
+      "state_revision": 20,
+      "last_transition": "2026-12-13T19:04:09Z",
+      "feedback_layout": "scoped",
+      "plan_review_binding": {
+        "status": "BOUND",
+        "at": "2026-12-13T17:32:50.000Z",
+        "consumed": {
+          "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+          "plan_revision": 1,
+          "legacy": false
+        },
+        "published": {
+          "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+          "plan_revision": 2
+        },
+        "bound": {
+          "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+          "bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
+          "plan_revision": 2
+        }
+      },
+      "consumed_plan_review_content_ids": [
+        "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1"
+      ],
+      "optional_findings": {
+        "F-7bb859e8eb77": {
+          "digest": "7bb859e8eb77c90a18aa41a7fdab7ff5acd464b1925c3c9247f20195450d3626",
+          "text": "**O1. Unreadable expense/settlement rows can never be deleted through the API.** The plan answers `expense_not_found`/`settlement_not_found` for a delete of a row that does not read. The repository's `deleteExpense`/`deleteSettlement` delete any id. The member delete of `ss-08` refuses with `member_in_use`/`unreadable` while any unreadable expense or payment of the household exists, so a single corrupted row blocks every member delete in that household until someone repairs it in SQL. That may be the intended fail-closed choice: the app sees no ids for unreadable rows anyway. If so, record it under \"Known limitations\" so `ss-10` does not rediscover it.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-1dce095ff7de": {
+          "digest": "1dce095ff7dea94e78eb566b41a519fdc74b753c4d1c2e2a734572d774831fe6",
+          "text": "**O2. \"As the repository's `replacing` check does\" overstates the match.** The repository compares only the stored `householdId` field, so it *would* overwrite an unreadable row of the same household. The plan refuses (`*_not_found`). The server's rule is stricter and defensible. Say so instead of calling it the same rule.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-02a9081c2d30": {
+          "digest": "02a9081c2d306f8f9cb780d9a088d0f45d057304e9ac2ae45036da5ed24ce068",
+          "text": "**O3. Create re-select that finds no row is unspecified.** After `ON CONFLICT (id) DO NOTHING` inserts nothing, a delete committed between the insert and the re-select leaves no row. Say what the answer is (for example `id_in_use`, or a retry of the insert), so that the implementation does not produce `internal`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-504dd457bbdc": {
+          "digest": "504dd457bbdcdd082b7f7b05283a0dd100403cde5867f31171e2a0d5623af141",
+          "text": "**O4. CP3's second deliberate break may not be detected as written.** The test for \"writing the `current` of a 409 from the sent body instead of the stored row\" only fails if the stale request's body differs from the stored record. If the stale `PUT` resends the record the first write stored, a `current` built from the body is identical. State that the stale request sends a different body, and assert `current.rev`.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-36c6768ea685": {
+          "digest": "36c6768ea6857917fe2ed637e6513f1543d6708f3c7a1418379a3cf770578eef",
+          "text": "**O5. The `{ expense, members }` envelope gives the new members no `rev`.** `ETag` is the expense's. New members are always at `rev` 1, so `ss-10` can infer it, but the README's \"The write API\" should say so explicitly, or the envelope's members could carry `{ record, rev }` like `current` does.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 1,
+              "review_content_id": "200b33b3876b852bce9ef61616e868562ab6d860fb2d64351b8c895641105ae1",
+              "verdict": "REVISE",
+              "at": "2026-12-13T18:05:00.000Z"
+            }
+          ]
+        },
+        "F-9e624f6aeeaf": {
+          "digest": "9e624f6aeeafbe5e211af38324ecc1c06da54fc31d591754726530e6cfa1c392",
+          "text": "**O1. New members are not held to `ss-08`'s id format.** `addMember` (`server/src/db/writes.ts`) refuses a member id or `householdId` that fails `isValidId` (`A-Za-z0-9_-`, 1 to 64) with `invalid_id`, and that check sits in `addMember`, not in `readNewMember`, which the plan reuses. The plan's \"New members\" paragraph lists `member_limit`, `missing_reference`, `id_in_use` and the `position` rule, but no id-format rule. An expense save could therefore store a member with an id such as `a b` or a 100-character id. The `ss-08` member routes reject that id in the URL (`invalid_id`), so nobody could rename that member, mark them as left or delete them. The app always uses `crypto.randomUUID()`, so the app itself never hits this. Suggested fix: apply `isValidId` to each new member's `id` and `householdId` (422 `invalid_id`), as `addMember` does, and add one CP2 case.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T17:36:03.000Z"
+            }
+          ]
+        },
+        "F-1f349ef185e1": {
+          "digest": "1f349ef185e1d28f322cd5e41bbb87e56383b58dcc30cafe8e5fba8293efc9ab",
+          "text": "**O2. The CP3 maximal-body test needs its member data spelled out.** The plan wants 50 `newMembers` saved with an itemised expense (201), then \"the same expense replaced with `If-Match`\" (200). This only works if three things hold. The household starts with no members. No more than 20 of the 50 are active on the same day (`peakActiveWith`), so they need staggered `joinedOn`/`leftOn` periods. The replace sends no `newMembers` again; otherwise it gets `id_in_use` or `member_limit`. Also, \"the largest valid itemised expense\" is not bounded by the shared reader. Item and person ids, and the receipt's `merchant`, `merchantTaxId` and `date`, have no length limit. The 512 KiB limit covers what the app generates (UUID ids, names of at most 60 characters even when fully `\\u` escaped, about 250 KB in all), and that is the right claim to make. Wording only. The implementer will find the setup anyway.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "LOCAL_MODEL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T17:36:03.000Z"
+            }
+          ]
+        },
+        "F-89668a48f3c2": {
+          "digest": "89668a48f3c2601306b27f0398117ae17076b4064d32f572413398ee83d551ef",
+          "text": "CP1’s field-rule test (`docs/milestones/ss-09-api-write-ledger-PLAN.md:215`) expects a changed `v` to return `immutable_field`. The reused shared readers reject unsupported versions first, producing `invalid_record`, as existing household tests establish. Align that expectation with the readers; both outcomes remain HTTP 422.",
+          "raised": [
+            {
+              "stage": "plan",
+              "role": "MANUAL_EXTERNAL_PLAN_REVIEW",
+              "round": 2,
+              "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T17:39:01Z"
+            }
+          ]
+        },
+        "F-1ea73a83098f": {
+          "digest": "1ea73a83098f460ff9440367401db81fb33fd123a740ff4187912aace2907db8",
+          "text": "`server/README.md` (\"The write API\", lock paragraph) says \"A replace or delete then locks the record's own row `FOR UPDATE`, always after the household row\". A delete takes no household lock: `deleteRecord` (`server/src/db/ledgerWrites.ts:204`) locks only the record's row, as the plan says. An `ss-10` author reading the README could wrongly assume a delete is serialised against member writes. Change the sentence to say that a replace locks the row after the household row and a delete locks only the row.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T18:42:03Z"
+            }
+          ]
+        },
+        "F-d76e47d9ec5c": {
+          "digest": "d76e47d9ec5c8e08d5bee0e5d8b587dda4d2b1dde8996512ab14ee1c82b74ca8",
+          "text": "`server/README.md:154–162` says deletes lock the household before the record. Ledger deletes intentionally lock only the record (`server/src/db/ledgerWrites.ts:203–219`), matching the plan. Clarify the documentation.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T18:44:06Z"
+            }
+          ]
+        }
+      },
+      "implementation_review_stages": {
+        "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-13T18:42:03Z",
+          "verdict_sha256": "953f35fd485b6276e87db3696d312fe13ce45bf3e93bffa98efba867427cd424",
+          "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-13T18:44:06Z",
+          "verdict_sha256": "6c995f41ecf7cb23f121dc5378a9fd2e1c9f304b40ce100f5495e4d38a9a784a",
+          "run_ref": "codex:20261213T184228Z-85b2bb9c",
+          "reviewer_model": "openai/gpt-6.1-sol"
+        }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Ran `npm run typecheck && npm run lint && npm run format:check` (all exit 0) and `TEST_DATABASE_URL=<container> npm test`: 19 files, 299 tests passed, 0 skipped."
+            },
+            "log_digest": "d96736897f14faf3904a486dfd8eafa81d507d2fcdfd60f86337ffc71b636c56",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Settlement create 201 ETag \"1\" + Location; repeat 409 already_exists with current {record,rev:1} equal to the body."
+            },
+            "log_digest": "630efa0c83f9b9f0880053d2dd2a1e5cc245d3a8a83a3a5d836511143b665ca0",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Replace with If-Match \"1\": 200 ETag \"2\"; repeat 409 version_conflict current.rev 2; changed createdAt 422 immutable_field; v:2 422 invalid_record (v change is rejected as invalid_record, not immutable_field - observed, differs slightly from checklist wording); body id or householdId unlike URL 422 id_mismatch; fromId==toId, amount 0, \\u0000 in note: 422 invalid_record."
+            },
+            "log_digest": "e56abdc8635738916cebeb8ef5b475262b5c0510d1167373db4f96922d149e34",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. toId ghost on create and on replace: 409 missing_reference with no id in body; later valid create of the same id was 201 (nothing stored)."
+            },
+            "log_digest": "a9fbfa04f73ac8441b8ab29e1b21e790b1ebc80e354eedd2708d294ce59923ce",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Delete: stale tag 409 version_conflict, no If-Match 428, If-Match \"2\" 204, repeat 404 settlement_not_found, unknown id 404 settlement_not_found."
+            },
+            "log_digest": "f0adb6c1dfd274e098485b82eb16b1157cdb36fe01334c0e830ba0afa06cad20",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Expense create 201 {expense,members:[]} ETag \"1\" + Location; repeat 409 already_exists with current.record equal to the sent expense."
+            },
+            "log_digest": "8cbc4337bf47549f76078d3cb430ed58934dae6e63bd11bf467f7d58e59c6c1b",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-7": {
+            "flow_id": "flow-7",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Expense x2 with newMembers [zed]: 201, members has zed position 3, GET members lists zed at 3; repeat 409 already_exists; member with position 422 invalid_record; member householdId h9 409 missing_reference; existing id ana 409 id_in_use; after the refusals GET members and GET expenses show no extra member or expense."
+            },
+            "log_digest": "79d543263330a678c7101c41c7283d04e3e18a8cc0a43171fc39132866da6a7e",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-8": {
+            "flow_id": "flow-8",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Replace x1 with If-Match \"1\": 200 ETag \"2\" members []; stale tag 409 version_conflict with current; \\u0000 in description 422 invalid_record; changed createdAt 422 immutable_field; unknown payer and unknown split member 409 missing_reference; payer outside the split accepted (200). Itemised: the checklist's 'items do not sum' has no exact shape, so I ran two equivalent invalid itemised bodies (a bill person with no member mapping; a discount larger than the bill) - both 422 invalid_record; a valid itemised replace was 200."
+            },
+            "log_digest": "ee0d852b509ffea22391cb179843b9ba5e47b1aad0c35a52d2bf72723f150f6f",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-9": {
+            "flow_id": "flow-9",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Delete expense: stale tag 409, no If-Match 428, correct tag 204, GET list no longer shows it, repeat 404 expense_not_found, unknown id 404 expense_not_found; DELETE members/zed (referenced by x2) 409 member_in_use. (First attempt used a stale tag in my script and was redone with the right one; both logs kept.)"
+            },
+            "log_digest": "a86c15c4b9265003cceb484a378be7e5bfea54885aa6199c40c8425c9a096231",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-10": {
+            "flow_id": "flow-10",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Both record types: no header 428 precondition_required; both headers, If-Match *, W/\"1\", \"1\", \"2\", If-None-Match \"1\": 400 invalid_precondition; 65-char id and id with '.' 422 invalid_id; unknown household on PUT 404 household_not_found; '{' 400 invalid_json; text/plain 415; all problem+json with Cache-Control no-store, no input quoted. DEVIATIONS from the checklist wording, observed: (a) GET on a record URL is a valid existing read route from ss-08 (200 for an existing record, 404 not_found for an unknown id), not 405; unsupported methods (POST) return 405 with Allow: GET, PUT, DELETE. (b) DELETE on an unknown household answers 404 settlement_not_found / expense_not_found rather than household_not_found. Neither looks like a defect; recording passed with these noted for the reviewer."
+            },
+            "log_digest": "bc4207b7f066366b8ef2ba5a78a7e797f433a355836e0fb52aaa079b3d09a185",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          },
+          "flow-11": {
+            "flow_id": "flow-11",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Settlement body of 70000 bytes: 413 body_too_large with Connection: close. Expense body of 70000 bytes: 400 invalid_json (not a size refusal). Expense body 600000 bytes: 413. Valid itemised expense with 17 new members, 124700 bytes (17 people x 100 items): 201."
+            },
+            "log_digest": "679a21ca6b87585fb1933bb90c140a16f0c0f7445cb8da12669b1a886b5f8b68",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          },
+          "flow-12": {
+            "flow_id": "flow-12",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. 10 parallel settlement creates: all 201. 5 parallel expense replaces with the same If-Match: 1x200, 4x409. 10 parallel expense creates each with a new member in a 2-member household: all 201, positions 3..12 distinct. 15 more parallel: 8x201 then 7x409, and a further create returned 409 member_limit; active members capped at 20; no 500s."
+            },
+            "log_digest": "dde2320d6376fa60879593a9c2c2e7f6bb6abb5b869435d2cdbddf462aeff7ca",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          },
+          "flow-13": {
+            "flow_id": "flow-13",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Server stdout (148 lines, 0 with status 500): each line has only method, status, durationMs, route, time, level, msg; routes seen expenses.put/delete/get/list, settlements.put/delete/get, members.*, households.*; grep for postgres://, input text, URLs, paths found 0 matches."
+            },
+            "log_digest": "13b47e93fc5c02c1fd015b7ec98694c3b0b8166337093b6280b4bf72acdc0ddc",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 26,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/26"
+          },
+          "state": "open",
+          "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+          "observed_at": "2026-12-13T19:04:09Z",
+          "ingest_seq": 1,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-13T19:04:09Z",
+            "raw_sha256": "caf0ba05bf415b881fe044dbf58faa41c3d2b9dc6916e70c06041de296796b56",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "c848a9b9bbdd88cdbb19f2aa633b368405a46ed7e4de946eca54d113fb2302c4",
+            "owner_argv": [
+              "/usr/bin/gh",
+              "repo",
+              "view",
+              "RodrigoFAbreu/project-Settle",
+              "--json",
+              "isInOrganization"
+            ],
+            "owner_type": "User",
+            "owner_raw_sha256": "2e3ece538abfb76d23915a59e3bc9c91a4b582cb4eec30657aea731401a5f4b4"
+          },
+          "fact_id": "6fe295774888e7384f834673a00b0445c9faa3a5a43ff4383f5ffdbc63a7e13b"
+        },
+        "pr_reported": null,
+        "pr_keys": {
+          "reopened_for": [],
+          "applied": [],
+          "ingest_seq": 1
+        }
+      },
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-10', 'flow-11', 'flow-12', 'flow-13', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6', 'flow-7', 'flow-8', 'flow-9'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #26 at 8a1918056cc8504a0dab60457fe7ec703cfe4e7a is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+          "anchor_identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T18:44:53Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "b407c2f5188570b2d47d4b330f7e14678ae82b4de632157caa0d6ccc0431c608",
+              "log_digest": "d96736897f14faf3904a486dfd8eafa81d507d2fcdfd60f86337ffc71b636c56",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-10": {
+              "evidence_id": "fcea676ad4c7ad80d1f0de54ec09358f39c326d8250e4ba54e6a037b5f9b8a2c",
+              "log_digest": "bc4207b7f066366b8ef2ba5a78a7e797f433a355836e0fb52aaa079b3d09a185",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-11": {
+              "evidence_id": "40762349fed684171dcf83cc4dbf75607b59699be781a8c42788e966dec15c08",
+              "log_digest": "679a21ca6b87585fb1933bb90c140a16f0c0f7445cb8da12669b1a886b5f8b68",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-12": {
+              "evidence_id": "7a73f8adb9770a7f1230109740e1c870e20e5c7007225825f84cbbf2732e7845",
+              "log_digest": "dde2320d6376fa60879593a9c2c2e7f6bb6abb5b869435d2cdbddf462aeff7ca",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-13": {
+              "evidence_id": "9804f05ad70aff5bf501b1cae490561299f1f54abfda568d1de5c66eefd7e5a8",
+              "log_digest": "13b47e93fc5c02c1fd015b7ec98694c3b0b8166337093b6280b4bf72acdc0ddc",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-2": {
+              "evidence_id": "92bdc85b92e2e998c7e589b22ef09537a445a29c5c3add844ebcb4eb27892af5",
+              "log_digest": "630efa0c83f9b9f0880053d2dd2a1e5cc245d3a8a83a3a5d836511143b665ca0",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-3": {
+              "evidence_id": "7d1fba23e96ce0d77445a87ef76cecc38ea765d70e74c44ae06ac379f7fb2b3a",
+              "log_digest": "e56abdc8635738916cebeb8ef5b475262b5c0510d1167373db4f96922d149e34",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-4": {
+              "evidence_id": "ea45f6bbb72c8ca4b378f400612d8bf0a5cf0f87c330cb269b5ddc2fb4477ed7",
+              "log_digest": "a9fbfa04f73ac8441b8ab29e1b21e790b1ebc80e354eedd2708d294ce59923ce",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-5": {
+              "evidence_id": "e4dead00d0cf41021eb1a35c41ac00dfbddd5cfbb1ad9bcf43dafae3621f4fbb",
+              "log_digest": "f0adb6c1dfd274e098485b82eb16b1157cdb36fe01334c0e830ba0afa06cad20",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-6": {
+              "evidence_id": "c1b025dd5e4e1ac5875b2c979d978845bc3f48671004c2fd9c933a5ac7e90309",
+              "log_digest": "8cbc4337bf47549f76078d3cb430ed58934dae6e63bd11bf467f7d58e59c6c1b",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-7": {
+              "evidence_id": "3243b09aab23b6b4007cfddbdb5297731cad7fe8ce0af19b9545e13046c68e24",
+              "log_digest": "79d543263330a678c7101c41c7283d04e3e18a8cc0a43171fc39132866da6a7e",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-8": {
+              "evidence_id": "05490789c32cc7a15e77be119fedcb43c101b3da663fcd52cadf8a9ba877691c",
+              "log_digest": "ee0d852b509ffea22391cb179843b9ba5e47b1aad0c35a52d2bf72723f150f6f",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-9": {
+              "evidence_id": "68a1842d20912647906752286661b565c65e9c661b308db91c9649302233976b",
+              "log_digest": "a86c15c4b9265003cceb484a378be7e5bfea54885aa6199c40c8425c9a096231",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            }
+          },
+          "pr": {
+            "fact_id": "6fe295774888e7384f834673a00b0445c9faa3a5a43ff4383f5ffdbc63a7e13b",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "provenance": "workflow_gh",
+            "raw_sha256": "caf0ba05bf415b881fe044dbf58faa41c3d2b9dc6916e70c06041de296796b56"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-13T19:04:09Z",
+        "workflow_release": "2.29.22"
+      }
     }
   },
   "gate_policy_adoption": {

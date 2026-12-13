@@ -246,7 +246,76 @@ describe('startServer', () => {
     }
   })
 
+  it('answers the problem+json 404 to an expense write without DATABASE_URL', async () => {
+    const running = await startServer(config, logger)
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:${running.port}/api/v1/households/h1/expenses/e1`,
+        {
+          method: 'PUT',
+          headers: { 'If-None-Match': '*', 'Content-Type': 'application/json' },
+          body: '{}',
+        },
+      )
+      expect(res.status).toBe(404)
+      expect(await res.json()).toMatchObject({ code: 'not_found' })
+    } finally {
+      await running.shutdown()
+    }
+  })
+
   describe.skipIf(!databaseAvailable)('with DATABASE_URL', () => {
+    it('creates an expense with a PUT that a GET then reads', () =>
+      withTestSchema(async (client, schema) => {
+        await migrate(client, STEPS)
+        const T = '2026-11-01T10:00:00.000Z'
+        await client.query(
+          'INSERT INTO households (id, v, rev, name, created_at, updated_at) VALUES ($1, 1, 1, $2, $3, $3)',
+          ['hw', 'Written', T],
+        )
+        const running = await startServer(
+          { ...config, databaseUrl: urlForSchema(schema) },
+          logger,
+        )
+        try {
+          const url = `http://127.0.0.1:${running.port}/api/v1/households/hw`
+          const expense = {
+            v: 1,
+            id: 'e1',
+            householdId: 'hw',
+            description: 'Soup',
+            date: '2026-11-01',
+            category: 'groceries',
+            payerId: 'm1',
+            split: { kind: 'equal', amount: 500, memberIds: ['m1'] },
+            createdAt: T,
+            updatedAt: T,
+          }
+          const member = {
+            v: 1,
+            id: 'm1',
+            householdId: 'hw',
+            name: 'Ana',
+            joinedOn: '2026-01-01',
+          }
+          const put = await fetch(`${url}/expenses/e1`, {
+            method: 'PUT',
+            headers: {
+              'If-None-Match': '*',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ expense, newMembers: [member] }),
+          })
+          expect(put.status).toBe(201)
+          expect(put.headers.get('etag')).toBe('"1"')
+          const got = await fetch(`${url}/expenses/e1`)
+          expect(got.status).toBe(200)
+          expect(await got.json()).toEqual(expense)
+        } finally {
+          await running.shutdown()
+        }
+      }))
+
     it('creates a household with a PUT that a GET then reads', () =>
       withTestSchema(async (client, schema) => {
         await migrate(client, STEPS)

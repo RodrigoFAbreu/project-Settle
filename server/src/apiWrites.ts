@@ -13,10 +13,10 @@ import {
 } from './db/writes.ts'
 import { isValidId, type Stored } from './db/records.ts'
 
-const NO_STORE = { 'Cache-Control': 'no-store' }
-const BASE = '/api/v1/households'
+export const NO_STORE = { 'Cache-Control': 'no-store' }
+export const BASE = '/api/v1/households'
 
-const STATUS: Record<WriteCode, number> = {
+export const STATUS: Record<WriteCode, number> = {
   invalid_id: 422,
   invalid_record: 422,
   id_mismatch: 422,
@@ -28,9 +28,12 @@ const STATUS: Record<WriteCode, number> = {
   id_in_use: 409,
   member_limit: 409,
   member_in_use: 409,
+  missing_reference: 409,
+  expense_not_found: 404,
+  settlement_not_found: 404,
 }
 
-type Accepted = { kind: 'create' } | { kind: 'replace'; rev: number }
+export type Accepted = { kind: 'create' } | { kind: 'replace'; rev: number }
 
 type Precondition = Accepted | { kind: 'refused'; status: number; code: string }
 
@@ -65,13 +68,15 @@ function etag(stored: Stored<unknown>): Record<string, string> {
   return { ETag: `"${stored.rev}"` }
 }
 
-function sendRecord(
+/** Answers `stored` (its record, or `payload` when the answer wraps it). */
+export function sendRecord(
   res: ServerResponse,
   status: 200 | 201,
   stored: Stored<unknown>,
   location?: string,
+  payload: unknown = stored.record,
 ): void {
-  const text = JSON.stringify(stored.record)
+  const text = JSON.stringify(payload)
   res.writeHead(status, {
     'Content-Type': 'application/json',
     'Content-Length': Buffer.byteLength(text),
@@ -82,7 +87,7 @@ function sendRecord(
   res.end(text)
 }
 
-function sendFailure(res: ServerResponse, failure: WriteFailure): void {
+export function sendFailure(res: ServerResponse, failure: WriteFailure): void {
   const extra: { current?: unknown; reason?: string } = {}
   if (failure.current !== undefined) {
     extra.current = { record: failure.current.record, rev: failure.current.rev }
@@ -92,7 +97,7 @@ function sendFailure(res: ServerResponse, failure: WriteFailure): void {
 }
 
 /** The path's ids, then the query, then the preconditions. */
-function checked(
+export function checked(
   req: IncomingMessage,
   res: ServerResponse,
   ids: string[],
@@ -115,11 +120,12 @@ function checked(
 }
 
 /** The JSON body, or `null` after the refusal has been sent. */
-async function bodyOf(
+export async function bodyOf(
   req: IncomingMessage,
   res: ServerResponse,
+  limit: number = BODY_LIMIT,
 ): Promise<{ value: unknown } | null> {
-  const body = await readJsonBody(req, BODY_LIMIT)
+  const body = await readJsonBody(req, limit)
   if (body.ok) return { value: body.value }
   if (body.status === 413) {
     // What is left of the body is not read: the connection closes.

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-09-api-write-ledger",
+  "dispositions": {
+    "F-02a9081c2d30": {
+      "disposition": "fixed"
+    },
+    "F-1dce095ff7de": {
+      "disposition": "dropped",
+      "reason": "Plan wording only: the plan now says the server is stricter than the repository's replacing check on purpose (plan, 'another household' paragraph). No code or test involved."
+    },
+    "F-1f349ef185e1": {
+      "disposition": "dropped",
+      "reason": "Plan wording only. The implemented maximal-body test in server/src/apiLedgerWrites.test.ts sets up staggered members itself, and the README's 512 KiB claim covers what the app generates."
+    },
+    "F-36c6768ea685": {
+      "disposition": "fixed"
+    },
+    "F-504dd457bbdc": {
+      "disposition": "fixed"
+    },
+    "F-7bb859e8eb77": {
+      "disposition": "fixed"
+    },
+    "F-89668a48f3c2": {
+      "disposition": "fixed"
+    },
+    "F-9e624f6aeeaf": {
+      "disposition": "fixed"
+    },
+    "F-1ea73a83098f": {
+      "disposition": "follow-up",
+      "link": "https://github.com/RodrigoFAbreu/project-Settle/blob/main/docs/items/ss-10-http-store.md"
+    },
+    "F-d76e47d9ec5c": {
+      "disposition": "follow-up",
+      "link": "https://github.com/RodrigoFAbreu/project-Settle/blob/main/docs/items/ss-10-http-store.md"
+    }
+  }
+}

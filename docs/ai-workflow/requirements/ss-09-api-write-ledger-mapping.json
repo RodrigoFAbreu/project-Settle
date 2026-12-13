@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-09-api-write-ledger",
+  "requirements": {
+    "REQ-1": {
+      "description": "PUT and DELETE on /api/v1/households/{id}/settlements/{settlementId} save and delete a payment with the repository contract: the household exists and reads, both members belong to it (409 missing_reference), an edit only replaces a payment of this household that exists (404), the id, householdId, v and createdAt are checked, each answering the stored record with its rev as the ETag",
+      "checkpoint_ids": [
+        "CP1",
+        "CP3"
+      ]
+    },
+    "REQ-2": {
+      "description": "PUT and DELETE on /api/v1/households/{id}/expenses/{expenseId} save and delete an expense with the repository contract; the body {expense, newMembers?} writes the members the save dialog adds in the same transaction (positions after the last, 20 active and 50 in all, a taken id 409 id_in_use) and a failure leaves no member and no expense behind; every named member must exist in the household (409 missing_reference); the answer is {expense, members}",
+      "checkpoint_ids": [
+        "CP2",
+        "CP3"
+      ]
+    },
+    "REQ-3": {
+      "description": "Every ledger write checks the record rev: no precondition is 428, a malformed one 400, a stale If-Match 409 version_conflict and a create of an existing id 409 already_exists, each with the current record so a repeat is detected as equal; two writers on one record give one success and one 409; a save takes the household row FOR SHARE (FOR UPDATE when it adds members) and the record row FOR UPDATE, so a save naming a member and a delete of that member never both succeed",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2",
+        "CP3"
+      ]
+    },
+    "REQ-4": {
+      "description": "Each of the four settlement and expense write transactions and the routes is proven against real PostgreSQL by cases mirroring app/src/data/repository.test.ts and settlements.test.ts; app/ and shared/ are unchanged, the balances stay derived and client-side, no schema change, and server/README.md documents the write API for ss-10",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2",
+        "CP3"
+      ]
+    }
+  }
+}
