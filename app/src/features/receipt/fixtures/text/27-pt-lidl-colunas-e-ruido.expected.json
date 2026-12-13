@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "name": "Pao Integral",
+      "quantity": "1",
+      "unitPrice": "1.29",
+      "lineTotal": "1.29",
+      "needsCheck": false
+    },
+    {
+      "name": "Queijo Fresco Natural",
+      "quantity": "1",
+      "unitPrice": "1.49",
+      "lineTotal": "1.49",
+      "needsCheck": true
+    },
+    {
+      "name": "Arroz Agulha Exemplo",
+      "quantity": "1",
+      "unitPrice": "2.50",
+      "lineTotal": "2.50",
+      "needsCheck": false
+    },
+    {
+      "name": "Sumo de Laranja",
+      "quantity": "4",
+      "unitPrice": "0.75",
+      "lineTotal": "3.00",
+      "needsCheck": false
+    },
+    {
+      "name": "Preparado Carne Exemplo",
+      "quantity": "2",
+      "unitPrice": "11.69",
+      "lineTotal": "23.38",
+      "needsCheck": false
+    },
+    {
+      "name": "Cola Zero Exemplo",
+      "quantity": "1",
+      "unitPrice": "3.69",
+      "lineTotal": "3.69",
+      "needsCheck": true
+    },
+    {
+      "name": "Deposito",
+      "quantity": "8",
+      "unitPrice": "0.10",
+      "lineTotal": "0.80",
+      "needsCheck": false
+    },
+    {
+      "name": "Deposito",
+      "quantity": "1",
+      "unitPrice": "0.20",
+      "lineTotal": "0.20",
+      "needsCheck": false
+    }
+  ],
+  "warnings": [],
+  "merchant": "Mercado Exemplo Lda",
+  "merchantTaxId": "500123454",
+  "date": "2026-12-13",
+  "total": "36.35"
+}

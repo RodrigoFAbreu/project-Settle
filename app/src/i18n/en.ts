@@ -94,6 +94,10 @@ export const en = {
       hint: 'The first scan downloads the reader (about 27 MB) from this site; your browser keeps it for the next scans. Receipts never leave your device.',
     },
     about: {
+      heading: 'About Settle',
+      version: 'Version',
+      versionHint:
+        'The release this page was built from. A newer version shows here after a reload.',
       licences: 'Third-party licences',
       hint: 'The open-source libraries that read receipts, and their licences.',
     },

@@ -128,17 +128,35 @@ items:
     depends_on: [ss-12-import-local]
     size: 2
     detail: docs/items/ss-13-two-browsers-e2e.md
+  - id: ss-13b-amd64-images
+    title: "Publish the Settle images for amd64 as well"
+    status: next
+    order: 22
+    depends_on: [ss-05-server-image]
+    size: 2
+    detail: docs/items/ss-13b-amd64-images.md
   - id: ss-14-deploy-homelab
     title: "Deploy the server and PostgreSQL on the homelab"
     status: idea
-    order: 22
-    depends_on: [ss-05-server-image, ss-13-two-browsers-e2e]
+    order: 23
+    depends_on: [ss-13b-amd64-images, ss-13-two-browsers-e2e]
     detail: docs/items/ss-14-deploy-homelab.md
   - id: milestone-6
     title: "M6 Export, import, backup and sharing"
     status: idea
-    order: 23
+    order: 24
   - id: milestone-7
     title: "M7 Installable PWA and public deployment"
     status: idea
-    order: 24
+    order: 25
+  - id: exp-gpu-receipt-reader
+    title: "Experiment: a small model on the Nitro GPU reads receipts"
+    status: idea
+    order: 26
+    depends_on: [ss-14-deploy-homelab]
+    detail: docs/items/exp-gpu-receipt-reader.md
+  - id: receipt-read-followups
+    title: "Receipt reading follow-ups: the date's last digit and weighed-line details"
+    status: idea
+    order: 27
+    detail: docs/items/receipt-read-followups.md

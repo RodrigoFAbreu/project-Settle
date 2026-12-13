@@ -12,8 +12,11 @@ name: Build and publish
 #            else bumps patch (scripts/release/release.py, which
 #            .workflow-controller/policy.json mirrors).
 #   image    packages that release's ZIP into ghcr.io/rodrigofabreu/settle (ARM64),
-#            smoke-tests it and pushes X.Y.Z. A release created with
-#            GITHUB_TOKEN does not trigger other workflows, so it runs here.
+#            smoke-tests it and pushes it under the commit's tag only. A release
+#            created with GITHUB_TOKEN does not trigger other workflows, so it
+#            runs here.
+#   version  gives that digest the plain X.Y.Z tag after the smoke test (shared
+#            publish-image-version.yml; published versions are immutable).
 #   latest   promotes the image to :latest (shared promote-image.yml).
 #   server-image / server-latest
 #            the same for ghcr.io/rodrigofabreu/settle-server (ARM64): the
@@ -132,6 +135,7 @@ jobs:
       packages: write
     outputs:
       image_ref: ${{ steps.publish.outputs.image_ref }}
+      version: ${{ steps.publish.outputs.version }}
     env:
       TAG: ${{ inputs.tag || needs.release.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
@@ -194,16 +198,31 @@ jobs:
           docker buildx build --platform linux/arm64 --provenance=false --sbom=false \
             --build-arg "SETTLE_VERSION=$VERSION" \
             --build-arg "SOURCE_REVISION=$GITHUB_SHA" \
-            --tag "$IMAGE:$VERSION" --tag "$IMAGE:$GITHUB_SHA" \
+            --tag "$IMAGE:$GITHUB_SHA" \
             --push --metadata-file "$RUNNER_TEMP/metadata.json" "$RUNNER_TEMP/context"
           digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           echo "image_ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
-          echo "$IMAGE:$VERSION ($digest)" >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "$IMAGE:$GITHUB_SHA ($digest)" >> "$GITHUB_STEP_SUMMARY"
+
+  # The version tag is created only after the candidate (tagged with the commit)
+  # passed its smoke test; it is immutable (shared publish-image-version.yml).
+  version:
+    name: Publish the version tag
+    needs: image
+    permissions:
+      contents: read
+      packages: write
+    uses: RodrigoFAbreu/action-workflows/.github/workflows/publish-image-version.yml@main
+    with:
+      image: ghcr.io/rodrigofabreu/settle
+      source: ${{ needs.image.outputs.image_ref }}
+      version: ${{ needs.image.outputs.version }}
 
   latest:
     name: Promote the image to latest
-    needs: image
+    needs: [image, version]
     permissions:
       contents: read
       packages: write
@@ -224,6 +243,7 @@ jobs:
       packages: write
     outputs:
       image_ref: ${{ steps.publish.outputs.image_ref }}
+      version: ${{ steps.publish.outputs.version }}
     env:
       IMAGE: ghcr.io/rodrigofabreu/settle-server
       TAG: ${{ inputs.tag || needs.release.outputs.tag }}
@@ -287,16 +307,29 @@ jobs:
           docker buildx build --platform linux/arm64 --provenance=false --sbom=false \
             --build-arg "SETTLE_VERSION=$VERSION" \
             --build-arg "SOURCE_REVISION=$GITHUB_SHA" \
-            --tag "$IMAGE:$VERSION" --tag "$IMAGE:$GITHUB_SHA" \
+            --tag "$IMAGE:$GITHUB_SHA" \
             --push --metadata-file "$RUNNER_TEMP/metadata.json" "$RUNNER_TEMP/context"
           digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           echo "image_ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
-          echo "$IMAGE:$VERSION ($digest)" >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "$IMAGE:$GITHUB_SHA ($digest)" >> "$GITHUB_STEP_SUMMARY"
+
+  server-version:
+    name: Publish the server version tag
+    needs: server-image
+    permissions:
+      contents: read
+      packages: write
+    uses: RodrigoFAbreu/action-workflows/.github/workflows/publish-image-version.yml@main
+    with:
+      image: ghcr.io/rodrigofabreu/settle-server
+      source: ${{ needs.server-image.outputs.image_ref }}
+      version: ${{ needs.server-image.outputs.version }}
 
   server-latest:
     name: Promote the server image to latest
-    needs: server-image
+    needs: [server-image, server-version]
     permissions:
       contents: read
       packages: write
