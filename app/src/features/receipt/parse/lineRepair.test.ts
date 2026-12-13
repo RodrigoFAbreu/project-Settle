@@ -24,7 +24,17 @@ describe('repairLineText', () => {
     expect(repairLineText('PREPARADO CARNE PIC.11,69 2 2,38 B')).toBe(
       'PREPARADO CARNE PIC.11,69 2 23,38 B',
     )
+    expect(repairLineText('ARROZ AGULHACIGALA 1,64 2 28 B')).toBe(
+      'ARROZ AGULHACIGALA 1,64 2 3,28 B',
+    )
     expect(repairLineText('PAO 1,29 x 3 3,90 A')).toBe('PAO 1,29 x 3 3,90 A')
+  })
+
+  it('restores the separator of a discount amount', () => {
+    expect(repairLineText('Promoção 078')).toBe('Promoção 0,78')
+    expect(repairLineText('Desconto Cartão -150')).toBe('Desconto Cartão -1,50')
+    expect(repairLineText('Promoção 0,78')).toBe('Promoção 0,78')
+    expect(repairLineText('Mesa 7 Pessoas 450')).toBe('Mesa 7 Pessoas 450')
   })
 
   it('leaves a total that does not match the unit price and quantity', () => {

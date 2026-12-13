@@ -30,7 +30,7 @@ function formatCents(total: number): string {
 
 /** `unit [x] quantity total`, the total with its separator. */
 const WITH_TOTAL = new RegExp(
-  String.raw`(^|[\s.])${UNIT_PRICE}\s+(?:[x×*]\s*)?${QUANTITY}\s+(\d{1,6}[.,]\d{2})(?=\s*(?:\(?[A-Za-z]\)?)?\s*$)`,
+  String.raw`(^|[\s.])${UNIT_PRICE}\s+(?:[x×*]\s*)?${QUANTITY}\s+(\d{1,6}[.,]\d{2}|\d{1,7})(?=\s*(?:\(?[A-Za-z]\)?)?\s*$)`,
   'i',
 )
 
@@ -54,12 +54,24 @@ function mendTotal(text: string): string {
     WITH_TOTAL,
     (match, _lead: string, unit: string, quantity: string, total: string) => {
       const product = centsOf(unit) * Number(quantity)
-      const printed = centsOf(total)
-      return product !== printed &&
-        isSubsequence(String(printed), String(product))
+      const printed = total.replace(/[.,]/g, '')
+      return Number(printed) !== product &&
+        isSubsequence(printed, String(product))
         ? match.replace(total, formatCents(product))
         : match
     },
+  )
+}
+
+/** A discount line whose amount lost its separator: `Promoção 078`. */
+const DISCOUNT_LINE =
+  /^(\s*(?:promo|desc|poupan|desconto)\p{L}*\b.*?\s)(-?)(\d{1,2})(\d{2})$/iu
+
+function mendDiscount(text: string): string {
+  return text.replace(
+    DISCOUNT_LINE,
+    (_match, label: string, sign: string, whole: string, cents: string) =>
+      `${label}${sign}${Number(whole)},${cents}`,
   )
 }
 
@@ -72,7 +84,7 @@ export function repairLineText(text: string): string {
       return `${space}0${rest}`
     },
   )
-  return mendTotal(zero).replace(
+  return mendDiscount(mendTotal(zero)).replace(
     LOST_SEPARATOR,
     (match, space: string, unit: string, quantity: string, whole: string) =>
       centsOf(unit) * Number(quantity) === Number(whole)
