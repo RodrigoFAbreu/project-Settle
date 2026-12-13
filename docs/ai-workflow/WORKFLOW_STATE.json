@@ -12669,14 +12669,14 @@
       "registry_path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "IMPLEMENTING",
+      "phase": "SELF_REVIEWING_IMPLEMENTATION",
       "plan_revision": 2,
       "implementation_revision": null,
       "functional_review_round": null,
       "base_commit": "e0e46ce5addb150229ec8ee7719918d15848df02",
       "reviewed_implementation_head": null,
       "current_checkpoint_id": null,
-      "last_completed_checkpoint_id": "CP2",
+      "last_completed_checkpoint_id": "CP3",
       "checkpoints": {
         "CP1": {
           "status": "COMPLETE",
@@ -12685,6 +12685,10 @@
         "CP2": {
           "status": "COMPLETE",
           "start_commit": "fde8dec18f622b62f3f0f371dcb3ab04fabbc079"
+        },
+        "CP3": {
+          "status": "COMPLETE",
+          "start_commit": "d088f17212d0bb0aa0e9598899f5fa9c4f8502f9"
         }
       },
       "current_bundle_id": "0196e0a4a266367263cb6be9c4497816b3ddbff2d37be3830faa370b985481a4",
@@ -12813,8 +12817,8 @@
           "external": 0
         }
       },
-      "state_revision": 13,
-      "last_transition": "2026-12-13T17:55:16Z",
+      "state_revision": 15,
+      "last_transition": "2026-12-13T18:02:21Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",

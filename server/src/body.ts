@@ -3,6 +3,13 @@ import type { IncomingMessage } from 'node:http'
 /** The largest request body a write accepts. */
 export const BODY_LIMIT = 64 * 1024
 
+/**
+ * The largest body of an expense save: an itemised expense carries the whole
+ * bill (up to 100 items, each with up to 20 assignees), a receipt and up to
+ * 50 new members. Settlements and every other write keep `BODY_LIMIT`.
+ */
+export const EXPENSE_BODY_LIMIT = 512 * 1024
+
 export type BodyRefusal =
   | { status: 415; code: 'unsupported_media_type' }
   | { status: 413; code: 'body_too_large' }

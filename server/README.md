@@ -86,19 +86,36 @@ read) rejected. They are skipped, never deleted. Every answer carries
 
 `PUT` creates or replaces and `DELETE` removes (ADR 0007, decisions 5 to 7).
 Each is one `READ COMMITTED` transaction (`src/db/writes.ts`) behind a route in
-`src/apiWrites.ts`. There is no household delete, and expense and settlement
-writes are `ss-09`.
+`src/apiWrites.ts` (households and members) and `src/apiLedgerWrites.ts`
+(expenses and settlements, over `src/db/ledgerWrites.ts`). There is no
+household delete.
 
-| Method and path                                     | Precondition        | Body                              | Answers                                             |
-| --------------------------------------------------- | ------------------- | --------------------------------- | --------------------------------------------------- |
-| `PUT /api/v1/households/{id}`                       | `If-None-Match: *`  | `{ household, members }`          | 201, the household, `ETag`, `Location`              |
-| `PUT /api/v1/households/{id}`                       | `If-Match: "<rev>"` | the household record              | 200, the household, `ETag`                          |
-| `PUT /api/v1/households/{id}/members/{memberId}`    | `If-None-Match: *`  | the member **without** `position` | 201, the member with `position`, `ETag`, `Location` |
-| `PUT /api/v1/households/{id}/members/{memberId}`    | `If-Match: "<rev>"` | the member record                 | 200, the member, `ETag`                             |
-| `DELETE /api/v1/households/{id}/members/{memberId}` | `If-Match: "<rev>"` | none                              | 204                                                 |
+| Method and path                                             | Precondition        | Body                              | Answers                                             |
+| ----------------------------------------------------------- | ------------------- | --------------------------------- | --------------------------------------------------- |
+| `PUT /api/v1/households/{id}`                               | `If-None-Match: *`  | `{ household, members }`          | 201, the household, `ETag`, `Location`              |
+| `PUT /api/v1/households/{id}`                               | `If-Match: "<rev>"` | the household record              | 200, the household, `ETag`                          |
+| `PUT /api/v1/households/{id}/members/{memberId}`            | `If-None-Match: *`  | the member **without** `position` | 201, the member with `position`, `ETag`, `Location` |
+| `PUT /api/v1/households/{id}/members/{memberId}`            | `If-Match: "<rev>"` | the member record                 | 200, the member, `ETag`                             |
+| `DELETE /api/v1/households/{id}/members/{memberId}`         | `If-Match: "<rev>"` | none                              | 204                                                 |
+| `PUT /api/v1/households/{id}/expenses/{expenseId}`          | `If-None-Match: *`  | `{ expense, newMembers? }`        | 201, `{ expense, members }`, `ETag`, `Location`     |
+| `PUT /api/v1/households/{id}/expenses/{expenseId}`          | `If-Match: "<rev>"` | `{ expense, newMembers? }`        | 200, `{ expense, members }`, `ETag`                 |
+| `DELETE /api/v1/households/{id}/expenses/{expenseId}`       | `If-Match: "<rev>"` | none                              | 204                                                 |
+| `PUT /api/v1/households/{id}/settlements/{settlementId}`    | `If-None-Match: *`  | the settlement record             | 201, the settlement, `ETag`, `Location`             |
+| `PUT /api/v1/households/{id}/settlements/{settlementId}`    | `If-Match: "<rev>"` | the settlement record             | 200, the settlement, `ETag`                         |
+| `DELETE /api/v1/households/{id}/settlements/{settlementId}` | `If-Match: "<rev>"` | none                              | 204                                                 |
 
 A household is created **with its first members in one transaction**, so a
 failure never leaves an empty household; the members carry their `position`.
+
+**Expense saves carry their new members.** The body is the envelope
+`{ expense, newMembers? }` on both the create and the replace. `newMembers` are
+member records **without** `position` (the server assigns the next ones, under
+`ss-08`'s limits: 50 rows, 20 active on a day, the largest `integer` position)
+and may be absent or empty. The answer is `{ expense, members }`, `members`
+being the members this call added, with their `position`; the `ETag` is the
+expense's. **Those members are always at `rev` 1**, so the envelope carries no
+`rev` for them. The expense body is read up to 512 KiB (`EXPENSE_BODY_LIMIT`);
+every other write keeps 64 KiB.
 
 **Preconditions.** `If-Match` is exactly one strong tag `"<digits>"` and
 `If-None-Match` exactly `*`. Both, or an unusable one (a list, `*` for
@@ -122,8 +139,12 @@ sent **ignoring `position` and `v`**.
 body never quotes input. 400 `invalid_json`, `invalid_precondition`,
 `invalid_query`; 404 `household_not_found`, `member_not_found`; 409
 `version_conflict`, `already_exists`, `id_in_use`, `member_limit`,
-`member_in_use` (with `reason`: `referenced` or `unreadable`); 413
-`body_too_large` (over 64 KiB; the connection closes); 415
+`member_in_use` (with `reason`: `referenced` or `unreadable`),
+`missing_reference` (a payer, split member, or payment party that is not a
+member of the household that reads); 404 also `expense_not_found`,
+`settlement_not_found`; 413
+`body_too_large` (over 64 KiB, or 512 KiB for an expense; the connection
+closes); 415
 `unsupported_media_type`; 422 `invalid_record`, `invalid_id`, `id_mismatch`,
 `immutable_field`; 428 `precondition_required`; 500 `internal`. The checks run
 in this order and the first failure answers: the path's ids (1 to 64 of
@@ -133,9 +154,19 @@ field rules and the limits. A string holding U+0000 is 422 `invalid_record`.
 **The lock rule.** Every write except a household create takes
 `SELECT ... FROM households WHERE id = $1 FOR UPDATE` first, so two writers on
 one household are serialised (a create is serialised by the primary key). **An
-expense or settlement save (`ss-09`) takes the same row `FOR SHARE`:** that
-excludes a member delete or add, but not another save, so a save that names a
-member and a delete of that member cannot both pass their checks.
+expense or settlement save takes the same row `FOR SHARE`** (`FOR UPDATE` when
+an expense save adds members; the mode is decided from the body before the
+transaction, so a lock is never upgraded): that excludes a member delete or add,
+but not another save, so a save that names a member and a delete of that member
+cannot both pass their checks. A replace or delete then locks the record's own
+row `FOR UPDATE`, always after the household row.
+
+**Rules for `ss-10`.** A repeated expense create answers 409 `already_exists`
+(the expense's existence is checked before its new members), so the client
+**re-reads the members** to see what was added. A delete the user repeats may
+answer 404. A row that does not read can never be deleted through the API (404);
+`ss-08`'s member delete then refuses with `member_in_use` while any such expense
+or payment of the household exists, until it is repaired in SQL.
 
 ### The migration runner
 

@@ -35,7 +35,24 @@ reached by four `PUT` / `DELETE` routes (CP3). Three checkpoints. Plan:
   shared` is empty. Two deliberate breaks, each reverted: `FOR SHARE` when
   members are added fails the concurrent-adds test, and committing instead of
   rolling back a failed save fails the "no member left behind" tests.
-- **CP3:** not started.
+- **CP3 (complete):** `server/src/apiLedgerWrites.ts` (`ledgerWriteRoutes`:
+  `expenses.put`, `expenses.delete`, `settlements.put`, `settlements.delete`,
+  registered in `server.ts` after `writeRoutes`), on the plumbing
+  `apiWrites.ts` now exports (status table, path and precondition checks,
+  `bodyOf` with a limit, `sendRecord` with an optional payload, `sendFailure`);
+  `body.ts` gains `EXPENSE_BODY_LIMIT` (512 KiB, the expense `PUT` only). The
+  expense answers its `{ expense, members }` envelope. `apiLedgerWrites.test.ts`
+  (12 tests over real `http` and PostgreSQL, including the maximal itemised
+  expense with 50 new members, the stale-write `current`, the 405 and the
+  log-line cases), one `server.test.ts` case each with and without
+  `DATABASE_URL`, and the 405 expectations of `api.test.ts` and
+  `apiWrites.test.ts` updated. `README.md`'s "The write API" lists the four
+  routes, the envelope (new members at `rev` 1), the codes, the lock rule and
+  the two client rules for `ss-10`. From `server/`, `typecheck`, `lint`,
+  `format:check` and `npm test` pass (299 tests, with `TEST_DATABASE_URL`);
+  `git diff main -- app shared` is empty. Two deliberate breaks, each reverted:
+  a missing precondition treated as a create fails the precondition test, and a
+  409 `current` built from the sent body fails the stale-write test.
 
 ## Previously completed: ss-08-api-write-households — Add write endpoints for households and members
 

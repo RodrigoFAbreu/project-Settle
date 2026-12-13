@@ -4,6 +4,7 @@ import type pg from 'pg'
 import { afterEach, describe, expect, it } from 'vitest'
 import { apiRoutes } from './api.ts'
 import { writeRoutes } from './apiWrites.ts'
+import { ledgerWriteRoutes } from './apiLedgerWrites.ts'
 import { createHandler, healthRoute } from './handler.ts'
 import { createLogger } from './log.ts'
 import { migrate, STEPS } from './db/migrate.ts'
@@ -59,7 +60,12 @@ async function serve(pool: pg.Pool) {
     createHandler({
       version: '9.9.9',
       logger,
-      routes: [healthRoute('9.9.9'), ...apiRoutes(pool), ...writeRoutes(pool)],
+      routes: [
+        healthRoute('9.9.9'),
+        ...apiRoutes(pool),
+        ...writeRoutes(pool),
+        ...ledgerWriteRoutes(pool),
+      ],
     }),
   )
   open.push(server)
@@ -848,9 +854,9 @@ describe.skipIf(!databaseAvailable)('the /api/v1 writes', () => {
         [`${BASE}/h1/members`, ['PUT', 'DELETE'], 'GET'],
         [`${BASE}/h1/members/m1`, ['GET', 'POST'], 'PUT, DELETE'],
         [`${BASE}/h1/expenses`, ['PUT', 'DELETE'], 'GET'],
-        [`${BASE}/h1/expenses/e1`, ['PUT', 'DELETE'], 'GET'],
+        [`${BASE}/h1/expenses/e1`, ['POST'], 'GET, PUT, DELETE'],
         [`${BASE}/h1/settlements`, ['PUT', 'DELETE'], 'GET'],
-        [`${BASE}/h1/settlements/s1`, ['PUT', 'DELETE'], 'GET'],
+        [`${BASE}/h1/settlements/s1`, ['POST'], 'GET, PUT, DELETE'],
       ]
       for (const [path, methods, allow] of cases) {
         for (const method of methods) {
