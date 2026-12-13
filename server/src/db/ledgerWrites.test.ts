@@ -1,6 +1,10 @@
 import type pg from 'pg'
 import { describe, expect, it } from 'vitest'
-import type { Settlement } from '../../../shared/src/household.ts'
+import type {
+  Expense,
+  Member,
+  Settlement,
+} from '../../../shared/src/household.ts'
 import type { Cents } from '../../../shared/src/money.ts'
 import { migrate, STEPS } from './migrate.ts'
 import { createPool } from './pool.ts'
@@ -11,10 +15,25 @@ import {
   withTestPool,
   withTestSchema,
 } from './testDatabase.ts'
-import { deleteSettlement, saveSettlement } from './ledgerWrites.ts'
+import {
+  deleteExpense,
+  deleteSettlement,
+  saveExpense,
+  saveSettlement,
+} from './ledgerWrites.ts'
 import { addMember, deleteMember } from './writes.ts'
-import { SETTLEMENT_INSERT, settlementToRow } from './records.ts'
-import { listSettlements } from './reads.ts'
+import {
+  EXPENSE_INSERT,
+  SETTLEMENT_INSERT,
+  expenseToRow,
+  settlementToRow,
+} from './records.ts'
+import {
+  expensesWithReceiptKey,
+  getExpense,
+  listMembers,
+  listSettlements,
+} from './reads.ts'
 
 const T0 = '2026-11-01T10:00:00.000Z'
 const T1 = '2026-11-02T10:00:00.000Z'
@@ -545,5 +564,563 @@ describe.skipIf(!databaseAvailable)('settlement concurrency', () => {
       } finally {
         await tiny.end()
       }
+    }))
+})
+
+/* expenses */
+
+/** A quick-split expense of household `h1` of the `v2` fixture. */
+const expense = (id: string, over: Partial<Expense> = {}): Expense => ({
+  v: 1,
+  id,
+  householdId: 'h1',
+  description: 'Groceries',
+  date: '2026-11-01',
+  category: 'groceries',
+  payerId: 'ana',
+  split: { kind: 'equal', amount: 3000 as Cents, memberIds: ['ana', 'marta'] },
+  createdAt: T0,
+  updatedAt: T0,
+  ...over,
+})
+
+/** An itemised expense with a receipt and a receipt key. */
+const itemised = (id: string, over: Partial<Expense> = {}): Expense => ({
+  ...expense(id),
+  split: {
+    kind: 'itemised',
+    members: [
+      { personId: 'p1', memberId: 'ana' },
+      { personId: 'p2', memberId: 'marta' },
+    ],
+    bill: {
+      people: [
+        { id: 'p1', name: 'Ana' },
+        { id: 'p2', name: 'Marta' },
+      ],
+      items: [
+        {
+          id: 'i1',
+          name: 'Milk',
+          quantity: { numerator: 2, denominator: 1 },
+          unitPrice: 89 as Cents,
+          assignees: [
+            { personId: 'p1', weight: 1 },
+            { personId: 'p2', weight: 1 },
+          ],
+        },
+      ],
+      tax: { kind: 'amount', value: 0 },
+      taxMode: 'proportional',
+      tip: { kind: 'amount', value: 0 },
+      tipMode: 'proportional',
+      discount: { kind: 'amount', value: 0 },
+      payerId: 'p1',
+    },
+  } as Expense['split'],
+  receipt: {
+    merchant: 'Shop',
+    merchantTaxId: '502011475',
+    date: '2026-11-01',
+    total: 178 as Cents,
+    totalSource: 'qr',
+  },
+  receiptKey: `qr:502011475:${id}`,
+  ...over,
+})
+
+/** A member body as the save dialog sends it: no `position`, no `rev`. */
+const newMember = (id: string, over: Partial<Member> = {}) =>
+  ({
+    v: 1,
+    id,
+    householdId: 'h1',
+    name: id.toUpperCase(),
+    joinedOn: '2026-01-01',
+    ...over,
+  }) as Member
+
+const save = (
+  pool: pg.Pool,
+  e: Expense,
+  precondition: 'create' | { rev: number } = 'create',
+  newMembers?: unknown[],
+  householdId = 'h1',
+) =>
+  saveExpense(
+    pool,
+    householdId,
+    e.id,
+    newMembers === undefined ? { expense: e } : { expense: e, newMembers },
+    precondition,
+  )
+
+/** After joao left, so only ana and marta overlap the members added. */
+const LATE = '2026-10-15'
+
+const memberCount = (client: pg.Client) => count(client, 'members')
+
+describe.skipIf(!databaseAvailable)('expense saves', () => {
+  it('creates and replaces a quick split and an itemised split with a receipt', () =>
+    migrated(async (pool, client) => {
+      for (const e of [expense('x1'), itemised('x2')]) {
+        expect(await save(pool, e)).toEqual({
+          ok: true,
+          stored: { record: e, rev: 1 },
+          members: [],
+        })
+        const edited = { ...e, description: 'Edited', updatedAt: T1 }
+        expect(await save(pool, edited, { rev: 1 })).toEqual({
+          ok: true,
+          stored: { record: edited, rev: 2 },
+          members: [],
+        })
+        expect((await rowOf(client, 'expenses', e.id))?.rev).toBe(2)
+        expect((await getExpense(pool, 'h1', e.id))?.record).toEqual(edited)
+      }
+      const found = await expensesWithReceiptKey(pool, 'h1', 'qr:502011475:x2')
+      expect(found.map((f) => f.record.id)).toEqual(['x2'])
+    }))
+
+  it('answers an equal repeated create and a stale replace with the record sent', () =>
+    migrated(async (pool, client) => {
+      const e = expense('x1')
+      await save(pool, e)
+      expect(await save(pool, e)).toEqual({
+        ok: false,
+        code: 'already_exists',
+        current: { record: e, rev: 1 },
+      })
+      const edited = { ...e, description: 'Edited', updatedAt: T1 }
+      await save(pool, edited, { rev: 1 })
+      const before = await rowOf(client, 'expenses', 'x1')
+      expect(await save(pool, edited, { rev: 1 })).toEqual({
+        ok: false,
+        code: 'version_conflict',
+        current: { record: edited, rev: 2 },
+      })
+      expect(await rowOf(client, 'expenses', 'x1')).toEqual(before)
+    }))
+})
+
+describe.skipIf(!databaseAvailable)('expense references', () => {
+  it('refuses a payer, split member or item member that is unknown, foreign or corrupted', () =>
+    migrated(async (pool, client) => {
+      const before = await count(client, 'expenses')
+      const missing = { ok: false, code: 'missing_reference' }
+      for (const ghost of ['ghost', 'rui']) {
+        expect(await save(pool, expense('x1', { payerId: ghost }))).toEqual(
+          missing,
+        )
+        expect(
+          await save(
+            pool,
+            expense('x1', {
+              split: {
+                kind: 'equal',
+                amount: 3000 as Cents,
+                memberIds: ['ana', ghost],
+              },
+            }),
+          ),
+        ).toEqual(missing)
+        const it = itemised('x1')
+        const split = it.split as unknown as {
+          members: { personId: string; memberId: string }[]
+        }
+        split.members[1] = { personId: 'p2', memberId: ghost }
+        expect(await save(pool, it)).toEqual(missing)
+      }
+      await client.query("UPDATE members SET name = '' WHERE id = 'marta'")
+      expect(await save(pool, expense('x1'))).toEqual(missing)
+      expect(await count(client, 'expenses')).toBe(before)
+    }))
+
+  it('writes none of the new members when a reference is missing', () =>
+    migrated(async (pool, client) => {
+      const members = await memberCount(client)
+      expect(
+        await save(pool, expense('x1', { payerId: 'ghost' }), 'create', [
+          newMember('zed'),
+        ]),
+      ).toEqual({ ok: false, code: 'missing_reference' })
+      expect(await memberCount(client)).toBe(members)
+      expect(await rowOf(client, 'expenses', 'x1')).toBeUndefined()
+    }))
+
+  it('accepts a payer outside the split, and refuses an unknown household', () =>
+    migrated(async (pool) => {
+      const e = expense('x1', { payerId: 'joao' })
+      expect(await save(pool, e)).toMatchObject({ ok: true })
+      expect(
+        await save(
+          pool,
+          expense('x2', { householdId: 'nope' }),
+          'create',
+          [],
+          'nope',
+        ),
+      ).toEqual({ ok: false, code: 'household_not_found' })
+    }))
+})
+
+describe.skipIf(!databaseAvailable)('expense new members', () => {
+  it('stores a member added with the expense that names them, after the last', () =>
+    migrated(async (pool, client) => {
+      const e = expense('x1', {
+        split: {
+          kind: 'equal',
+          amount: 3000 as Cents,
+          memberIds: ['ana', 'zed'],
+        },
+      })
+      const result = await save(pool, e, 'create', [newMember('zed')])
+      expect(result).toMatchObject({
+        ok: true,
+        members: [{ record: { id: 'zed', position: 3 }, rev: 1 }],
+      })
+      expect((await rowOf(client, 'members', 'zed'))?.rev).toBe(1)
+    }))
+
+  it('keeps the order of two, and a replace may add members too', () =>
+    migrated(async (pool) => {
+      const e = expense('x1')
+      const first = await save(pool, e, 'create', [
+        newMember('m1'),
+        newMember('m2'),
+      ])
+      expect(
+        first.ok && first.members.map((m) => [m.record.id, m.record.position]),
+      ).toEqual([
+        ['m1', 3],
+        ['m2', 4],
+      ])
+      const second = await save(pool, { ...e, updatedAt: T1 }, { rev: 1 }, [
+        newMember('m3'),
+      ])
+      expect(second.ok && second.members[0]?.record.position).toBe(5)
+    }))
+
+  it('limits the active members to 20 and the rows to 50', () =>
+    migrated(async (pool, client) => {
+      // ana and marta are active; fill to 20 active (joao has left).
+      const fill = Array.from({ length: 18 }, (_, i) =>
+        newMember(`f${i}`, { joinedOn: LATE }),
+      )
+      expect(await save(pool, expense('x1'), 'create', fill)).toMatchObject({
+        ok: true,
+      })
+      const e2 = expense('x2')
+      expect(await save(pool, e2, 'create', [newMember('over')])).toEqual({
+        ok: false,
+        code: 'member_limit',
+      })
+      // One whose membership does not overlap is added.
+      expect(
+        await save(pool, e2, 'create', [
+          newMember('past', { joinedOn: '2020-01-01', leftOn: '2020-12-31' }),
+        ]),
+      ).toMatchObject({ ok: true })
+      // Rows in all: 3 + 18 + 1 = 22; add left members up to 50, then one more.
+      const rest = Array.from({ length: 28 }, (_, i) =>
+        newMember(`g${i}`, {
+          joinedOn: `${2000 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-01`,
+          leftOn: `${2000 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-02`,
+        }),
+      )
+      expect(await save(pool, expense('x3'), 'create', rest)).toMatchObject({
+        ok: true,
+      })
+      expect(await memberCount(client)).toBe(50 + 1) // plus h2's rui
+      expect(
+        await save(pool, expense('x4'), 'create', [
+          newMember('last', { joinedOn: '2010-01-01', leftOn: '2010-01-02' }),
+        ]),
+      ).toEqual({ ok: false, code: 'member_limit' })
+    }))
+
+  it('refuses an id in use, a duplicate in the list, and another household', () =>
+    migrated(async (pool, client) => {
+      const members = await memberCount(client)
+      const e = expense('x1')
+      expect(await save(pool, e, 'create', [newMember('ana')])).toEqual({
+        ok: false,
+        code: 'id_in_use',
+      })
+      expect(await save(pool, e, 'create', [newMember('rui')])).toEqual({
+        ok: false,
+        code: 'id_in_use',
+      })
+      expect(
+        await save(pool, e, 'create', [newMember('d'), newMember('d')]),
+      ).toEqual({ ok: false, code: 'id_in_use' })
+      expect(
+        await save(pool, e, 'create', [newMember('d', { householdId: 'h2' })]),
+      ).toEqual({ ok: false, code: 'missing_reference' })
+      expect(await memberCount(client)).toBe(members)
+    }))
+
+  it('refuses a body member with a position, or newMembers that is no list', () =>
+    migrated(async (pool) => {
+      const invalid = { ok: false, code: 'invalid_record' }
+      const withPosition = { ...newMember('d'), position: 9 }
+      expect(await save(pool, expense('x1'), 'create', [withPosition])).toEqual(
+        invalid,
+      )
+      expect(
+        await saveExpense(
+          pool,
+          'h1',
+          'x1',
+          { expense: expense('x1'), newMembers: 'd' },
+          'create',
+        ),
+      ).toEqual(invalid)
+      expect(await saveExpense(pool, 'h1', 'x1', [], 'create')).toEqual(invalid)
+      expect(await saveExpense(pool, 'h1', 'x1', null, 'create')).toEqual(
+        invalid,
+      )
+    }))
+
+  it('takes a member at position 2147483646 and refuses one past 2147483647', () =>
+    migrated(async (pool, client) => {
+      await client.query(
+        "UPDATE members SET position = 2147483645 WHERE id = 'joao'",
+      )
+      const e = expense('x1')
+      expect(await save(pool, e, 'create', [newMember('a')])).toMatchObject({
+        ok: true,
+        members: [{ record: { position: 2147483646 } }],
+      })
+      expect(
+        await save(pool, expense('x2'), 'create', [newMember('b')]),
+      ).toMatchObject({
+        ok: true,
+        members: [{ record: { position: 2147483647 } }],
+      })
+      const members = await memberCount(client)
+      expect(
+        await save(pool, expense('x3'), 'create', [newMember('c')]),
+      ).toEqual({ ok: false, code: 'member_limit' })
+      expect(await memberCount(client)).toBe(members)
+      expect(await rowOf(client, 'expenses', 'x3')).toBeUndefined()
+    }))
+
+  it('leaves no member behind on any failure after they were written', () =>
+    migrated(async (pool, client) => {
+      const members = await memberCount(client)
+      await save(pool, expense('x1'))
+      for (const [e, pre] of [
+        [expense('x1', { id: 'x9' }), 'create'], // id_mismatch
+        [expense('x1', { createdAt: T1 }), { rev: 1 }], // immutable_field
+        [expense('x1'), { rev: 7 }], // version_conflict
+        [expense('x1'), 'create'], // already_exists
+      ] as const) {
+        const r = await saveExpense(
+          pool,
+          'h1',
+          'x1',
+          { expense: e, newMembers: [newMember('zed')] },
+          pre,
+        )
+        expect(r.ok).toBe(false)
+      }
+      expect(await memberCount(client)).toBe(members)
+    }))
+})
+
+describe.skipIf(!databaseAvailable)('expense field rules and deletes', () => {
+  it('refuses mismatches, immutable fields and invalid content', () =>
+    migrated(async (pool, client) => {
+      await save(pool, expense('x1'))
+      const before = await rowOf(client, 'expenses', 'x1')
+      expect(
+        await saveExpense(
+          pool,
+          'h1',
+          'x1',
+          { expense: expense('x2') },
+          { rev: 1 },
+        ),
+      ).toEqual({ ok: false, code: 'id_mismatch' })
+      expect(
+        await saveExpense(
+          pool,
+          'h1',
+          'x1',
+          { expense: expense('x1', { householdId: 'h2' }) },
+          { rev: 1 },
+        ),
+      ).toEqual({ ok: false, code: 'id_mismatch' })
+      expect(
+        await save(pool, expense('x1', { createdAt: T1 }), { rev: 1 }),
+      ).toEqual({ ok: false, code: 'immutable_field' })
+      const bad = itemised('x5')
+      ;(
+        bad.split as unknown as { bill: { items: { unitPrice: number }[] } }
+      ).bill.items[0]!.unitPrice = -1
+      for (const e of [
+        expense('x5', { description: 'a\u0000b' }),
+        expense('x5', { description: '' }),
+        expense('x5', {
+          split: { kind: 'equal', amount: 0 as Cents, memberIds: ['ana'] },
+        }),
+        expense('x5', { createdAt: 'nope' }),
+        bad,
+      ]) {
+        expect(await save(pool, e)).toEqual({
+          ok: false,
+          code: 'invalid_record',
+        })
+      }
+      expect(await save(pool, expense('a b'))).toEqual({
+        ok: false,
+        code: 'invalid_id',
+      })
+      expect(await rowOf(client, 'expenses', 'x1')).toEqual(before)
+    }))
+
+  it("treats another household's and corrupted rows as absent", () =>
+    migrated(async (pool, client) => {
+      await client.query(
+        EXPENSE_INSERT,
+        expenseToRow(
+          expense('other', {
+            householdId: 'h2',
+            payerId: 'rui',
+            split: { kind: 'equal', amount: 100 as Cents, memberIds: ['rui'] },
+          }),
+          1,
+        ),
+      )
+      await client.query("UPDATE expenses SET description = '' WHERE id = 'e1'")
+      for (const id of ['other', 'e1']) {
+        const before = await rowOf(client, 'expenses', id)
+        expect(await save(pool, expense(id), 'create')).toEqual({
+          ok: false,
+          code: 'id_in_use',
+        })
+        expect(await save(pool, expense(id), { rev: 1 })).toEqual({
+          ok: false,
+          code: 'expense_not_found',
+        })
+        expect(await deleteExpense(pool, 'h1', id, 1)).toEqual({
+          ok: false,
+          code: 'expense_not_found',
+        })
+        expect(await rowOf(client, 'expenses', id)).toEqual(before)
+      }
+    }))
+
+  it('deletes, and refuses a missing id and a stale rev', () =>
+    migrated(async (pool, client) => {
+      expect(await deleteExpense(pool, 'h1', 'zzz', 1)).toEqual({
+        ok: false,
+        code: 'expense_not_found',
+      })
+      expect(await deleteExpense(pool, 'h1', 'e2', 4)).toMatchObject({
+        ok: false,
+        code: 'version_conflict',
+        current: { rev: 1 },
+      })
+      expect(await rowOf(client, 'expenses', 'e2')).toBeDefined()
+      expect(await deleteExpense(pool, 'h1', 'e2', 1)).toEqual({ ok: true })
+      expect(await rowOf(client, 'expenses', 'e2')).toBeUndefined()
+    }))
+})
+
+describe.skipIf(!databaseAvailable)('expense concurrency', () => {
+  it('two replaces with the same rev give one ok and one conflict', () =>
+    migrated(async (pool, client, schema) => {
+      const e = expense('x1')
+      await save(pool, e)
+      const holder = await withHolder(schema)
+      await holder.query('BEGIN')
+      await holder.query("SELECT id FROM expenses WHERE id = 'x1' FOR UPDATE")
+      const both = Promise.all(
+        ['A', 'B'].map((d) =>
+          save(pool, { ...e, description: d, updatedAt: T1 }, { rev: 1 }),
+        ),
+      )
+      expect(await settledWithin(both, 300)).toBe(false)
+      await holder.query('COMMIT')
+      holder.release()
+      const results = await both
+      expect(results.map((r) => r.ok).sort()).toEqual([false, true])
+      expect(results.find((r) => !r.ok)).toMatchObject({
+        code: 'version_conflict',
+        current: { rev: 2 },
+      })
+      expect((await rowOf(client, 'expenses', 'x1'))?.rev).toBe(2)
+    }))
+
+  it('concurrent saves that each add a member get distinct positions and never pass the limit', () =>
+    migrated(async (pool, client) => {
+      // 2 active already (ana, marta); add 8 more to make 10.
+      const seed = Array.from({ length: 8 }, (_, i) =>
+        newMember(`s${i}`, { joinedOn: LATE }),
+      )
+      await save(pool, expense('x0'), 'create', seed)
+      const results = await Promise.all(
+        Array.from({ length: 20 }, (_, i) =>
+          save(pool, expense(`c${i}`), 'create', [
+            newMember(`n${i}`, { joinedOn: LATE }),
+          ]),
+        ),
+      )
+      expect(results.filter((r) => r.ok)).toHaveLength(10)
+      const { items } = await listMembers(pool, 'h1')
+      const active = items.filter((m) => m.record.leftOn === undefined)
+      expect(active).toHaveLength(20)
+      const positions = items.map((m) => m.record.position)
+      expect(new Set(positions).size).toBe(positions.length)
+      expect(await count(client, 'expenses')).toBe(3 + 1 + 10)
+    }))
+
+  it('a save naming a member racing a deleteMember never does both', async () => {
+    for (let round = 0; round < 8; round++) {
+      await migrated(async (pool, client) => {
+        await addMember(pool, 'h1', 'extra', newMember('extra'))
+        const e = expense('x1', {
+          split: {
+            kind: 'equal',
+            amount: 3000 as Cents,
+            memberIds: ['ana', 'extra'],
+          },
+        })
+        const [saved, deleted] = await Promise.all([
+          save(pool, e),
+          deleteMember(pool, 'h1', 'extra', 1),
+        ])
+        const hasExpense = (await rowOf(client, 'expenses', 'x1')) !== undefined
+        const hasMember =
+          (await rowOf(client, 'members', 'extra')) !== undefined
+        expect(hasExpense && !hasMember).toBe(false)
+        if (saved.ok) {
+          expect(deleted).toEqual({
+            ok: false,
+            code: 'member_in_use',
+            reason: 'referenced',
+          })
+          expect(hasMember).toBe(true)
+        } else {
+          expect(saved).toEqual({ ok: false, code: 'missing_reference' })
+          expect(deleted).toEqual({ ok: true })
+        }
+      })
+    }
+  })
+
+  it('a save waits for a FOR UPDATE holder of the household, then completes', () =>
+    migrated(async (pool, client, schema) => {
+      const other = await withHolder(schema)
+      await other.query('BEGIN')
+      await other.query("SELECT id FROM households WHERE id = 'h1' FOR UPDATE")
+      const pending = save(pool, expense('x1'))
+      expect(await settledWithin(pending, 200)).toBe(false)
+      await other.query('COMMIT')
+      other.release()
+      expect(await pending).toMatchObject({ ok: true })
+      expect(await rowOf(client, 'expenses', 'x1')).toBeDefined()
     }))
 })

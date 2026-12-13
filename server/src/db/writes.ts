@@ -81,7 +81,7 @@ export const POSITION_MAX = 2147483647
 
 const HOUSEHOLD_RETURNING = `RETURNING id, v, rev, name, created_at, updated_at,
   archived_at`
-const MEMBER_RETURNING = `RETURNING id, v, rev, household_id, name, position,
+export const MEMBER_RETURNING = `RETURNING id, v, rev, household_id, name, position,
   joined_on, left_on`
 
 /**

@@ -1,20 +1,40 @@
 import type pg from 'pg'
-import type { Expense, Settlement } from '../../../shared/src/household.ts'
-import { readSettlement } from '../../../shared/src/records.ts'
+import {
+  HOUSEHOLD_LIMITS,
+  peakActiveWith,
+  referencedMemberIds,
+  type Expense,
+  type Member,
+  type Settlement,
+} from '../../../shared/src/household.ts'
+import { readExpense, readSettlement } from '../../../shared/src/records.ts'
 import { listMembers } from './reads.ts'
 import {
+  EXPENSE_INSERT,
+  EXPENSE_SELECT,
+  MEMBER_INSERT,
+  MEMBER_SELECT,
   SETTLEMENT_INSERT,
   SETTLEMENT_SELECT,
   RecordError,
+  expenseFromRow,
+  expenseToRow,
   isValidId,
+  memberFromRow,
+  memberToRow,
   settlementFromRow,
   settlementToRow,
   type Stored,
 } from './records.ts'
 import {
+  MEMBER_RETURNING,
+  POSITION_MAX,
+  UNIQUE_VIOLATION,
   fail,
   inTransaction,
+  isObject,
   lockHousehold,
+  readNewMember,
   readable,
   type Deleted,
   type Row,
@@ -264,4 +284,153 @@ export function deleteSettlement(
     settlementId,
     rev,
   )
+}
+
+/* expenses */
+
+const EXPENSE_RETURNING = `RETURNING id, v, rev, household_id, description,
+  date, category, payer_id, split, receipt, receipt_key, created_at,
+  updated_at`
+
+const EXPENSE: Kind<Expense> = {
+  select: EXPENSE_SELECT,
+  insert: EXPENSE_INSERT,
+  update: `UPDATE expenses SET v = $2, rev = $3, household_id = $4,
+    description = $5, date = $6, category = $7, payer_id = $8, split = $9,
+    receipt = $10, receipt_key = $11, created_at = $12, updated_at = $13
+    WHERE id = $1`,
+  returning: EXPENSE_RETURNING,
+  fromRow: expenseFromRow,
+  toRow: expenseToRow,
+  notFound: 'expense_not_found',
+}
+
+/** What an expense save answers: the stored expense and the members it added. */
+export type SavedExpense =
+  | { ok: true; stored: Stored<Expense>; members: Stored<Member>[] }
+  | WriteFailure
+
+/** The body of an expense save, read: the expense and the members to add. */
+function readExpenseBody(
+  body: unknown,
+): { expense: Expense; newMembers: Member[] } | null {
+  if (!isObject(body)) return null
+  const { newMembers } = body
+  if (newMembers !== undefined && !Array.isArray(newMembers)) return null
+  const members = (newMembers ?? []).map(readNewMember)
+  const expense = readExpense(body.expense)
+  if (expense === null || members.some((m) => m === null)) return null
+  return { expense, newMembers: members as Member[] }
+}
+
+/**
+ * Writes the members a save adds, in order, each at `rev` 1 with the next
+ * position, under the household's `FOR UPDATE` lock. Fails with the code
+ * `addMember` would give, writing nothing the caller keeps (the transaction
+ * is rolled back by the failure).
+ */
+async function addNewMembers(
+  client: pg.PoolClient,
+  householdId: string,
+  newMembers: readonly Member[],
+): Promise<Stored<Member>[] | WriteFailure> {
+  const { items, unreadable } = await listMembers(client, householdId)
+  const known = items.map((m) => m.record)
+  let rows = items.length + unreadable
+  let position = Math.max(-1, ...known.map((m) => m.position))
+  const added: Stored<Member>[] = []
+  for (const member of newMembers) {
+    if (member.householdId !== householdId) return fail('missing_reference')
+    const { rows: taken } = await client.query<Row>(MEMBER_SELECT, [member.id])
+    if (taken.length > 0) return fail('id_in_use')
+    position += 1
+    // Positions are never reused: past the column's largest, no more members.
+    if (position > POSITION_MAX) return fail('member_limit')
+    const next: Member = { ...member, position }
+    if (
+      peakActiveWith(known, next) > HOUSEHOLD_LIMITS.maxActiveMembers ||
+      rows >= HOUSEHOLD_LIMITS.maxMembers
+    ) {
+      return fail('member_limit')
+    }
+    try {
+      const inserted = await client.query<Row>(
+        `${MEMBER_INSERT} ${MEMBER_RETURNING}`,
+        memberToRow(next, 1),
+      )
+      added.push(memberFromRow(inserted.rows[0] as Row))
+    } catch (error) {
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
+        return fail('id_in_use')
+      }
+      throw error
+    }
+    known.push(next)
+    rows += 1
+  }
+  return added
+}
+
+export async function saveExpense(
+  pool: pg.Pool,
+  householdId: string,
+  expenseId: string,
+  body: unknown,
+  precondition: Precondition,
+): Promise<SavedExpense> {
+  if (!isValidId(householdId) || !isValidId(expenseId)) {
+    return fail('invalid_id')
+  }
+  const read = readExpenseBody(body)
+  if (read === null || !storable(EXPENSE, read.expense)) {
+    return fail('invalid_record')
+  }
+  const { expense, newMembers } = read
+  if (
+    !isValidId(expense.id) ||
+    !isValidId(expense.householdId) ||
+    newMembers.some((m) => !isValidId(m.id) || !isValidId(m.householdId))
+  ) {
+    return fail('invalid_id')
+  }
+  // Decided from the body, before the transaction: a lock is never upgraded.
+  const mode = newMembers.length > 0 ? 'FOR UPDATE' : 'FOR SHARE'
+  let members: Stored<Member>[] = []
+  const result = await inTransaction<{
+    ok: true
+    stored: Stored<Expense>
+  }>(pool, async (client) => {
+    const household = await lockHousehold(client, householdId, mode)
+    if (household.state !== 'ok') return fail('household_not_found')
+    return writeRecord(
+      client,
+      EXPENSE,
+      householdId,
+      expenseId,
+      expense,
+      precondition,
+      async () => {
+        const added = await addNewMembers(client, householdId, newMembers)
+        if (!Array.isArray(added)) return added
+        members = added
+        return (await allMembersRead(
+          client,
+          householdId,
+          referencedMemberIds(expense),
+        ))
+          ? null
+          : fail('missing_reference')
+      },
+    )
+  })
+  return result.ok ? { ok: true, stored: result.stored, members } : result
+}
+
+export function deleteExpense(
+  pool: pg.Pool,
+  householdId: string,
+  expenseId: string,
+  rev: number,
+): Promise<Deleted> {
+  return deleteRecord(pool, EXPENSE, 'expenses', householdId, expenseId, rev)
 }

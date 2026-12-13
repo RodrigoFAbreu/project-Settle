@@ -20,7 +20,22 @@ reached by four `PUT` / `DELETE` routes (CP3). Three checkpoints. Plan:
   deliberate breaks, each reverted: no lock on the settlement row fails the
   concurrent-replace test, and skipping the member check fails the
   `missing_reference` tests.
-- **CP2:** not started. **CP3:** not started.
+- **CP2 (complete):** `ledgerWrites.ts` gains `saveExpense` (body
+  `{ expense, newMembers? }`; household `FOR UPDATE` when members are added,
+  `FOR SHARE` otherwise, decided before the transaction; new members written
+  with the next `position` under the `addMember` limits, then every referenced
+  member checked, then the expense) and `deleteExpense`, both on CP1's
+  `writeRecord` / `deleteRecord`; `writes.ts` only exports `MEMBER_RETURNING`.
+  `ledgerWrites.test.ts` grows to 43 tests (quick and itemised splits with a
+  receipt key, references, new members including the 20-active, 50-row and
+  `POSITION_MAX` limits, field rules, another household's and corrupted rows,
+  deletes, and the concurrent replace, concurrent adds and save-versus-
+  `deleteMember` races). From `server/`, `typecheck`, `lint`, `format:check` and
+  `npm test` pass (285 tests, with `TEST_DATABASE_URL`); `git diff main -- app
+  shared` is empty. Two deliberate breaks, each reverted: `FOR SHARE` when
+  members are added fails the concurrent-adds test, and committing instead of
+  rolling back a failed save fails the "no member left behind" tests.
+- **CP3:** not started.
 
 ## Previously completed: ss-08-api-write-households — Add write endpoints for households and members
 
