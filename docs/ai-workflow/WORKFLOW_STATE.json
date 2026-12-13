@@ -12669,7 +12669,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_LOCAL_IMPLEMENTATION_REVIEW",
+      "phase": "AWAITING_FUNCTIONAL_REVIEW",
       "plan_revision": 2,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -12782,7 +12782,156 @@
           "workflow_release": "2.29.22"
         }
       },
-      "technical_approval": null,
+      "technical_approval": {
+        "status": "CURRENT",
+        "basis": "POLICY_SATISFIED",
+        "reviewed_bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+        "approved_review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+        "review_content_manifest": [
+          {
+            "path": "docs/ai-workflow/registry/ss-09-api-write-ledger-artifacts.json",
+            "exists": true,
+            "mode": "100644",
+            "blob": "fb3112e96269e948080ee04df4361b53e353d014"
+          },
+          {
+            "path": "server/README.md",
+            "exists": true,
+            "mode": "100644",
+            "blob": "78ed6088aa22ca928b5d13b641b8c99bebb86488"
+          },
+          {
+            "path": "server/src/api.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "885588f0c9fb4214735f77579f8578868da64466"
+          },
+          {
+            "path": "server/src/apiLedgerWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "0dc5cf608f7c0603d26b6a93d81ce9c18276d2ca"
+          },
+          {
+            "path": "server/src/apiLedgerWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "3eca505942a72e617ddec946103d01381266647b"
+          },
+          {
+            "path": "server/src/apiWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6640acff64e3c1564acc40db3fe63870c6f8e19b"
+          },
+          {
+            "path": "server/src/apiWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "bae52fcb746dcebd136f1978c8c583413ce36149"
+          },
+          {
+            "path": "server/src/body.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "9e44a528ac59a558f46564c518265e92ff8b4003"
+          },
+          {
+            "path": "server/src/db/ledgerWrites.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "5d80352df7e337730da031404cb28bbe02e2b650"
+          },
+          {
+            "path": "server/src/db/ledgerWrites.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "47f766551bd1e38b4c30e7c4b8e4738cb5dc3ad7"
+          },
+          {
+            "path": "server/src/db/writes.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "a2cecd21b19cb34ca34ea34c63b48b889a8b6ac6"
+          },
+          {
+            "path": "server/src/server.test.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "6d7c6f6b15d342e8d77545022fdcf7080709dabb"
+          },
+          {
+            "path": "server/src/server.ts",
+            "exists": true,
+            "mode": "100644",
+            "blob": "f5063cf85e0fa69725bba02b2e08bfec3d69f88b"
+          }
+        ],
+        "reviewed_content_commit": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+        "legacy_evidence": null,
+        "user_confirmation": "policy:bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "waived_guarantees": [],
+        "recorded_at": "2026-12-13T18:44:53Z",
+        "policy_evidence": {
+          "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "policy_source": "adopted",
+          "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+          "adopted_at": "2026-11-23T01:46:17Z",
+          "requirements": [
+            {
+              "id": "gate_reachable",
+              "met": true,
+              "detail": "the approval gate is reachable"
+            },
+            {
+              "id": "verdict_approve_bound",
+              "met": true,
+              "detail": "the latest verdict is APPROVE and names the current bundle"
+            },
+            {
+              "id": "distinct_reviewer_models",
+              "met": true,
+              "detail": "families 'anthropic' and 'openai' differ"
+            },
+            {
+              "id": "review_evidence_audited",
+              "met": true,
+              "detail": "both stages carry the audit keys"
+            }
+          ],
+          "inputs": {
+            "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "ledger": {
+              "local": {
+                "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "953f35fd485b6276e87db3696d312fe13ce45bf3e93bffa98efba867427cd424",
+                "ledger_entry_sha256": "e280adca774b342380e9a6e939ad948ec0fe87ada302606dd9f59d78627f4382",
+                "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+                "reviewer_model": "anthropic/claude-opus-5-5"
+              },
+              "manual": {
+                "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+                "verdict": "APPROVE",
+                "round": 1,
+                "verdict_sha256": "6c995f41ecf7cb23f121dc5378a9fd2e1c9f304b40ce100f5495e4d38a9a784a",
+                "ledger_entry_sha256": "30773b4238092503cd739ab11af746da4429f103ba35b9d0858a08627c83e91d",
+                "run_ref": "codex:20261213T184228Z-85b2bb9c",
+                "reviewer_model": "openai/gpt-6.1-sol"
+              }
+            },
+            "gate_status_digest": "208019226c6b1f204dc9cf40421b18bfb7dcdd87f3fee052ed0d7e6aa156165f"
+          },
+          "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+          "trust": {
+            "review_verdicts": "orchestrator"
+          },
+          "evaluated_at": "2026-12-13T18:44:53Z",
+          "workflow_release": "2.29.22"
+        }
+      },
       "technical_review_block_pins": [],
       "plan_review_stages": {
         "review_content_id": "06f6d2c4e02d68f039831f31885a47076e959c753f059546d6816a6c7882d36b",
@@ -12813,12 +12962,12 @@
           "external": 1
         },
         "implementation": {
-          "local": 0,
-          "external": 0
+          "local": 1,
+          "external": 1
         }
       },
-      "state_revision": 16,
-      "last_transition": "2026-12-13T18:35:41Z",
+      "state_revision": 19,
+      "last_transition": "2026-12-13T18:44:53Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -12953,6 +13102,55 @@
               "at": "2026-12-13T17:39:01Z"
             }
           ]
+        },
+        "F-1ea73a83098f": {
+          "digest": "1ea73a83098f460ff9440367401db81fb33fd123a740ff4187912aace2907db8",
+          "text": "`server/README.md` (\"The write API\", lock paragraph) says \"A replace or delete then locks the record's own row `FOR UPDATE`, always after the household row\". A delete takes no household lock: `deleteRecord` (`server/src/db/ledgerWrites.ts:204`) locks only the record's row, as the plan says. An `ss-10` author reading the README could wrongly assume a delete is serialised against member writes. Change the sentence to say that a replace locks the row after the household row and a delete locks only the row.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "LOCAL_MODEL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T18:42:03Z"
+            }
+          ]
+        },
+        "F-d76e47d9ec5c": {
+          "digest": "d76e47d9ec5c8e08d5bee0e5d8b587dda4d2b1dde8996512ab14ee1c82b74ca8",
+          "text": "`server/README.md:154–162` says deletes lock the household before the record. Ledger deletes intentionally lock only the record (`server/src/db/ledgerWrites.ts:203–219`), matching the plan. Clarify the documentation.",
+          "raised": [
+            {
+              "stage": "implementation",
+              "role": "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW",
+              "round": 1,
+              "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+              "verdict": "APPROVE",
+              "at": "2026-12-13T18:44:06Z"
+            }
+          ]
+        }
+      },
+      "implementation_review_stages": {
+        "review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+        "LOCAL_MODEL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-13T18:42:03Z",
+          "verdict_sha256": "953f35fd485b6276e87db3696d312fe13ce45bf3e93bffa98efba867427cd424",
+          "run_ref": "session:local .ai-review/ss-09-api-write-ledger/feedback/REVIEW_FEEDBACK.md",
+          "reviewer_model": "anthropic/claude-opus-5-5"
+        },
+        "MANUAL_EXTERNAL_IMPLEMENTATION_REVIEW": {
+          "bundle_id": "0f5efe84960b888790f0b639bf512c072cd35ac5cd3d4c7ca90583bccc7d230d",
+          "verdict": "APPROVE",
+          "round": 1,
+          "completed_at": "2026-12-13T18:44:06Z",
+          "verdict_sha256": "6c995f41ecf7cb23f121dc5378a9fd2e1c9f304b40ce100f5495e4d38a9a784a",
+          "run_ref": "codex:20261213T184228Z-85b2bb9c",
+          "reviewer_model": "openai/gpt-6.1-sol"
         }
       }
     }
