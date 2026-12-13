@@ -632,7 +632,9 @@ database, the server, the deployment shape and online-only editing.
 **Recorded in ADR 0007 (the first slice)**: the API's shape, what is shared versus per device, how the app
 learns which store to use, room for sign-in later, the data-protection note, and the relation to M6 and M14.
 
-The milestone is cut into slices (`docs/items/milestone-5-5.md`; backlog ids `ss-01` to `ss-14`).
+The milestone is cut into slices (`docs/items/milestone-5-5.md`; backlog ids `ss-01` to `ss-14`, with `ss-13b` publishing the images for amd64 before `ss-14`).
+The homelab deployment runs on `amd64-node-01` (decisions in `docs/items/ss-14-deploy-homelab.md`). An experiment
+with a small model on that node's GPU reading receipts is recorded as `exp-gpu-receipt-reader`.
 
 **Completion criteria**
 - Two different browsers on two machines see the same household and ledger.
