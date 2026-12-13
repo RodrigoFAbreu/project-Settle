@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net'
 import type pg from 'pg'
 import { ConfigError, type Config } from './config.ts'
 import { apiRoutes } from './api.ts'
+import { writeRoutes } from './apiWrites.ts'
 import { assertSchemaCurrent, createPool } from './db/pool.ts'
 import { scrub } from './db/scrub.ts'
 import { createHandler, healthRoute, type Route } from './handler.ts'
@@ -59,7 +60,9 @@ export async function startServer(
   }
   const routes =
     options.routes ??
-    (pool ? [healthRoute(config.version), ...apiRoutes(pool)] : undefined)
+    (pool
+      ? [healthRoute(config.version), ...apiRoutes(pool), ...writeRoutes(pool)]
+      : undefined)
   const handler = createHandler({
     version: config.version,
     logger,

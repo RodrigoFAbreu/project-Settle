@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createHandler, healthRoute, type Route } from './handler.ts'
+import {
+  createHandler,
+  healthRoute,
+  sendProblem,
+  type Route,
+} from './handler.ts'
 import { createLogger } from './log.ts'
 import { createSiteHandler } from './site.ts'
 
@@ -281,6 +286,55 @@ describe('handler', () => {
       expect(JSON.parse(r.body)).toEqual({ type: 'about:blank', status, code })
       expect(r.body).not.toContain(MARKER)
       if (status === 405) expect(r.headers.allow).toBe('GET')
+    })
+
+    it('writes the extras of a problem after the fixed members, never over them', async () => {
+      const current = { record: { name: 'x' }, rev: 2 }
+      const extras: Route = {
+        name: 'extras',
+        method: 'GET',
+        path: '/api/v1/extras',
+        handle: (_req, res) => {
+          sendProblem(
+            res,
+            409,
+            'version_conflict',
+            {},
+            {
+              current,
+              reason: 'referenced',
+              // Not allowed by the type, and still refused at run time.
+              ...({ code: 'other', status: 200, type: 'x' } as object),
+            },
+          )
+        },
+      }
+      const plain: Route = {
+        name: 'plain',
+        method: 'GET',
+        path: '/api/v1/plain',
+        handle: (_req, res) => sendProblem(res, 409, 'version_conflict'),
+      }
+      const { send } = await setup([extras, plain])
+      const r = await send('GET', '/api/v1/extras')
+      expect(r.status).toBe(409)
+      expect(JSON.parse(r.body)).toEqual({
+        type: 'about:blank',
+        status: 409,
+        code: 'version_conflict',
+        current,
+        reason: 'referenced',
+      })
+      expect(Object.keys(JSON.parse(r.body) as object)).toEqual([
+        'type',
+        'status',
+        'code',
+        'current',
+        'reason',
+      ])
+      expect((await send('GET', '/api/v1/plain')).body).toBe(
+        '{"type":"about:blank","status":409,"code":"version_conflict"}',
+      )
     })
 
     it('keeps the plain JSON error outside /api/v1', async () => {

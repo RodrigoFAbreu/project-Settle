@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "work_item_id": "ss-08-api-write-households",
+  "requirements": {
+    "REQ-1": {
+      "description": "PUT /api/v1/households/{id} creates a household with its first members in one transaction (If-None-Match: *, body {household, members}, 201) and replaces a household's name or archive state (If-Match, body the household record, 200), each answering the stored record with its new rev as the ETag",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2"
+      ]
+    },
+    "REQ-2": {
+      "description": "Every write checks the record's rev: a missing precondition is 428, a malformed one 400, a stale If-Match 409 version_conflict and a create of an existing id 409 already_exists, each with the current record, so a repeated create or replace is detected as equal by the client; two writers racing on one record give one success and one 409",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2"
+      ]
+    },
+    "REQ-3": {
+      "description": "Members are added (position assigned by the server, limits of 20 active and 50 in all), renamed, marked as left or restored (a lengthened membership keeps the active limit) and deleted (refused while an expense or payment names the member or an unreadable one might) with the contract repository.ts enforces, each in one transaction that locks the household row so a concurrent save that names the member cannot be missed",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2"
+      ]
+    },
+    "REQ-4": {
+      "description": "A body that does not validate is refused with a stable code and no echoed input (400 invalid_json, 413, 415, 422 invalid_record, id_mismatch, immutable_field, invalid_id), a string holding U+0000 is refused as invalid_record instead of failing in PostgreSQL, unreadable stored rows are never rewritten, and every answer is problem+json under /api/v1 with no-store",
+      "checkpoint_ids": [
+        "CP1",
+        "CP2"
+      ]
+    },
+    "REQ-5": {
+      "description": "The server registers the write routes beside the read routes when DATABASE_URL is set; reads, health, the site, expense and settlement paths (still read-only) and the schema are unchanged, and the README documents the write API",
+      "checkpoint_ids": [
+        "CP2"
+      ]
+    }
+  }
+}

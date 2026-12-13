@@ -2,9 +2,10 @@
 
 The server side of Settle (ADR 0007): TypeScript on Node 24, importing the record
 code in `../shared/` by relative path. It starts, answers `GET /api/health`,
-serves the read-only ledger API under `/api/v1` when `DATABASE_URL` is set,
-logs without ever logging data, and stops cleanly. It has the PostgreSQL schema
-and a migration command; writes and authentication do not exist yet.
+serves the ledger API under `/api/v1` when `DATABASE_URL` is set (every read,
+and the household and member writes), logs without ever logging data, and stops
+cleanly. It has the PostgreSQL schema and a migration command; expense and
+settlement writes and authentication do not exist yet.
 
 ```sh
 npm ci
@@ -27,7 +28,8 @@ Read once, in `src/config.ts`. An unset or empty variable counts as unset.
 
 PostgreSQL holds the ledger (ADR 0007). The code that imports `pg` lives under
 `src/db/`. The server connects at start-up when `DATABASE_URL` is set, and the
-image now carries `pg`. The server does not migrate itself: it checks that the
+image now carries `pg`, and the server reads and writes the ledger through it
+(`src/db/reads.ts`, `src/db/writes.ts`). The server does not migrate itself: it checks that the
 highest `schema_migrations` row is the version it was built for and otherwise
 exits 1 without listening ("run npm run migrate" for an older database, "newer
 than this server" for a newer one). An unreachable database also exits 1, with
@@ -43,6 +45,7 @@ connection is made and every `/api/v1` path answers the 404 below.
 | `src/db/migrate-cli.ts` | The `npm run migrate` command                                 |
 | `src/db/pool.ts`        | The pool and `assertSchemaCurrent`                            |
 | `src/db/reads.ts`       | The read queries behind `/api/v1`                             |
+| `src/db/writes.ts`      | The household and member write transactions                   |
 | `src/db/scrub.ts`       | Removes the URL and password from error text                  |
 
 `connect` pins the session's `DateStyle` to ISO, so dates and timestamps read
@@ -78,6 +81,61 @@ read) rejected. They are skipped, never deleted. Every answer carries
 `application/problem+json` with a stable `code`: `not_found`, `invalid_query`
 (any unknown, empty or repeated query parameter), `method_not_allowed` and
 `internal`. Elsewhere the errors keep the `{ "error": ... }` shape.
+
+### The write API
+
+`PUT` creates or replaces and `DELETE` removes (ADR 0007, decisions 5 to 7).
+Each is one `READ COMMITTED` transaction (`src/db/writes.ts`) behind a route in
+`src/apiWrites.ts`. There is no household delete, and expense and settlement
+writes are `ss-09`.
+
+| Method and path                                     | Precondition        | Body                              | Answers                                             |
+| --------------------------------------------------- | ------------------- | --------------------------------- | --------------------------------------------------- |
+| `PUT /api/v1/households/{id}`                       | `If-None-Match: *`  | `{ household, members }`          | 201, the household, `ETag`, `Location`              |
+| `PUT /api/v1/households/{id}`                       | `If-Match: "<rev>"` | the household record              | 200, the household, `ETag`                          |
+| `PUT /api/v1/households/{id}/members/{memberId}`    | `If-None-Match: *`  | the member **without** `position` | 201, the member with `position`, `ETag`, `Location` |
+| `PUT /api/v1/households/{id}/members/{memberId}`    | `If-Match: "<rev>"` | the member record                 | 200, the member, `ETag`                             |
+| `DELETE /api/v1/households/{id}/members/{memberId}` | `If-Match: "<rev>"` | none                              | 204                                                 |
+
+A household is created **with its first members in one transaction**, so a
+failure never leaves an empty household; the members carry their `position`.
+
+**Preconditions.** `If-Match` is exactly one strong tag `"<digits>"` and
+`If-None-Match` exactly `*`. Both, or an unusable one (a list, `*` for
+`If-Match`, a weak tag), is 400 `invalid_precondition`; neither is 428
+`precondition_required`. A write never has a "last writer wins" form.
+
+**The version check.** Replace and delete compare the tag with the row's `rev`
+inside the transaction. A different `rev` is 409 `version_conflict`, and a
+create of an id that exists is 409 `already_exists`; each carries
+`current: { record, rev }`. A replace sets `rev = rev + 1`, a create sets
+`rev = 1`. A row that exists but does not read is never rewritten and never
+shown as `current`: replace or delete of it is 404, a create onto it is 409
+`id_in_use` with no `current`. A repeated request is therefore safe without any
+server memory, and when `current.record` equals what was sent, the client counts
+the write as done. **The member create is the one exception:** its body has no
+`position` (the server assigns it) and the stored member has
+`v = RECORD_VERSION`, so the client compares `current.record` with the body it
+sent **ignoring `position` and `v`**.
+
+**Codes.** All `application/problem+json` with `Cache-Control: no-store`; the
+body never quotes input. 400 `invalid_json`, `invalid_precondition`,
+`invalid_query`; 404 `household_not_found`, `member_not_found`; 409
+`version_conflict`, `already_exists`, `id_in_use`, `member_limit`,
+`member_in_use` (with `reason`: `referenced` or `unreadable`); 413
+`body_too_large` (over 64 KiB; the connection closes); 415
+`unsupported_media_type`; 422 `invalid_record`, `invalid_id`, `id_mismatch`,
+`immutable_field`; 428 `precondition_required`; 500 `internal`. The checks run
+in this order and the first failure answers: the path's ids (1 to 64 of
+`A-Za-z0-9_-`) and the query, the preconditions, the body, the record, then the
+field rules and the limits. A string holding U+0000 is 422 `invalid_record`.
+
+**The lock rule.** Every write except a household create takes
+`SELECT ... FROM households WHERE id = $1 FOR UPDATE` first, so two writers on
+one household are serialised (a create is serialised by the primary key). **An
+expense or settlement save (`ss-09`) takes the same row `FOR SHARE`:** that
+excludes a member delete or add, but not another save, so a save that names a
+member and a delete of that member cannot both pass their checks.
 
 ### The migration runner
 

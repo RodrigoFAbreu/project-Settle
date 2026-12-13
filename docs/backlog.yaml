@@ -88,7 +88,7 @@ items:
     detail: docs/items/ss-07-api-read.md
   - id: ss-08-api-write-households
     title: "Add write endpoints for households and members"
-    status: next
+    status: done
     order: 16
     depends_on: [ss-07-api-read]
     size: 2
