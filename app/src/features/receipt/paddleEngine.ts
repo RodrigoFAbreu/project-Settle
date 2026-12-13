@@ -11,7 +11,13 @@
  * isolation.
  */
 import type { ReceiptPage } from './model.ts'
-import type { PaddleBox } from './paddleLines.ts'
+import {
+  readingScore,
+  rotatePage,
+  unrotateBox,
+  type Rotated,
+} from './deskew.ts'
+import { estimateSlope, type PaddleBox } from './paddleLines.ts'
 import type { TextBox } from './photoQuality.ts'
 
 /** The two models and the recognition dictionary, as URLs or bytes. */
@@ -37,6 +43,12 @@ export interface ReadingOptions {
    * photo (the line between two items), and a skipped item is lost.
    */
   recoverGaps?: boolean
+  /**
+   * A page whose text lines are tilted by half a degree or more (the slope
+   * the line assembly estimates) is turned straight and read again; the
+   * better reading is kept.
+   */
+  deskew?: boolean
 }
 
 /**
@@ -46,6 +58,7 @@ export interface ReadingOptions {
 export const READING_OPTIONS: ReadingOptions = {
   splitTall: true,
   recoverGaps: true,
+  deskew: true,
 }
 
 export interface PaddleEngineOptions {
@@ -149,30 +162,54 @@ export async function createPaddleEngine({
     return canvas
   }
 
+  /** One canvas's boxes, before any second reading. */
+  const recognise = async (canvas: Canvas2d): Promise<PaddleBox[]> => {
+    // `noCache`: no page is kept in the library's result cache.
+    const result = await service.recognize(canvas, {
+      flatten: true,
+      noCache: true,
+    })
+    if (!('results' in result)) return []
+    return result.results.map((item) => ({
+      text: item.text,
+      confidence: item.confidence,
+      box: {
+        x: item.box.x,
+        y: item.box.y,
+        width: item.box.width,
+        height: item.box.height,
+      },
+    }))
+  }
+
   return {
     async read(page) {
-      const canvas = toCanvas(page)
-      // `noCache`: no page is kept in the library's result cache.
-      const result = await service.recognize(canvas, {
-        flatten: true,
-        noCache: true,
-      })
-      if (!('results' in result)) return []
-      const boxes: PaddleBox[] = result.results.map((item) => ({
-        text: item.text,
-        confidence: item.confidence,
-        box: {
-          x: item.box.x,
-          y: item.box.y,
-          width: item.box.width,
-          height: item.box.height,
-        },
-      }))
+      let used = page
+      let boxes = await recognise(toCanvas(page))
+      let turned: Rotated | undefined
+      const deskew = overrides.deskew ?? READING_OPTIONS.deskew
+      if (deskew === true) {
+        const slope = estimateSlope(boxes)
+        if (Math.abs(slope) >= MIN_DESKEW_SLOPE) {
+          const candidate = rotatePage(page, slope)
+          const again = await recognise(toCanvas(candidate.page))
+          if (readingScore(again) > readingScore(boxes) * 1.02) {
+            used = candidate.page
+            boxes = again
+            turned = candidate
+          }
+        }
+      }
+      const canvas = toCanvas(used)
       const splitTall = overrides.splitTall ?? READING_OPTIONS.splitTall
       const tall =
         splitTall === true ? await splitTallBoxes(canvas, boxes) : boxes
       const recover = overrides.recoverGaps ?? READING_OPTIONS.recoverGaps
-      return recover === true ? recoverGapBoxes(canvas, tall) : tall
+      const read = recover === true ? await recoverGapBoxes(canvas, tall) : tall
+      const back = turned
+      return back === undefined
+        ? read
+        : read.map((entry) => unrotateBox(entry, back))
     },
     async detect(page) {
       // Detection never reads or writes the library's result cache.
@@ -323,6 +360,9 @@ export async function createPaddleEngine({
     return out
   }
 }
+
+/** The least slope (about 0.4 degrees) worth straightening a page for. */
+export const MIN_DESKEW_SLOPE = 0.007
 
 /** How much a tall box is enlarged before it's read again. */
 export const TALL_SCALE = 2
