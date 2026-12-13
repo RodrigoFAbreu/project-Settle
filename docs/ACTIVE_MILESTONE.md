@@ -319,7 +319,7 @@ None. The last plan, `ss-07-api-read`'s, is archived at
 
 ## Functional review checklist
 
-`ss-08-api-write-households` (implementation revision 3). Server-only: `git diff
+`ss-09-api-write-ledger` (implementation revision 1). Server-only: `git diff
 main -- app shared` is empty, so no browser flow applies. Every flow is `curl`
 against the server, offline.
 
@@ -335,56 +335,82 @@ B=http://localhost:3000/api/v1
 
 Without Docker, any reachable PostgreSQL works; flow 0 covers a host with none.
 
-**Test data:** none to seed; each flow creates its own ids. `J='-H Content-Type:application/json'`
-and `-i` on every `curl` to see status and headers. Timestamps are ISO, e.g.
-`2026-01-01T00:00:00.000Z`. The household body is `{"household":{"v":1,"id":"h1","name":"Flat","createdAt":T,"updatedAt":T},"members":[{"v":1,"id":"m1","householdId":"h1","name":"Ana","position":1,"joinedOn":"2026-01-01"}]}`.
+**Test data:** each flow creates its own ids. `J='-H Content-Type:application/json'`
+and `-i` on every `curl`. `T=2026-01-01T00:00:00.000Z`. First create the household
+(`ss-08`): `PUT $B/households/h1` with `If-None-Match: *` and
+`{"household":{"v":1,"id":"h1","name":"Flat","createdAt":T,"updatedAt":T},"members":[`
+`{"v":1,"id":"ana","householdId":"h1","name":"Ana","position":1,"joinedOn":"2026-01-01"},`
+`{"v":1,"id":"marta","householdId":"h1","name":"Marta","position":2,"joinedOn":"2026-01-01"}]}`.
+Records used below:
+
+- expense `x1`: `{"v":1,"id":"x1","householdId":"h1","description":"Groceries","date":"2026-11-01","category":"groceries","payerId":"ana","split":{"kind":"equal","amount":3000,"memberIds":["ana","marta"]},"createdAt":T,"updatedAt":T}`
+- settlement `y1`: `{"v":1,"id":"y1","householdId":"h1","fromId":"ana","toId":"marta","amount":1000,"date":"2026-11-01","createdAt":T,"updatedAt":T}`
+- new member `zed`: `{"v":1,"id":"zed","householdId":"h1","name":"Zed","joinedOn":"2026-01-01"}` (no `position`)
 
 0. **Automated checks (any host).** `npm run typecheck && npm run lint && npm run
-   format:check && npm test`. Expect all green; 234 tests with `TEST_DATABASE_URL`
-   set (the database tests are reported skipped without it).
-1. **Create a household with its members.** `curl -i -X PUT $J -H 'If-None-Match: *' -d '<body>' $B/households/h1`.
-   Expect 201, the household, `ETag: "1"`, `Location` of `/api/v1/households/h1`.
-   `GET $B/households/h1` and `$B/households/h1/members` show the household and
-   `m1`.
-2. **Create again (repeat).** Same request. Expect 409 `already_exists` with
-   `current: { record, rev: 1 }`, `record` equal to what was sent.
-3. **Replace with the right and a stale tag.** PUT the household record with a new
-   `name` and `If-Match: "1"`: 200, `ETag: "2"`. Repeat the same request: 409
-   `version_conflict` with `current.rev` 2 and the new name.
-4. **Preconditions.** No header: 428 `precondition_required`. Both headers, `If-Match: *`,
-   `If-Match: W/"1"`, `If-Match: "1", "2"`, `If-None-Match: "1"`: each 400
-   `invalid_precondition`.
-5. **Add a member.** PUT `.../members/m2` with `If-None-Match: *` and a body
-   **without** `position`: 201, the member with `position` 2, `ETag: "1"`, `Location`.
-   Repeat: 409 `already_exists`; `current.record` equals the body ignoring
-   `position` and `v`.
-6. **Replace a member.** PUT `m2` with `If-Match: "1"` and a new `name`, `position` 2:
-   200, `ETag: "2"`. Changing `position`, `id` or `householdId` gives 422
-   `immutable_field` or `id_mismatch`; the stored member is unchanged in `GET .../members`
-   (the member path has no `GET`: `GET .../members/m2` is 405).
-7. **Delete a member.** `DELETE .../members/m2` with `If-Match: "2"`: 204, then
-   `GET .../members` no longer lists `m2` (the member path has no `GET`, so
-   `GET .../members/m2` is 405, not 404). A stale tag: 409 `version_conflict`; no
-   `If-Match`: 428. Delete of an unknown member, or of `m2` again: 404 `member_not_found`.
-8. **Bad input.** Body `{` : 400 `invalid_json`. `Content-Type: text/plain`: 415. A body
-   over 64 KiB (`head -c 70000 /dev/zero | tr '\0' a`): 413 `body_too_large` and the
-   connection closes. An id of 65 characters or with `.`: 422 `invalid_id`. A name
-   containing `\u0000`, or a timestamp PostgreSQL cannot hold (`"createdAt":"+275760-09-13T00:00:00.000Z"` or year `0000`): 422 `invalid_record`. A `PUT` of a household whose
-   path id differs from the body id: 422 `id_mismatch`. Unknown household: 404
-   `household_not_found`. Every error is `application/problem+json`,
-   `Cache-Control: no-store`, and its body never quotes the input.
-9. **Concurrency.** Fire ten `PUT .../members/mN` creates in parallel on one
-   household (`for i in $(seq 1 10); do curl ... & done; wait`): each 201 with
-   a distinct `position` 1 to 10 in order of arrival, none 500, and `GET .../members`
-   lists ten. Fire five replaces with the same `If-Match`: exactly one 200, four 409.
-10. **Logs and secrets.** The server's stdout shows only method, status, duration and
-    route name; never the URL, a body or `DATABASE_URL`.
+   format:check && npm test`. All green; 299 tests with `TEST_DATABASE_URL` set
+   (124 run and 175 database tests are reported skipped without it).
+1. **Create a settlement.** `PUT $B/households/h1/settlements/y1`, `If-None-Match: *`,
+   body y1. Expect 201, the settlement as sent, `ETag: "1"`, `Location`
+   `/api/v1/households/h1/settlements/y1`. Repeat: 409 `already_exists`, `current`
+   `{ record, rev: 1 }` with `record` equal to the body.
+2. **Replace a settlement.** Same URL, `If-Match: "1"`, body y1 with `amount` 1500 and a
+   new `updatedAt`: 200, `ETag: "2"`. Repeat: 409 `version_conflict`, `current.rev` 2.
+   Changing `createdAt` or `v`: 422 `immutable_field`; a body `id` or `householdId`
+   unlike the URL: 422 `id_mismatch`; `fromId` equal to `toId`, `amount` 0, or a
+   `\u0000` in `note`: 422 `invalid_record`.
+3. **Settlement references.** `toId: "ghost"` (create or replace): 409
+   `missing_reference`, and the body names no id. Nothing is stored
+   (a later create with a valid body is 201).
+4. **Delete a settlement.** `DELETE .../settlements/y1` with `If-Match: "2"`: 204. A stale
+   tag: 409 `version_conflict`; no `If-Match`: 428; an unknown or already deleted id: 404
+   `settlement_not_found`.
+5. **Create an expense.** `PUT $B/households/h1/expenses/x1`, `If-None-Match: *`, body
+   `{"expense":<x1>}`. Expect 201, `{"expense":<x1>,"members":[]}`, `ETag: "1"`, `Location`.
+   Repeat: 409 `already_exists` with `current.record` equal to the sent expense.
+6. **Expense with new members.** `PUT .../expenses/x2` (x1 with id `x2` and `payerId: "zed"`,
+   `memberIds` `["ana","zed"]`), `If-None-Match: *`, body `{"expense":<x2>,"newMembers":[<zed>]}`.
+   Expect 201 and `members` holding `zed` with `position` 3 and no `rev` in the envelope;
+   `GET $B/households/h1/members` lists `zed` at position 3. Repeat: 409
+   `already_exists` (the members are not rewritten). A body member with a `position`:
+   422 `invalid_record`; a member whose `householdId` is not `h1`: 409 `missing_reference`;
+   a member id that exists (`ana`): 409 `id_in_use`; every refusal leaves no member and
+   no expense behind (check `GET .../members` and `GET .../expenses`).
+7. **Replace an expense.** `PUT .../expenses/x1`, `If-Match: "1"`, `{"expense":<x1 with
+   description "Edited" and a new updatedAt>}`: 200, `ETag: "2"`, `members: []`. A stale
+   tag: 409 `version_conflict`, `current` the stored one. An itemised split whose items do
+   not sum, or a `\u0000` in `description`: 422 `invalid_record`; a changed `createdAt`:
+   422 `immutable_field`. A payer or split member that does not exist: 409
+   `missing_reference`; a payer outside the split is accepted.
+8. **Delete an expense.** `DELETE .../expenses/x1` with `If-Match: "2"`: 204; the `GET`
+   of the expenses no longer lists it. Stale tag 409, none 428, unknown 404
+   `expense_not_found`. A member named by an expense cannot then be deleted
+   (`DELETE .../members/zed` after flow 6 is 409 `member_in_use`).
+9. **Preconditions, paths and input.** On both record types: no header 428
+   `precondition_required`; both headers, `If-Match: *`, `W/"1"`, `"1", "2"`,
+   `If-None-Match: "1"`: 400 `invalid_precondition`; an id of 65 characters or with `.`:
+   422 `invalid_id`; an unknown household: 404 `household_not_found`; `{`: 400
+   `invalid_json`; `Content-Type: text/plain`: 415; `GET` on any of the new URLs: 405.
+   Every error is `application/problem+json`, `Cache-Control: no-store`, and never
+   quotes the input.
+10. **Body limits.** A settlement body past 64 KiB (`head -c 70000 /dev/zero | tr '\0' a`
+    as the body): 413 `body_too_large`, the connection closes. An expense body of the
+    same size is not refused for its size (it fails as 400 `invalid_json`); one past
+    512 KiB is 413. A valid itemised expense of about 100 KB is accepted (201).
+11. **Concurrency.** Ten parallel `PUT .../settlements/sN` creates: all 201, none 500.
+    Five parallel expense replaces with the same `If-Match`: exactly one 200, four 409.
+    Ten parallel expense creates each adding one new member to a household with room:
+    all 201 with distinct `position`s, none 500; past 20 active on one day (or 50 rows) the
+    refusal is 409 `member_limit`, never 500.
+12. **Logs.** The server's stdout shows method, status, duration and a route name
+    (`expenses.put`, `expenses.delete`, `settlements.put`, `settlements.delete`); never the
+    URL, a body or `DATABASE_URL`.
 
-**Known limitations / out of scope:** no household delete; expense and settlement
-writes are `ss-09`; the app does not call these endpoints yet; no auth; the
-server does not migrate itself (flow setup runs `npm run migrate`). A row that
-exists but does not read is not rewritten (replace or delete: 404, create:
-409 `id_in_use`), and is covered by the automated tests, not by a flow.
+**Known limitations / out of scope:** the app does not call these endpoints (`ss-10`); no
+household delete; no auth; the server does not migrate itself; no schema change. A repeated
+create that carried new members answers `already_exists` and the client re-reads the members.
+A row that exists but does not read is never rewritten or shown (replace or delete: 404, create:
+409 `id_in_use`); the automated tests cover it, not a flow. `receiptKey` is not a uniqueness rule.
 
 <!--
 This file is `workflow_state.FUNCTIONAL_CHECKLIST_PATH`. It is
