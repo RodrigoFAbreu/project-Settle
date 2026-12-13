@@ -300,10 +300,12 @@ and `-i` on every `curl` to see status and headers. Timestamps are ISO, e.g.
    `position` and `v`.
 6. **Replace a member.** PUT `m2` with `If-Match: "1"` and a new `name`, `position` 2:
    200, `ETag: "2"`. Changing `position`, `id` or `householdId` gives 422
-   `immutable_field` or `id_mismatch`; the stored member is unchanged on `GET`.
-7. **Delete a member.** `DELETE .../members/m2` with `If-Match: "2"`: 204, then `GET`
-   is 404 `member_not_found`. A stale tag: 409 `version_conflict`; no `If-Match`: 428.
-   Delete of an unknown member: 404.
+   `immutable_field` or `id_mismatch`; the stored member is unchanged in `GET .../members`
+   (the member path has no `GET`: `GET .../members/m2` is 405).
+7. **Delete a member.** `DELETE .../members/m2` with `If-Match: "2"`: 204, then
+   `GET .../members` no longer lists `m2` (the member path has no `GET`, so
+   `GET .../members/m2` is 405, not 404). A stale tag: 409 `version_conflict`; no
+   `If-Match`: 428. Delete of an unknown member, or of `m2` again: 404 `member_not_found`.
 8. **Bad input.** Body `{` : 400 `invalid_json`. `Content-Type: text/plain`: 415. A body
    over 64 KiB (`head -c 70000 /dev/zero | tr '\0' a`): 413 `body_too_large` and the
    connection closes. An id of 65 characters or with `.`: 422 `invalid_id`. A name
