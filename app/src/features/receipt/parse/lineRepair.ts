@@ -28,14 +28,51 @@ function formatCents(total: number): string {
   return `${text.slice(0, -2)},${text.slice(-2)}`
 }
 
+/** `unit [x] quantity total`, the total with its separator. */
+const WITH_TOTAL = new RegExp(
+  String.raw`(^|[\s.])${UNIT_PRICE}\s+(?:[x×*]\s*)?${QUANTITY}\s+(\d{1,6}[.,]\d{2})(?=\s*(?:\(?[A-Za-z]\)?)?\s*$)`,
+  'i',
+)
+
+/** Whether `short` is `long` with at least one digit removed. */
+function isSubsequence(short: string, long: string): boolean {
+  if (short.length >= long.length) return false
+  let at = 0
+  for (const char of long) {
+    if (char === short[at]) at += 1
+  }
+  return at === short.length
+}
+
+/**
+ * A line total that lost a digit (`11,69 x 2 2,38`): when unit price times
+ * quantity gives a number the printed one is a part of, the product is the
+ * total.
+ */
+function mendTotal(text: string): string {
+  return text.replace(
+    WITH_TOTAL,
+    (match, _lead: string, unit: string, quantity: string, total: string) => {
+      const product = centsOf(unit) * Number(quantity)
+      const printed = centsOf(total)
+      return product !== printed &&
+        isSubsequence(String(printed), String(product))
+        ? match.replace(total, formatCents(product))
+        : match
+    },
+  )
+}
+
 export function repairLineText(text: string): string {
-  const zero = text.replace(
+  // `Total2 …`: a digit read against the label.
+  const labelled = text.replace(/^(\s*(?:sub)?total)\d+(?=\s)/i, '$1')
+  const zero = labelled.replace(
     LOST_ZERO,
     (_match, space: string, rest: string) => {
       return `${space}0${rest}`
     },
   )
-  return zero.replace(
+  return mendTotal(zero).replace(
     LOST_SEPARATOR,
     (match, space: string, unit: string, quantity: string, whole: string) =>
       centsOf(unit) * Number(quantity) === Number(whole)
@@ -63,6 +100,7 @@ function isSureNoise(token: string): boolean {
   if (/\p{Ll}\p{Lu}{2,}/u.test(token)) return true // `bSTS`, `qqAB`
   if (/\d\p{L}+\d/u.test(token) && !PACK_SIZE.test(token)) return true // `7L9`
   if (/^\d+\p{L}{2,}$/u.test(token) && !UNIT_SUFFIX.test(token)) return true // `2ot`
+  if (/\p{L}\d\p{L}/u.test(token)) return true // `O2stoisv`
   if (/[Ā-ɏ]/.test(token)) return true // `ošinigo`
   return false
 }
@@ -72,6 +110,8 @@ function isProbableNoise(token: string): boolean {
   if (/^\p{Ll}{1,6}$/u.test(token)) return true // `teis`, `msboq`, `bi`
   if (/^\d{1,3}$/.test(token)) return true // `02`
   if (/^\p{Ll}{2,}\d+$/u.test(token)) return true // `su2`
+  if (/^\p{Ll}{1,3}\p{Lu}$/u.test(token)) return true // `qqA`
+  if (/^\d{1,3}[.,]\d{1,2}$/.test(token)) return true // `0.20`
   return false
 }
 

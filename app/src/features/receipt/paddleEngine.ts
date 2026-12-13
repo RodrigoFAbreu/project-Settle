@@ -31,13 +31,22 @@ export interface ReadingOptions {
    * lines: two prices in one box otherwise read as one wrong number.
    */
   splitTall?: boolean
+  /**
+   * A gap between two text rows wider than a row and a half is read again
+   * on its own, enlarged: detection sometimes skips a whole line of a
+   * photo (the line between two items), and a skipped item is lost.
+   */
+  recoverGaps?: boolean
 }
 
 /**
  * The reading options CP3 kept (M2.5 plan, P8), each measured on the local
  * set: the library's defaults, and tall boxes read again.
  */
-export const READING_OPTIONS: ReadingOptions = { splitTall: true }
+export const READING_OPTIONS: ReadingOptions = {
+  splitTall: true,
+  recoverGaps: true,
+}
 
 export interface PaddleEngineOptions {
   models: PaddleModels
@@ -89,6 +98,12 @@ interface Canvas2d {
     ): {
       data: Uint8ClampedArray
     }
+    getImageData(
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+    ): { data: Uint8ClampedArray }
     putImageData(data: unknown, x: number, y: number): void
   } | null
 }
@@ -154,7 +169,10 @@ export async function createPaddleEngine({
         },
       }))
       const splitTall = overrides.splitTall ?? READING_OPTIONS.splitTall
-      return splitTall === true ? splitTallBoxes(canvas, boxes) : boxes
+      const tall =
+        splitTall === true ? await splitTallBoxes(canvas, boxes) : boxes
+      const recover = overrides.recoverGaps ?? READING_OPTIONS.recoverGaps
+      return recover === true ? recoverGapBoxes(canvas, tall) : tall
     },
     async detect(page) {
       // Detection never reads or writes the library's result cache.
@@ -162,6 +180,88 @@ export async function createPaddleEngine({
       return boxes.map(({ x, y, width, height }) => ({ x, y, width, height }))
     },
     dispose: () => service.destroy(),
+  }
+
+  /** The boxes found on one full-width strip of the page, read again enlarged. */
+  async function readStrip(
+    canvas: Canvas2d,
+    strip: { top: number; bottom: number },
+  ): Promise<PaddleBox[]> {
+    const x = 0
+    const y = Math.max(0, Math.floor(strip.top))
+    const width = canvas.width
+    const height = Math.min(canvas.height - y, Math.ceil(strip.bottom - y))
+    if (height < 8) return []
+    const crop = getPlatform().createCanvas(
+      width * TALL_SCALE,
+      height * TALL_SCALE,
+    ) as unknown as Canvas2d
+    crop
+      .getContext('2d')
+      ?.drawImage(canvas, x, y, width, height, 0, 0, crop.width, crop.height)
+    stretchContrast(crop)
+    const again = await service.recognize(crop, {
+      flatten: true,
+      noCache: true,
+    })
+    return ('results' in again ? again.results : [])
+      .map((part): PaddleBox => ({
+        text: part.text,
+        confidence: part.confidence,
+        box: fromCrop(part.box, { x, y }, TALL_SCALE),
+      }))
+      .filter((part) => {
+        const mid = centreOf(part.box).y
+        return mid > strip.top && mid < strip.bottom && part.text.trim() !== ''
+      })
+  }
+
+  async function recoverGapBoxes(
+    canvas: Canvas2d,
+    boxes: PaddleBox[],
+  ): Promise<PaddleBox[]> {
+    // 1. Rows detection skipped, or found only as a fragment.
+    const added: PaddleBox[] = []
+    const weak = weakRows(boxes)
+    for (const gap of [...findGaps(boxes, canvas.width), ...weak.strips]) {
+      for (const part of await readStrip(canvas, gap)) {
+        if (
+          ![...boxes, ...added].some(
+            (other) =>
+              !weak.boxes.has(other) && overlapShare(part.box, other.box) > 0.3,
+          )
+        ) {
+          added.push(part)
+        }
+      }
+    }
+    let out = boxes
+    if (added.length > 0) {
+      // A weak fragment that a better reading covers is replaced by it.
+      const kept = boxes.filter(
+        (entry) =>
+          !weak.boxes.has(entry) ||
+          !added.some((part) => overlapShare(part.box, entry.box) > 0.3),
+      )
+      out = [...kept, ...added]
+    }
+    // 2. Bands of rows read with low confidence (a tilted photo cuts words
+    // short): read again, and kept only where the new reading is clearly
+    // more confident.
+    for (const band of lowConfidenceBands(out)) {
+      const inside = out.filter((entry) => {
+        const mid = centreOf(entry.box).y
+        return mid > band.top && mid < band.bottom
+      })
+      const parts = await readStrip(canvas, band)
+      if (
+        parts.length >= inside.length * 0.6 &&
+        meanConfidence(parts) > meanConfidence(inside) + 0.1
+      ) {
+        out = [...out.filter((entry) => !inside.includes(entry)), ...parts]
+      }
+    }
+    return out
   }
 
   async function splitTallBoxes(
@@ -270,4 +370,166 @@ function overlapShare(box: Rect, other: Rect): number {
     Math.max(box.y, other.y)
   const area = box.width * box.height
   return width <= 0 || height <= 0 || area === 0 ? 0 : (width * height) / area
+}
+
+/**
+ * The vertical gaps between rows of text that are wider than a row and a
+ * half: where detection may have skipped a line. Rows are boxes grouped by
+ * their centres; the typical pitch is the median distance between rows.
+ */
+export function findGaps(
+  boxes: readonly PaddleBox[],
+  pageWidth: number,
+): { top: number; bottom: number }[] {
+  if (boxes.length < 6) return []
+  const heights = boxes.map((entry) => entry.box.height).sort((a, b) => a - b)
+  const median = heights[Math.floor(heights.length / 2)] ?? 0
+  if (median === 0) return []
+  const rows: { centre: number; top: number; bottom: number }[] = []
+  const sorted = [...boxes].sort(
+    (a, b) => centreOf(a.box).y - centreOf(b.box).y,
+  )
+  for (const entry of sorted) {
+    const centre = centreOf(entry.box).y
+    const row = rows.at(-1)
+    if (row !== undefined && centre - row.centre < median * 0.6) {
+      row.top = Math.min(row.top, entry.box.y)
+      row.bottom = Math.max(row.bottom, entry.box.y + entry.box.height)
+      continue
+    }
+    rows.push({
+      centre,
+      top: entry.box.y,
+      bottom: entry.box.y + entry.box.height,
+    })
+  }
+  const spacing = rows
+    .slice(1)
+    .map((row, i) => row.centre - (rows[i]?.centre ?? 0))
+    .sort((a, b) => a - b)
+  const pitch = spacing[Math.floor(spacing.length / 2)] ?? 0
+  if (pitch === 0 || pageWidth === 0) return []
+  const gaps: { top: number; bottom: number }[] = []
+  rows.slice(1).forEach((row, i) => {
+    const before = rows[i]
+    if (before === undefined) return
+    const distance = row.centre - before.centre
+    if (distance > pitch * 1.5 && distance < pitch * 5) {
+      gaps.push({
+        top: before.bottom - median * 0.2,
+        bottom: row.top + median * 0.2,
+      })
+    }
+  })
+  return gaps
+}
+
+/**
+ * Stretches a crop's brightness so its faintest and darkest print fill the
+ * range: a line printed faintly (or washed out by the flash) reads again.
+ */
+function stretchContrast(canvas: Canvas2d): void {
+  const context = canvas.getContext('2d')
+  if (context === null) return
+  const image = context.getImageData(0, 0, canvas.width, canvas.height)
+  const { data } = image
+  const histogram = new Array<number>(256).fill(0)
+  for (let i = 0; i < data.length; i += 4) {
+    const luma = Math.round(
+      0.299 * (data[i] ?? 0) +
+        0.587 * (data[i + 1] ?? 0) +
+        0.114 * (data[i + 2] ?? 0),
+    )
+    histogram[luma] = (histogram[luma] ?? 0) + 1
+  }
+  const pixels = data.length / 4
+  const at = (share: number) => {
+    let sum = 0
+    for (let level = 0; level < 256; level++) {
+      sum += histogram[level] ?? 0
+      if (sum >= pixels * share) return level
+    }
+    return 255
+  }
+  const low = at(0.01)
+  const high = at(0.9)
+  if (high - low < 20) return
+  for (let i = 0; i < data.length; i += 4) {
+    for (let c = 0; c < 3; c++) {
+      const value = (((data[i + c] ?? 0) - low) * 255) / (high - low)
+      data[i + c] = Math.max(0, Math.min(255, value))
+    }
+  }
+  context.putImageData(image, 0, 0)
+}
+
+/**
+ * Fragments of one or two characters standing alone in a row (`R,` where a
+ * line was printed): detection saw something there but read nothing useful.
+ * Their rows, as strips to read again.
+ */
+export function weakRows(boxes: readonly PaddleBox[]): {
+  boxes: Set<PaddleBox>
+  strips: { top: number; bottom: number }[]
+} {
+  const found = new Set<PaddleBox>()
+  const strips: { top: number; bottom: number }[] = []
+  const heights = boxes.map((entry) => entry.box.height).sort((a, b) => a - b)
+  const median = heights[Math.floor(heights.length / 2)] ?? 0
+  if (median === 0) return { boxes: found, strips }
+  for (const entry of boxes) {
+    const text = entry.text.trim()
+    if (text.length > 3 || /\d{2}/.test(text)) continue
+    const alone = !boxes.some(
+      (other) =>
+        other !== entry &&
+        Math.abs(centreOf(other.box).y - centreOf(entry.box).y) < median * 0.6,
+    )
+    if (!alone) continue
+    found.add(entry)
+    strips.push({
+      top: entry.box.y - median * 0.5,
+      bottom: entry.box.y + entry.box.height + median * 0.5,
+    })
+  }
+  return { boxes: found, strips: strips.slice(0, 8) }
+}
+
+function meanConfidence(boxes: readonly PaddleBox[]): number {
+  if (boxes.length === 0) return 0
+  return boxes.reduce((sum, entry) => sum + entry.confidence, 0) / boxes.length
+}
+
+/**
+ * Runs of rows whose boxes were all read with confidence under 0.7, as
+ * strips (at least three rows, at most four strips).
+ */
+export function lowConfidenceBands(
+  boxes: readonly PaddleBox[],
+): { top: number; bottom: number }[] {
+  const heights = boxes.map((entry) => entry.box.height).sort((a, b) => a - b)
+  const median = heights[Math.floor(heights.length / 2)] ?? 0
+  if (median === 0) return []
+  const low = boxes
+    .filter((entry) => entry.confidence < 0.7)
+    .sort((a, b) => centreOf(a.box).y - centreOf(b.box).y)
+  const bands: { top: number; bottom: number; count: number }[] = []
+  for (const entry of low) {
+    const band = bands.at(-1)
+    const top = entry.box.y
+    const bottom = entry.box.y + entry.box.height
+    if (band !== undefined && top - band.bottom < median * 1.5) {
+      band.bottom = Math.max(band.bottom, bottom)
+      band.count += 1
+    } else {
+      bands.push({ top, bottom, count: 1 })
+    }
+  }
+  return bands
+    .filter((band) => band.count >= 6 && band.bottom - band.top > median * 3)
+    .slice(0, 4)
+    .map((band) => ({
+      top: band.top - median * 0.5,
+      bottom: band.bottom + median * 0.5,
+    }))
 }

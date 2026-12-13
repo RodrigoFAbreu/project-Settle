@@ -177,6 +177,7 @@ describe('readDateToken (rule 5)', () => {
     '28-09-26',
     '2026-13-01',
     '28-09/2026',
+    '2026-12-1',
   ])('%s is not a date', (token) => {
     expect(readDateToken(token)).toBeUndefined()
   })
