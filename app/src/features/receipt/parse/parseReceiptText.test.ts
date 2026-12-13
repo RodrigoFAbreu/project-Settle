@@ -1208,3 +1208,92 @@ describe('parseReceiptText: each line’s role (M2.5 CP5, P15)', () => {
     ])
   })
 })
+
+describe('parseReceiptText: damaged prices and the printed total', () => {
+  const head = ['Mercado Exemplo', 'NIF 500123454', '2026-12-13', 'EUR']
+
+  it('puts a lost digit back when the items then add up to the total', () => {
+    const receipt = parse(
+      ...head,
+      'Pao 1,29 A',
+      'Cola Zero ,69A',
+      'Bebida Proteina 1,1 A',
+      'Total 6,17',
+      'MULTIBANCO 6,17',
+    )
+    expect(receipt.items.map((i) => [i.name, i.lineTotal])).toEqual([
+      ['Pao', 129],
+      ['Cola Zero', 369],
+      ['Bebida Proteina', 119],
+    ])
+    expect(receipt.items.map((i) => i.needsCheck)).toEqual([false, true, true])
+  })
+
+  it('puts a lost separator back', () => {
+    const receipt = parse(
+      ...head,
+      'Pao 1,29 A',
+      'Bebida Proteina 119 A',
+      'Total 2,48',
+      'MULTIBANCO 2,48',
+    )
+    expect(receipt.items.map((i) => i.lineTotal)).toEqual([129, 119])
+  })
+
+  it('makes no repair when more than one reading closes the total', () => {
+    const receipt = parse(
+      ...head,
+      'Pao 1,29 A',
+      'Cola Zero ,69A',
+      'Total 99,99',
+      'MULTIBANCO 99,99',
+    )
+    expect(receipt.items.map((i) => i.lineTotal)).toEqual([129])
+  })
+
+  it('leaves a header line that ends in a digit alone', () => {
+    const receipt = parse(
+      'Marisqueira',
+      'Mesa 7 Pessoas 4',
+      'Arroz 5,00 A',
+      'Total 5,00',
+      'MULTIBANCO 5,00',
+    )
+    expect(receipt.items.map((i) => i.lineTotal)).toEqual([500])
+  })
+
+  it('reads a total printed with a letter O in its price and a glued tax code', () => {
+    const receipt = parse(
+      ...head,
+      'Pernas Frango 5,O8C',
+      'Total 5,08',
+      'MULTIBANCO 5,08',
+    )
+    expect(receipt.items.map((i) => [i.name, i.lineTotal])).toEqual([
+      ['Pernas Frango', 508],
+    ])
+  })
+
+  it('reads a total label with a digit against it', () => {
+    const receipt = parse(
+      ...head,
+      'Pao 1,29 A',
+      'Total2 1,29',
+      'MULTIBANCO 1,29',
+    )
+    expect(receipt.total).toBe(129)
+    expect(receipt.items.map((i) => i.lineTotal)).toEqual([129])
+  })
+
+  it('takes savings lines off when the items then add up to the total', () => {
+    const receipt = parse(
+      ...head,
+      'Arroz 1,64 x 2 3,28 B',
+      'Promoção 0,78',
+      'Bebida Proteina 1,1 A',
+      'Total 3,69',
+      'MULTIBANCO 3,69',
+    )
+    expect(receipt.items.map((i) => i.lineTotal)).toEqual([328, 119])
+  })
+})

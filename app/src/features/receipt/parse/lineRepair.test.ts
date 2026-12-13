@@ -20,6 +20,13 @@ describe('repairLineText', () => {
     )
   })
 
+  it('restores a digit lost from a total the arithmetic gives', () => {
+    expect(repairLineText('PREPARADO CARNE PIC.11,69 2 2,38 B')).toBe(
+      'PREPARADO CARNE PIC.11,69 2 23,38 B',
+    )
+    expect(repairLineText('PAO 1,29 x 3 3,90 A')).toBe('PAO 1,29 x 3 3,90 A')
+  })
+
   it('leaves a total that does not match the unit price and quantity', () => {
     expect(repairLineText('PREPARADO 11,69 2 2339 B')).toBe(
       'PREPARADO 11,69 2 2339 B',

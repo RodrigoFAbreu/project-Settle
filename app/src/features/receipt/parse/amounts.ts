@@ -164,7 +164,15 @@ export function readDateToken(token: string): string | undefined {
     const fullYear = year.length === 2 ? 2000 + Number(year) : Number(year)
     return isoDate(fullYear, Number(month), Number(day))
   }
+  // `2026-12-1`: a day read with its last digit lost; receipts print two.
   const yearFirst = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(token)
+  if (
+    yearFirst &&
+    /^\d{2}$/.test(yearFirst[2] ?? '') &&
+    (yearFirst[3] ?? '').length === 1
+  ) {
+    return undefined
+  }
   if (yearFirst) {
     const [, year = '', month = '', day = ''] = yearFirst
     return isoDate(Number(year), Number(month), Number(day))
@@ -255,7 +263,11 @@ export function tokenizeLine(text: string): LineToken[] {
     // and the quantity are two tokens.
     .replace(/(\d%)(\d{1,3})(?![\d.,%])/g, '$1 $2')
     // A tax code read against the line's last price (`2,69A`).
-    .replace(/(\d[.,]\d{2})([A-WYZ])$/, '$1 $2')
+    .replace(
+      /([\dOo]{1,4}[.,][\dOo]{2})([A-WYZ])$/,
+      (match, amount: string, code: string) =>
+        /\d/.test(amount) ? `${amount} ${code}` : match,
+    )
   if (raw === '') {
     return []
   }

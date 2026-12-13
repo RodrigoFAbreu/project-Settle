@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { TALL_SCALE, fromCrop } from './paddleEngine.ts'
+import {
+  TALL_SCALE,
+  findGaps,
+  fromCrop,
+  lowConfidenceBands,
+  weakRows,
+} from './paddleEngine.ts'
+import type { PaddleBox } from './paddleLines.ts'
 
 describe('fromCrop: a re-read tall box’s parts on the page (P15)', () => {
   it('maps a part of an enlarged crop back to the decoded page’s pixels', () => {
@@ -19,5 +26,70 @@ describe('fromCrop: a re-read tall box’s parts on the page (P15)', () => {
       width: 1,
       height: 1,
     })
+  })
+})
+
+function box(text: string, y: number, confidence = 0.95, x = 10): PaddleBox {
+  return { text, confidence, box: { x, y, width: 200, height: 30 } }
+}
+
+describe('findGaps: where detection skipped a line', () => {
+  const rows = [0, 40, 80, 120, 200, 240, 280].map((y) => box('Item 1,00 A', y))
+
+  it('finds a gap wider than a row and a half', () => {
+    const gaps = findGaps(rows, 600)
+    expect(gaps).toHaveLength(1)
+    expect(gaps[0]?.top).toBeGreaterThan(120)
+    expect(gaps[0]?.bottom).toBeLessThan(210)
+  })
+
+  it('finds none in evenly spaced rows or with too few boxes', () => {
+    expect(
+      findGaps(
+        [0, 40, 80, 120, 160, 200].map((y) => box('x', y)),
+        600,
+      ),
+    ).toEqual([])
+    expect(findGaps(rows.slice(0, 3), 600)).toEqual([])
+  })
+})
+
+describe('weakRows: a fragment where a line was printed', () => {
+  it('marks a short fragment standing alone in its row', () => {
+    const boxes = [
+      ...[0, 40, 80].map((y) => box('Item 1,00 A', y)),
+      box('R,', 120),
+      ...[160, 200].map((y) => box('Item 1,00 A', y)),
+    ]
+    const weak = weakRows(boxes)
+    expect(weak.boxes.size).toBe(1)
+    expect(weak.strips).toHaveLength(1)
+  })
+
+  it('keeps a short box that has company in its row', () => {
+    const boxes = [
+      box('A', 0),
+      box('Item 1,00', 0, 0.95, 300),
+      box('Item 2,00 A', 40),
+    ]
+    expect(weakRows(boxes).boxes.size).toBe(0)
+  })
+})
+
+describe('lowConfidenceBands: rows read with doubt', () => {
+  it('finds a run of low-confidence rows', () => {
+    const boxes = [
+      box('Item 1,00 A', 0),
+      ...[40, 80, 120, 160, 200, 240].map((y) => box('Ite 1,0', y, 0.5)),
+      box('Item 1,00 A', 280),
+    ]
+    expect(lowConfidenceBands(boxes)).toHaveLength(1)
+  })
+
+  it('ignores a few low-confidence boxes', () => {
+    const boxes = [0, 40, 80, 120].map((y) =>
+      box('Item 1,00 A', y, y === 40 ? 0.5 : 0.95),
+    )
+    expect(lowConfidenceBands(boxes)).toEqual([])
   })
 })

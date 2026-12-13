@@ -1268,10 +1268,132 @@ export function joinPages(pages: readonly (readonly TextLine[])[]): TextLine[] {
  */
 export function parseReceiptText(input: readonly TextLine[]): ParsedReceipt {
   try {
-    return parse(input)
+    const first = parse(input)
+    return repairByTotal(input, first) ?? first
   } catch {
     return { items: [], warnings: ['noTotal'] }
   }
+}
+
+/**
+ * Whether the items add up to the printed total, to the cent: as printed, or
+ * with the savings lines under the items taken off (a savings line whose sign
+ * was lost is a candidate the bill conversion decides on).
+ */
+function closes(receipt: ParsedReceipt): boolean {
+  if (receipt.total === undefined || receipt.items.length === 0) return false
+  const sum = receipt.items.reduce((total, item) => total + item.lineTotal, 0)
+  const savings = receipt.items.reduce(
+    (total, item) => total + (item.savingsCandidate ?? 0),
+    0,
+  )
+  return (
+    sum === receipt.total || (savings > 0 && sum - savings === receipt.total)
+  )
+}
+
+/**
+ * A price read with a digit lost: `,69` for `3,69`, `1,1` for `1,19`. When the
+ * items don't add up to the printed total, each such line is tried with every
+ * digit put back; the repair is kept only when exactly one line and digit make
+ * the items add up to the total, and the row is flagged for checking.
+ */
+function repairByTotal(
+  input: readonly TextLine[],
+  first: ParsedReceipt,
+): ParsedReceipt | undefined {
+  if (first.total === undefined || closes(first)) return undefined
+  // Every line that ends in a damaged price, with the readings that mend it.
+  const options = new Map<number, string[]>()
+  input.forEach((line, index) => {
+    // Only a line the parser took for an item or a detail: a header line
+    // that ends in a digit is not a damaged price.
+    const role = first.lines?.[index]?.role
+    if (role !== 'item' && role !== 'itemDetail') return
+    const variants = mendedPrices(line.text)
+    if (variants.length > 0) options.set(index, variants)
+  })
+  const lines = [...options.keys()]
+  if (lines.length === 0 || lines.length > 4) return undefined
+
+  const found: { receipt: ParsedReceipt; changed: number[] }[] = []
+  const attempt = (changes: Map<number, string>) => {
+    const copy = input.map((entry, i) => {
+      const text = changes.get(i)
+      return text === undefined ? entry : { ...entry, text }
+    })
+    const receipt = parse(copy)
+    if (closes(receipt)) found.push({ receipt, changed: [...changes.keys()] })
+  }
+  // One line first, then two lines together (two prices lost a digit).
+  for (const index of lines) {
+    for (const variant of options.get(index) ?? []) {
+      attempt(new Map([[index, variant]]))
+    }
+  }
+  if (found.length === 0) {
+    for (const [a, b] of pairs(lines)) {
+      const size = (options.get(a)?.length ?? 0) * (options.get(b)?.length ?? 0)
+      if (size > 1500) continue
+      for (const x of options.get(a) ?? []) {
+        for (const y of options.get(b) ?? []) {
+          attempt(
+            new Map([
+              [a, x],
+              [b, y],
+            ]),
+          )
+        }
+      }
+    }
+  }
+  if (found.length !== 1) return undefined
+  const [only] = found
+  if (only === undefined) return undefined
+  for (const line of only.changed) {
+    const itemIndex = only.receipt.lines?.[line]?.itemIndex
+    const item =
+      itemIndex === undefined ? undefined : only.receipt.items[itemIndex]
+    if (item !== undefined) item.needsCheck = true
+  }
+  return only.receipt
+}
+
+/**
+ * The readings of a line's last price when it looks damaged: a digit lost
+ * (`,69`, `1,1`), the separator lost (`119`, `5O8`), or most of it lost
+ * (`69`, `1`). Each is tried against the printed total by the caller.
+ */
+function mendedPrices(text: string): string[] {
+  const tail = /^(.*?)(^|\s)([\dOo,.]{1,6})(\s*[A-Za-z]?)$/.exec(text)
+  if (tail === null) return []
+  const [, head = '', space = '', price = '', code = ''] = tail
+  const base = `${head}${space}`
+  const digits = (p: string) => p.replace(/[Oo]/g, '0')
+  const out: string[] = []
+  const put = (mended: string) => out.push(`${base}${mended}${code}`)
+  const p = digits(price)
+  if (!/\d/.test(p)) return []
+  if (/^[,.]\d{2}$/.test(p)) {
+    for (let d = 0; d <= 9; d++) put(`${d}${p}`)
+  } else if (/^\d{1,3}[,.]\d$/.test(p)) {
+    for (let d = 0; d <= 9; d++) put(`${p}${d}`)
+  } else if (/^\d{3,4}$/.test(p)) {
+    put(`${p.slice(0, -2)},${p.slice(-2)}`)
+  } else if (/^\d{2}$/.test(p)) {
+    for (let d = 0; d <= 9; d++) put(`${d},${p}`)
+  } else if (/^\d$/.test(p) && /\p{L}{3}/u.test(head)) {
+    for (let c = 0; c <= 99; c++) put(`${p},${String(c).padStart(2, '0')}`)
+  }
+  return out
+}
+
+function pairs(values: readonly number[]): [number, number][] {
+  const out: [number, number][] = []
+  values.forEach((a, i) => {
+    for (const b of values.slice(i + 1)) out.push([a, b])
+  })
+  return out
 }
 
 function parse(input: readonly TextLine[]): ParsedReceipt {
