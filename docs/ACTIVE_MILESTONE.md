@@ -1,12 +1,19 @@
 # Active Milestone
 
-## Active: ss-09-api-write-ledger — Add write endpoints for expenses and settlements
+## Previously completed: ss-09-api-write-ledger — Add write endpoints for expenses and settlements
 
 M5.5 slice 9. The ledger writes (ADR 0007, decisions 5 to 7): a save is one
 transaction that locks the household row, checks the repository's contract and
 writes (CP1 settlements, CP2 expenses with the members the save dialog adds),
-reached by four `PUT` / `DELETE` routes (CP3). Three checkpoints. Plan:
-`docs/milestones/ss-09-api-write-ledger-PLAN.md`.
+reached by four `PUT` / `DELETE` routes (CP3). Three checkpoints. Accepted on
+2026-12-13, by policy.
+
+- **Verification:** thirteen functional flows passed; PR #26 checks are green.
+- **Optional findings:** ten. Six fixed, two dropped with reasons, two
+  follow-ups (the `server/README.md` lock paragraph wrongly says a ledger delete
+  locks the household row first; it locks only the record's row). See
+  `docs/milestones/completed/ss-09-api-write-ledger-findings.md`.
+- **Plan:** archived at `docs/milestones/completed/ss-09-api-write-ledger-PLAN.md`.
 
 - **CP1 (complete):** `server/src/db/ledgerWrites.ts` (`saveSettlement`,
   `deleteSettlement`, on a generic `writeRecord` / `deleteRecord` core that CP2
@@ -223,8 +230,8 @@ No app code changes. Accepted on 2026-11-22.
 
 ## Next action
 
-`/milestone-plan` takes the next backlog item: `ss-08-api-write-households`
-(add write endpoints for households and members). M5.5 is cut into slices
+`/milestone-plan` takes the next backlog item: `ss-10-http-store`
+(add an HTTP ledger store to the app). M5.5 is cut into slices
 (`ss-01` to `ss-14`, `docs/items/milestone-5-5.md`); the Controller takes them
 in order, each is one milestone and one squash PR. `ss-14-deploy-homelab` is
 homelab-gitops work, not a Controller item.

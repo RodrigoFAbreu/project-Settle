@@ -12669,7 +12669,7 @@
       "registry_path": "docs/ai-workflow/registry/ss-09-api-write-ledger-registry.json",
       "mapping_path": "docs/ai-workflow/requirements/ss-09-api-write-ledger-mapping.json",
       "governing_workflow_version": "2.2",
-      "phase": "AWAITING_FUNCTIONAL_REVIEW",
+      "phase": "MILESTONE_COMPLETE",
       "plan_revision": 2,
       "implementation_revision": 1,
       "functional_review_round": null,
@@ -12966,8 +12966,8 @@
           "external": 1
         }
       },
-      "state_revision": 19,
-      "last_transition": "2026-12-13T18:44:53Z",
+      "state_revision": 20,
+      "last_transition": "2026-12-13T19:04:09Z",
       "feedback_layout": "scoped",
       "plan_review_binding": {
         "status": "BOUND",
@@ -13152,6 +13152,383 @@
           "run_ref": "codex:20261213T184228Z-85b2bb9c",
           "reviewer_model": "openai/gpt-6.1-sol"
         }
+      },
+      "gate_evidence": {
+        "functional": {
+          "flow-1": {
+            "flow_id": "flow-1",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Ran `npm run typecheck && npm run lint && npm run format:check` (all exit 0) and `TEST_DATABASE_URL=<container> npm test`: 19 files, 299 tests passed, 0 skipped."
+            },
+            "log_digest": "d96736897f14faf3904a486dfd8eafa81d507d2fcdfd60f86337ffc71b636c56",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-2": {
+            "flow_id": "flow-2",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Settlement create 201 ETag \"1\" + Location; repeat 409 already_exists with current {record,rev:1} equal to the body."
+            },
+            "log_digest": "630efa0c83f9b9f0880053d2dd2a1e5cc245d3a8a83a3a5d836511143b665ca0",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-3": {
+            "flow_id": "flow-3",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Replace with If-Match \"1\": 200 ETag \"2\"; repeat 409 version_conflict current.rev 2; changed createdAt 422 immutable_field; v:2 422 invalid_record (v change is rejected as invalid_record, not immutable_field - observed, differs slightly from checklist wording); body id or householdId unlike URL 422 id_mismatch; fromId==toId, amount 0, \\u0000 in note: 422 invalid_record."
+            },
+            "log_digest": "e56abdc8635738916cebeb8ef5b475262b5c0510d1167373db4f96922d149e34",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-4": {
+            "flow_id": "flow-4",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. toId ghost on create and on replace: 409 missing_reference with no id in body; later valid create of the same id was 201 (nothing stored)."
+            },
+            "log_digest": "a9fbfa04f73ac8441b8ab29e1b21e790b1ebc80e354eedd2708d294ce59923ce",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-5": {
+            "flow_id": "flow-5",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Delete: stale tag 409 version_conflict, no If-Match 428, If-Match \"2\" 204, repeat 404 settlement_not_found, unknown id 404 settlement_not_found."
+            },
+            "log_digest": "f0adb6c1dfd274e098485b82eb16b1157cdb36fe01334c0e830ba0afa06cad20",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-6": {
+            "flow_id": "flow-6",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Expense create 201 {expense,members:[]} ETag \"1\" + Location; repeat 409 already_exists with current.record equal to the sent expense."
+            },
+            "log_digest": "8cbc4337bf47549f76078d3cb430ed58934dae6e63bd11bf467f7d58e59c6c1b",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-7": {
+            "flow_id": "flow-7",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Expense x2 with newMembers [zed]: 201, members has zed position 3, GET members lists zed at 3; repeat 409 already_exists; member with position 422 invalid_record; member householdId h9 409 missing_reference; existing id ana 409 id_in_use; after the refusals GET members and GET expenses show no extra member or expense."
+            },
+            "log_digest": "79d543263330a678c7101c41c7283d04e3e18a8cc0a43171fc39132866da6a7e",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-8": {
+            "flow_id": "flow-8",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Replace x1 with If-Match \"1\": 200 ETag \"2\" members []; stale tag 409 version_conflict with current; \\u0000 in description 422 invalid_record; changed createdAt 422 immutable_field; unknown payer and unknown split member 409 missing_reference; payer outside the split accepted (200). Itemised: the checklist's 'items do not sum' has no exact shape, so I ran two equivalent invalid itemised bodies (a bill person with no member mapping; a discount larger than the bill) - both 422 invalid_record; a valid itemised replace was 200."
+            },
+            "log_digest": "ee0d852b509ffea22391cb179843b9ba5e47b1aad0c35a52d2bf72723f150f6f",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-9": {
+            "flow_id": "flow-9",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Delete expense: stale tag 409, no If-Match 428, correct tag 204, GET list no longer shows it, repeat 404 expense_not_found, unknown id 404 expense_not_found; DELETE members/zed (referenced by x2) 409 member_in_use. (First attempt used a stale tag in my script and was redone with the right one; both logs kept.)"
+            },
+            "log_digest": "a86c15c4b9265003cceb484a378be7e5bfea54885aa6199c40c8425c9a096231",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:07Z"
+          },
+          "flow-10": {
+            "flow_id": "flow-10",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Both record types: no header 428 precondition_required; both headers, If-Match *, W/\"1\", \"1\", \"2\", If-None-Match \"1\": 400 invalid_precondition; 65-char id and id with '.' 422 invalid_id; unknown household on PUT 404 household_not_found; '{' 400 invalid_json; text/plain 415; all problem+json with Cache-Control no-store, no input quoted. DEVIATIONS from the checklist wording, observed: (a) GET on a record URL is a valid existing read route from ss-08 (200 for an existing record, 404 not_found for an unknown id), not 405; unsupported methods (POST) return 405 with Allow: GET, PUT, DELETE. (b) DELETE on an unknown household answers 404 settlement_not_found / expense_not_found rather than household_not_found. Neither looks like a defect; recording passed with these noted for the reviewer."
+            },
+            "log_digest": "bc4207b7f066366b8ef2ba5a78a7e797f433a355836e0fb52aaa079b3d09a185",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          },
+          "flow-11": {
+            "flow_id": "flow-11",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Settlement body of 70000 bytes: 413 body_too_large with Connection: close. Expense body of 70000 bytes: 400 invalid_json (not a size refusal). Expense body 600000 bytes: 413. Valid itemised expense with 17 new members, 124700 bytes (17 people x 100 items): 201."
+            },
+            "log_digest": "679a21ca6b87585fb1933bb90c140a16f0c0f7445cb8da12669b1a886b5f8b68",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          },
+          "flow-12": {
+            "flow_id": "flow-12",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. 10 parallel settlement creates: all 201. 5 parallel expense replaces with the same If-Match: 1x200, 4x409. 10 parallel expense creates each with a new member in a 2-member household: all 201, positions 3..12 distinct. 15 more parallel: 8x201 then 7x409, and a further create returned 409 member_limit; active members capped at 20; no 500s."
+            },
+            "log_digest": "dde2320d6376fa60879593a9c2c2e7f6bb6abb5b869435d2cdbddf462aeff7ca",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          },
+          "flow-13": {
+            "flow_id": "flow-13",
+            "status": "passed",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "ran_at": "2026-12-13T19:02:01Z",
+            "summary": {
+              "checklist_blob": "17cb45f5c0ea2aea3cf35122bfe87536d1bf8e15",
+              "text": "Host rerun: Node v24.14.0, postgres:17-alpine in Docker (container settle-pg-hostrerun, removed after), `npm ci` + `npm run migrate` in server/, `PORT=3000 node src/main.ts` (npm start equivalent), curl as the checklist. Server stdout (148 lines, 0 with status 500): each line has only method, status, durationMs, route, time, level, msg; routes seen expenses.put/delete/get/list, settlements.put/delete/get, members.*, households.*; grep for postgres://, input text, URLs, paths found 0 matches."
+            },
+            "log_digest": "13b47e93fc5c02c1fd015b7ec98694c3b0b8166337093b6280b4bf72acdc0ddc",
+            "run_ref": "manual:host-rerun-2026-12-13",
+            "reporter": "settle host-rerun worker",
+            "identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T19:02:08Z"
+          }
+        },
+        "pr": {
+          "pr": {
+            "number": 26,
+            "url": "https://github.com/RodrigoFAbreu/project-Settle/pull/26"
+          },
+          "state": "open",
+          "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+          "review_decision": null,
+          "reviewed_head": null,
+          "checks": {
+            "state": "success",
+            "failing": []
+          },
+          "review_id": null,
+          "findings": null,
+          "identity_at_head": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+          "observed_at": "2026-12-13T19:04:09Z",
+          "ingest_seq": 1,
+          "repository": "RodrigoFAbreu/project-Settle",
+          "queried_commit": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+          "provenance": {
+            "source": "workflow_gh",
+            "fetched_by": {
+              "name": "workflow-gh",
+              "version": "pr-list-v1"
+            },
+            "fetched_at": "2026-12-13T19:04:09Z",
+            "raw_sha256": "caf0ba05bf415b881fe044dbf58faa41c3d2b9dc6916e70c06041de296796b56",
+            "run_ref": null,
+            "gh_path": "/usr/bin/gh",
+            "gh_sha256": "c848a9b9bbdd88cdbb19f2aa633b368405a46ed7e4de946eca54d113fb2302c4",
+            "owner_argv": [
+              "/usr/bin/gh",
+              "repo",
+              "view",
+              "RodrigoFAbreu/project-Settle",
+              "--json",
+              "isInOrganization"
+            ],
+            "owner_type": "User",
+            "owner_raw_sha256": "2e3ece538abfb76d23915a59e3bc9c91a4b582cb4eec30657aea731401a5f4b4"
+          },
+          "fact_id": "6fe295774888e7384f834673a00b0445c9faa3a5a43ff4383f5ffdbc63a7e13b"
+        },
+        "pr_reported": null,
+        "pr_keys": {
+          "reopened_for": [],
+          "applied": [],
+          "ingest_seq": 1
+        }
+      },
+      "acceptance_satisfaction": {
+        "policy_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "policy_source": "adopted",
+        "file_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "adopted_digest": "1b76de4f95ab96891f46cd8d1280ca372a9754af556e0efa815a17cb3c95d3aa",
+        "floor_digest": "bae758b4f4ce132042f656ca8ff42d47634c2abae3b005efbb3aa2c9513e56a3",
+        "requirements": [
+          {
+            "id": "checkpoints_complete",
+            "met": true,
+            "detail": "every checkpoint of the item's own registry is COMPLETE"
+          },
+          {
+            "id": "technical_approval_current",
+            "met": true,
+            "detail": "the technical approval is CURRENT for the content now"
+          },
+          {
+            "id": "functional_flows_passed",
+            "met": true,
+            "detail": "flows ['flow-1', 'flow-10', 'flow-11', 'flow-12', 'flow-13', 'flow-2', 'flow-3', 'flow-4', 'flow-5', 'flow-6', 'flow-7', 'flow-8', 'flow-9'] passed at the approved content"
+          },
+          {
+            "id": "pr_fact_current",
+            "met": true,
+            "detail": "workflow_gh fact for PR #26 at 8a1918056cc8504a0dab60457fe7ec703cfe4e7a is current"
+          },
+          {
+            "id": "no_standing_pr_objection",
+            "met": true,
+            "detail": "no CHANGES_REQUESTED decision and no failed check"
+          },
+          {
+            "id": "ci_green",
+            "met": true,
+            "detail": "checks are 'success'"
+          }
+        ],
+        "inputs": {
+          "anchor_commit": "44fa5f479f9c271cdac78e0dbac8959462566bfa",
+          "anchor_identity": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+          "technical_approval": {
+            "basis": "POLICY_SATISFIED",
+            "approved_review_content_id": "857291d6be3a796ce9a058290d10b544cb9f358087d9604448827de8e307bb78",
+            "recorded_at": "2026-12-13T18:44:53Z"
+          },
+          "functional": {
+            "flow-1": {
+              "evidence_id": "b407c2f5188570b2d47d4b330f7e14678ae82b4de632157caa0d6ccc0431c608",
+              "log_digest": "d96736897f14faf3904a486dfd8eafa81d507d2fcdfd60f86337ffc71b636c56",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-10": {
+              "evidence_id": "fcea676ad4c7ad80d1f0de54ec09358f39c326d8250e4ba54e6a037b5f9b8a2c",
+              "log_digest": "bc4207b7f066366b8ef2ba5a78a7e797f433a355836e0fb52aaa079b3d09a185",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-11": {
+              "evidence_id": "40762349fed684171dcf83cc4dbf75607b59699be781a8c42788e966dec15c08",
+              "log_digest": "679a21ca6b87585fb1933bb90c140a16f0c0f7445cb8da12669b1a886b5f8b68",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-12": {
+              "evidence_id": "7a73f8adb9770a7f1230109740e1c870e20e5c7007225825f84cbbf2732e7845",
+              "log_digest": "dde2320d6376fa60879593a9c2c2e7f6bb6abb5b869435d2cdbddf462aeff7ca",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-13": {
+              "evidence_id": "9804f05ad70aff5bf501b1cae490561299f1f54abfda568d1de5c66eefd7e5a8",
+              "log_digest": "13b47e93fc5c02c1fd015b7ec98694c3b0b8166337093b6280b4bf72acdc0ddc",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-2": {
+              "evidence_id": "92bdc85b92e2e998c7e589b22ef09537a445a29c5c3add844ebcb4eb27892af5",
+              "log_digest": "630efa0c83f9b9f0880053d2dd2a1e5cc245d3a8a83a3a5d836511143b665ca0",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-3": {
+              "evidence_id": "7d1fba23e96ce0d77445a87ef76cecc38ea765d70e74c44ae06ac379f7fb2b3a",
+              "log_digest": "e56abdc8635738916cebeb8ef5b475262b5c0510d1167373db4f96922d149e34",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-4": {
+              "evidence_id": "ea45f6bbb72c8ca4b378f400612d8bf0a5cf0f87c330cb269b5ddc2fb4477ed7",
+              "log_digest": "a9fbfa04f73ac8441b8ab29e1b21e790b1ebc80e354eedd2708d294ce59923ce",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-5": {
+              "evidence_id": "e4dead00d0cf41021eb1a35c41ac00dfbddd5cfbb1ad9bcf43dafae3621f4fbb",
+              "log_digest": "f0adb6c1dfd274e098485b82eb16b1157cdb36fe01334c0e830ba0afa06cad20",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-6": {
+              "evidence_id": "c1b025dd5e4e1ac5875b2c979d978845bc3f48671004c2fd9c933a5ac7e90309",
+              "log_digest": "8cbc4337bf47549f76078d3cb430ed58934dae6e63bd11bf467f7d58e59c6c1b",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-7": {
+              "evidence_id": "3243b09aab23b6b4007cfddbdb5297731cad7fe8ce0af19b9545e13046c68e24",
+              "log_digest": "79d543263330a678c7101c41c7283d04e3e18a8cc0a43171fc39132866da6a7e",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-8": {
+              "evidence_id": "05490789c32cc7a15e77be119fedcb43c101b3da663fcd52cadf8a9ba877691c",
+              "log_digest": "ee0d852b509ffea22391cb179843b9ba5e47b1aad0c35a52d2bf72723f150f6f",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            },
+            "flow-9": {
+              "evidence_id": "68a1842d20912647906752286661b565c65e9c661b308db91c9649302233976b",
+              "log_digest": "a86c15c4b9265003cceb484a378be7e5bfea54885aa6199c40c8425c9a096231",
+              "run_ref": "manual:host-rerun-2026-12-13"
+            }
+          },
+          "pr": {
+            "fact_id": "6fe295774888e7384f834673a00b0445c9faa3a5a43ff4383f5ffdbc63a7e13b",
+            "head": "8a1918056cc8504a0dab60457fe7ec703cfe4e7a",
+            "provenance": "workflow_gh",
+            "raw_sha256": "caf0ba05bf415b881fe044dbf58faa41c3d2b9dc6916e70c06041de296796b56"
+          }
+        },
+        "trust": {
+          "review_verdicts": "orchestrator",
+          "functional_evidence": "orchestrator",
+          "pr_fact": "workflow_gh"
+        },
+        "evaluated_at": "2026-12-13T19:04:09Z",
+        "workflow_release": "2.29.22"
       }
     }
   },

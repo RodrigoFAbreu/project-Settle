@@ -95,7 +95,7 @@ items:
     detail: docs/items/ss-08-api-write-households.md
   - id: ss-09-api-write-ledger
     title: "Add write endpoints for expenses and settlements"
-    status: next
+    status: done
     order: 17
     depends_on: [ss-08-api-write-households]
     size: 3
