@@ -92,6 +92,10 @@ export const pt: Catalogue = {
       hint: 'A primeira leitura descarrega o leitor (cerca de 27 MB) deste site; o navegador guarda-o para as leituras seguintes. Os talões nunca saem do seu dispositivo.',
     },
     about: {
+      heading: 'Sobre o Settle',
+      version: 'Versão',
+      versionHint:
+        'A versão desta página. Uma versão mais recente aparece aqui depois de recarregar.',
       licences: 'Licenças de terceiros',
       hint: 'As bibliotecas de código aberto que leem os talões, e as suas licenças.',
     },

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RegionProvider } from '../app/RegionProvider.tsx'
 import { REGION_STORAGE_KEY } from '../app/region.ts'
 import { SettingsPage } from './SettingsPage.tsx'
@@ -26,6 +26,7 @@ function example() {
 
 afterEach(() => {
   localStorage.clear()
+  vi.unstubAllEnvs()
 })
 
 describe('settings: region', () => {
@@ -101,5 +102,22 @@ describe('settings: receipts and licences', () => {
     expect(
       screen.getByRole('link', { name: 'Third-party licences' }),
     ).toHaveAttribute('href', '/THIRD_PARTY_NOTICES.md')
+  })
+})
+
+describe('settings: about', () => {
+  it('shows the version the build was made from', () => {
+    vi.stubEnv('VITE_SETTLE_VERSION', '1.2.3')
+    renderSettings()
+
+    expect(screen.getByText('Version')).toBeInTheDocument()
+    expect(screen.getByTestId('app-version')).toHaveTextContent('1.2.3')
+  })
+
+  it('shows "dev" for a build with no version', () => {
+    vi.stubEnv('VITE_SETTLE_VERSION', '')
+    renderSettings()
+
+    expect(screen.getByTestId('app-version')).toHaveTextContent('dev')
   })
 })
