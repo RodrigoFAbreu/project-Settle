@@ -31,3 +31,4 @@
 | 25 | M7 Installable PWA and public deployment `milestone-7` | Idea | - | - |
 | 26 | [Experiment: a small model on the Nitro GPU reads receipts](items/exp-gpu-receipt-reader.md) `exp-gpu-receipt-reader` | Idea | - | ss-14-deploy-homelab |
 | 27 | [Receipt reading follow-ups: the date's last digit and weighed-line details](items/receipt-read-followups.md) `receipt-read-followups` | Idea | - | - |
+| 28 | [Idea: keep every receipt image in object storage, as test data and for training](items/exp-receipt-image-archive.md) `exp-receipt-image-archive` | Idea | - | ss-14-deploy-homelab |
