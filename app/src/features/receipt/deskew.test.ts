@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readingScore, rotatePage, unrotateBox } from './deskew.ts'
+import { readingScore, rotatePage, scalePage, unrotateBox } from './deskew.ts'
 import type { ReceiptPage } from './model.ts'
 import type { PaddleBox } from './paddleLines.ts'
 
@@ -111,5 +111,26 @@ describe('readingScore', () => {
     expect(readingScore([box('abcd', 0.5)])).toBeCloseTo(2)
     expect(readingScore([box('abcd', 0.9), box(' ', 1)])).toBeCloseTo(3.6)
     expect(readingScore([])).toBe(0)
+  })
+})
+
+describe('scalePage', () => {
+  it('enlarges and reduces a page, keeping a line where it was in proportion', () => {
+    const page = pageWithLine(200, 100, [20, 40], [180, 40])
+    const big = scalePage(page, 2)
+    expect(big.width).toBe(400)
+    expect(big.height).toBe(200)
+    const rows = darkRows(big, 200)
+    expect(rows[0]!).toBeGreaterThan(70)
+    expect(rows.at(-1)!).toBeLessThan(90)
+    const small = scalePage(page, 0.5)
+    expect(small.width).toBe(100)
+    expect(small.height).toBe(50)
+    expect(darkRows(small, 50).length).toBeGreaterThan(0)
+  })
+
+  it('leaves the pixels of a page scaled by one', () => {
+    const page = pageWithLine(60, 40, [5, 20], [55, 20])
+    expect(darkRows(scalePage(page, 1), 30)).toEqual(darkRows(page, 30))
   })
 })
