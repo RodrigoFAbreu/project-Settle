@@ -160,3 +160,9 @@ items:
     status: idea
     order: 27
     detail: docs/items/receipt-read-followups.md
+  - id: exp-receipt-image-archive
+    title: "Idea: keep every receipt image in object storage, as test data and for training"
+    status: idea
+    order: 28
+    depends_on: [ss-14-deploy-homelab]
+    detail: docs/items/exp-receipt-image-archive.md
