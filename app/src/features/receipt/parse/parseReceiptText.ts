@@ -3,7 +3,11 @@
  * ("Parsing rules (D11, specified)"). It takes lines of text with a
  * confidence each, from OCR or a PDF text layer, and never throws.
  */
-import { repairLineText, trimNoiseTail } from './lineRepair.ts'
+import {
+  misreadTotalVariants,
+  repairLineText,
+  trimNoiseTail,
+} from './lineRepair.ts'
 import {
   cents,
   multiplyRatio,
@@ -1276,6 +1280,26 @@ export function parseReceiptText(input: readonly TextLine[]): ParsedReceipt {
 }
 
 /**
+ * How far the items are from the printed total, in cents (0: they add up, the
+ * savings lines under the items counted either way); `undefined` without a
+ * total or items. A reading that adds up is almost surely a correct one.
+ */
+export function receiptGap(receipt: ParsedReceipt): number | undefined {
+  if (receipt.total === undefined || receipt.items.length === 0) {
+    return undefined
+  }
+  const sum = receipt.items.reduce((total, item) => total + item.lineTotal, 0)
+  const savings = receipt.items.reduce(
+    (total, item) => total + (item.savingsCandidate ?? 0),
+    0,
+  )
+  return Math.min(
+    Math.abs(sum - receipt.total),
+    savings > 0 ? Math.abs(sum - savings - receipt.total) : Infinity,
+  )
+}
+
+/**
  * Whether the items add up to the printed total, to the cent: as printed, or
  * with the savings lines under the items taken off (a savings line whose sign
  * was lost is a candidate the bill conversion decides on).
@@ -1365,6 +1389,8 @@ function repairByTotal(
  * (`69`, `1`). Each is tried against the printed total by the caller.
  */
 function mendedPrices(text: string): string[] {
+  const misread = misreadTotalVariants(text)
+  if (misread.length > 0) return misread
   // `unit quantity ?`: the total is unreadable, the arithmetic gives it.
   const product =
     /^(.*?\s)(\d{1,4}[,.]\d{2})(\s+(?:[x×*]\s*)?)(\d{1,2})\s+[^\s,.]{1,3}(\s*[A-Za-z]?)$/.exec(
@@ -1397,6 +1423,8 @@ function mendedPrices(text: string): string[] {
     put(`${p.slice(0, -2)},${p.slice(-2)}`)
   } else if (/^\d{2}$/.test(p)) {
     for (let d = 0; d <= 9; d++) put(`${d},${p}`)
+    // `14` for `1,49`: the separator and the last digit both lost.
+    for (let d = 0; d <= 9; d++) put(`${p[0] ?? ''},${p[1] ?? ''}${d}`)
   } else if (/^\d$/.test(p) && /\p{L}{3}/u.test(head)) {
     for (let c = 0; c <= 99; c++) put(`${p},${String(c).padStart(2, '0')}`)
   }

@@ -63,6 +63,48 @@ function mendTotal(text: string): string {
   )
 }
 
+/** `unit total`, two amounts and no quantity, at the end of a line. */
+const UNIT_AND_TOTAL = new RegExp(
+  String.raw`(^|\s)${UNIT_PRICE}\s+(\d{1,6}[.,]\d{2})(?=\s*(?:\(?[A-Za-z]\)?)?\s*$)`,
+)
+
+/** Whether two numbers of the same length differ in exactly one digit. */
+function oneDigitApart(a: number, b: number): boolean {
+  const x = String(a)
+  const y = String(b)
+  if (x.length !== y.length) return false
+  let different = 0
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) different += 1
+  return different === 1
+}
+
+/**
+ * `1,64 2,28`: a unit price and a total with the quantity lost. When the
+ * total is not a multiple of the unit price and exactly one quantity from 2
+ * to 9 gives a product that is the printed total with one digit misread
+ * (`3,28`), that line with the product as its total. Not a repair by itself
+ * (a printed total is authoritative): the caller tries it against the
+ * receipt's total.
+ */
+export function misreadTotalVariants(text: string): string[] {
+  const found = UNIT_AND_TOTAL.exec(text)
+  if (found === null) return []
+  const [, , unit = '', total = ''] = found
+  const unitCents = centsOf(unit)
+  const printed = centsOf(total)
+  if (unitCents === 0 || printed % unitCents === 0) return []
+  const fits: number[] = []
+  for (let quantity = 2; quantity <= 9; quantity++) {
+    if (oneDigitApart(unitCents * quantity, printed)) {
+      fits.push(unitCents * quantity)
+    }
+  }
+  const [only] = fits
+  return fits.length === 1 && only !== undefined
+    ? [text.replace(total, formatCents(only))]
+    : []
+}
+
 /** A discount line whose amount lost its separator: `Promoção 078`. */
 const DISCOUNT_LINE =
   /^(\s*(?:promo|desc|poupan|desconto)\p{L}*\b.*?\s)(-?)(\d{1,2})(\d{2})$/iu

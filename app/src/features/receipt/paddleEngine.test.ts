@@ -4,6 +4,7 @@ import {
   findGaps,
   fromCrop,
   lowConfidenceBands,
+  tileRanges,
   weakRows,
 } from './paddleEngine.ts'
 import type { PaddleBox } from './paddleLines.ts'
@@ -91,5 +92,38 @@ describe('lowConfidenceBands: rows read with doubt', () => {
       box('Item 1,00 A', y, y === 40 ? 0.5 : 0.95),
     )
     expect(lowConfidenceBands(boxes)).toEqual([])
+  })
+})
+
+describe('tileRanges: reading a tall page in overlapping tiles', () => {
+  it('reads a page that is not tall in one piece', () => {
+    expect(tileRanges(661, 2000)).toHaveLength(1)
+    expect(tileRanges(1000, 1200)).toHaveLength(1)
+    expect(tileRanges(2000, 2400)).toHaveLength(1)
+  })
+
+  it('cuts a tall page into overlapping tiles that cover it once', () => {
+    const tiles = tileRanges(762, 3844)
+    expect(tiles.length).toBeGreaterThan(3)
+    expect(tiles[0]?.top).toBe(0)
+    expect(tiles.at(-1)?.bottom).toBe(3844)
+    tiles.forEach((tile, i) => {
+      expect(tile.bottom - tile.top).toBeLessThanOrEqual(960)
+      const next = tiles[i + 1]
+      if (next === undefined) return
+      // Neighbouring tiles overlap, and their keep bands meet exactly.
+      expect(next.top).toBeLessThan(tile.bottom)
+      expect(tile.keepTo).toBe(next.keepFrom)
+    })
+    // Every y of the page belongs to exactly one tile's keep band.
+    for (const y of [0, 100, 799, 880, 1700, 2500, 3843]) {
+      const owners = tiles.filter(
+        (tile) => y >= tile.keepFrom && y < tile.keepTo,
+      )
+      expect(owners).toHaveLength(1)
+      const owner = owners[0]
+      expect(y).toBeGreaterThanOrEqual(owner?.top ?? 0)
+      expect(y).toBeLessThan(owner?.bottom ?? 0)
+    }
   })
 })
