@@ -4,6 +4,7 @@ import {
   classifyLine,
   joinPages,
   parseReceiptText,
+  receiptGap,
   trimEdgeNoise,
   type LineGroup,
 } from './parseReceiptText.ts'
@@ -1310,5 +1311,32 @@ describe('parseReceiptText: damaged prices and the printed total', () => {
       'MULTIBANCO 3,69',
     )
     expect(receipt.items.map((i) => i.lineTotal)).toEqual([328, 119])
+  })
+})
+
+describe('receiptGap', () => {
+  const head = ['Mercado Exemplo', 'NIF 500123454', '2026-12-13', 'EUR']
+
+  it('is 0 when the items add up to the printed total', () => {
+    expect(
+      receiptGap(parse(...head, 'Pao 1,29 A', 'Leite 0,89 A', 'Total 2,18')),
+    ).toBe(0)
+  })
+
+  it('is the distance in cents when they do not', () => {
+    expect(receiptGap(parse(...head, 'Pao 1,29 A', 'Total 2,18'))).toBe(89)
+  })
+
+  it('counts a savings line under an item either way', () => {
+    expect(
+      receiptGap(
+        parse(...head, 'Arroz 1,64 x 2 3,28 B', 'Promoção 0,78', 'Total 2,50'),
+      ),
+    ).toBe(0)
+  })
+
+  it('is undefined without a total or without items', () => {
+    expect(receiptGap(parse(...head, 'Pao 1,29 A'))).toBeUndefined()
+    expect(receiptGap(parse(...head, 'Total 2,18'))).toBeUndefined()
   })
 })

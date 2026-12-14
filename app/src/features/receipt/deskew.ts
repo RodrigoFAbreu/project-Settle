@@ -96,3 +96,35 @@ export function readingScore(boxes: readonly PaddleBox[]): number {
     0,
   )
 }
+
+/**
+ * The page enlarged or reduced by `factor` (bilinear). A box found on it is
+ * put back by dividing its numbers by `factor`.
+ */
+export function scalePage(page: ReceiptPage, factor: number): ReceiptPage {
+  const width = Math.max(1, Math.round(page.width * factor))
+  const height = Math.max(1, Math.round(page.height * factor))
+  const data = new Uint8ClampedArray(width * height * 4)
+  const at = (x: number, y: number, c: number) =>
+    page.data[(y * page.width + x) * 4 + c] ?? 255
+  for (let y = 0; y < height; y++) {
+    const sy = Math.min(page.height - 1, Math.max(0, (y + 0.5) / factor - 0.5))
+    const y0 = Math.floor(sy)
+    const y1 = Math.min(y0 + 1, page.height - 1)
+    const fy = sy - y0
+    for (let x = 0; x < width; x++) {
+      const sx = Math.min(page.width - 1, Math.max(0, (x + 0.5) / factor - 0.5))
+      const x0 = Math.floor(sx)
+      const x1 = Math.min(x0 + 1, page.width - 1)
+      const fx = sx - x0
+      const out = (y * width + x) * 4
+      for (let c = 0; c < 3; c++) {
+        const top = at(x0, y0, c) * (1 - fx) + at(x1, y0, c) * fx
+        const bottom = at(x0, y1, c) * (1 - fx) + at(x1, y1, c) * fx
+        data[out + c] = top * (1 - fy) + bottom * fy
+      }
+      data[out + 3] = 255
+    }
+  }
+  return { width, height, data }
+}

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { repairLineText, trimNoiseTail } from './lineRepair.ts'
+import {
+  misreadTotalVariants,
+  repairLineText,
+  trimNoiseTail,
+} from './lineRepair.ts'
 
 describe('repairLineText', () => {
   it('restores a leading zero in front of a multiplication sign', () => {
@@ -76,5 +80,24 @@ describe('trimNoiseTail', () => {
 
   it('keeps one token', () => {
     expect(trimNoiseTail(['2ot'])).toEqual(['2ot'])
+  })
+})
+
+describe('misreadTotalVariants', () => {
+  it('offers the product when one quantity gives the total with a digit misread', () => {
+    expect(misreadTotalVariants('ARROZ AGULHA CIGALA 1,64 2,28 B')).toEqual([
+      'ARROZ AGULHA CIGALA 1,64 3,28 B',
+    ])
+  })
+
+  it('offers nothing for a real total or an ambiguous one', () => {
+    expect(misreadTotalVariants('ARROZ 1,64 3,28 B')).toEqual([])
+    expect(misreadTotalVariants('CAFE 1,00 2,31 A')).toEqual([])
+    expect(misreadTotalVariants('PAO 0,89 1,99 A')).toEqual([])
+    // Offered, not applied: the caller keeps the printed total unless the
+    // receipt's own total says otherwise.
+    expect(misreadTotalVariants('Imperial 2,20 4,50')).toEqual([
+      'Imperial 2,20 4,40',
+    ])
   })
 })

@@ -14,10 +14,12 @@ import type { ReceiptPage } from './model.ts'
 import {
   readingScore,
   rotatePage,
+  scalePage,
   unrotateBox,
   type Rotated,
 } from './deskew.ts'
-import { estimateSlope, type PaddleBox } from './paddleLines.ts'
+import { assembleLines, estimateSlope, type PaddleBox } from './paddleLines.ts'
+import { parseReceiptText, receiptGap } from './parse/parseReceiptText.ts'
 import type { TextBox } from './photoQuality.ts'
 
 /** The two models and the recognition dictionary, as URLs or bytes. */
@@ -49,6 +51,14 @@ export interface ReadingOptions {
    * better reading is kept.
    */
   deskew?: boolean
+  /** The height of the tiles a tall page is read in (0: never tile). */
+  tileSize?: number
+  /**
+   * A reading whose items do not add up to the printed total is tried again
+   * differently (a tall page in tiles, the page enlarged or reduced); the
+   * reading that adds up, or comes nearest, is kept.
+   */
+  retry?: boolean
 }
 
 /**
@@ -59,6 +69,8 @@ export const READING_OPTIONS: ReadingOptions = {
   splitTall: true,
   recoverGaps: true,
   deskew: true,
+  tileSize: 1400,
+  retry: true,
 }
 
 export interface PaddleEngineOptions {
@@ -182,34 +194,136 @@ export async function createPaddleEngine({
     }))
   }
 
-  return {
-    async read(page) {
-      let used = page
-      let boxes = await recognise(toCanvas(page))
-      let turned: Rotated | undefined
-      const deskew = overrides.deskew ?? READING_OPTIONS.deskew
-      if (deskew === true) {
-        const slope = estimateSlope(boxes)
-        if (Math.abs(slope) >= MIN_DESKEW_SLOPE) {
-          const candidate = rotatePage(page, slope)
-          const again = await recognise(toCanvas(candidate.page))
-          if (readingScore(again) > readingScore(boxes) * 1.02) {
-            used = candidate.page
-            boxes = again
-            turned = candidate
-          }
+  /**
+   * A tall page read in overlapping tiles. The detector shrinks its input to
+   * fit 1920 pixels on the longest side, so a receipt photographed whole (say
+   * 760 x 3800) is detected at half its size and small text is clipped or
+   * lost. Each tile is read at its own size, and a box is kept from the tile
+   * whose middle it is nearest to.
+   */
+  const recogniseTall = async (
+    canvas: Canvas2d,
+    tileSize: number,
+  ): Promise<PaddleBox[]> => {
+    const tiles = tileRanges(canvas.width, canvas.height, tileSize)
+    if (tiles.length <= 1) return recognise(canvas)
+    const out: PaddleBox[] = []
+    for (const tile of tiles) {
+      const part = getPlatform().createCanvas(
+        canvas.width,
+        tile.bottom - tile.top,
+      ) as unknown as Canvas2d
+      part
+        .getContext('2d')
+        ?.drawImage(
+          canvas,
+          0,
+          tile.top,
+          canvas.width,
+          tile.bottom - tile.top,
+          0,
+          0,
+          part.width,
+          part.height,
+        )
+      for (const entry of await recognise(part)) {
+        const mid = entry.box.y + entry.box.height / 2 + tile.top
+        if (mid >= tile.keepFrom && mid < tile.keepTo) {
+          out.push({
+            ...entry,
+            box: { ...entry.box, y: entry.box.y + tile.top },
+          })
         }
       }
-      const canvas = toCanvas(used)
-      const splitTall = overrides.splitTall ?? READING_OPTIONS.splitTall
-      const tall =
-        splitTall === true ? await splitTallBoxes(canvas, boxes) : boxes
-      const recover = overrides.recoverGaps ?? READING_OPTIONS.recoverGaps
-      const read = recover === true ? await recoverGapBoxes(canvas, tall) : tall
-      const back = turned
-      return back === undefined
-        ? read
-        : read.map((entry) => unrotateBox(entry, back))
+    }
+    return out
+  }
+
+  /** How far a reading's parse is from the printed total, in cents. */
+  const gapOf = (boxes: readonly PaddleBox[]): number | undefined => {
+    try {
+      return receiptGap(parseReceiptText(assembleLines([...boxes])))
+    } catch {
+      return undefined
+    }
+  }
+
+  const isBetter = (gap: number | undefined, than: number | undefined) =>
+    gap !== undefined && (than === undefined || gap < than)
+
+  /**
+   * One reading of a page: `tile` is the tile height (0: the page whole),
+   * `scale` enlarges or reduces the page first. Boxes come back in the page's
+   * own pixels.
+   */
+  const readOnce = async (
+    original: ReceiptPage,
+    tile: number,
+    scale: number,
+  ): Promise<PaddleBox[]> => {
+    const page = scale === 1 ? original : scalePage(original, scale)
+    let used = page
+    let boxes = await recogniseTall(toCanvas(page), tile)
+    let turned: Rotated | undefined
+    const deskew = overrides.deskew ?? READING_OPTIONS.deskew
+    if (deskew === true) {
+      const slope = estimateSlope(boxes)
+      if (Math.abs(slope) >= MIN_DESKEW_SLOPE) {
+        const candidate = rotatePage(page, slope)
+        const again = await recogniseTall(toCanvas(candidate.page), tile)
+        if (readingScore(again) > readingScore(boxes) * 1.02) {
+          used = candidate.page
+          boxes = again
+          turned = candidate
+        }
+      }
+    }
+    const canvas = toCanvas(used)
+    const splitTall = overrides.splitTall ?? READING_OPTIONS.splitTall
+    const tall =
+      splitTall === true ? await splitTallBoxes(canvas, boxes) : boxes
+    const recover = overrides.recoverGaps ?? READING_OPTIONS.recoverGaps
+    const read = recover === true ? await recoverGapBoxes(canvas, tall) : tall
+    const back = turned
+    const onPage =
+      back === undefined ? read : read.map((entry) => unrotateBox(entry, back))
+    return scale === 1
+      ? onPage
+      : onPage.map((entry) => ({
+          ...entry,
+          box: {
+            x: entry.box.x / scale,
+            y: entry.box.y / scale,
+            width: entry.box.width / scale,
+            height: entry.box.height / scale,
+          },
+        }))
+  }
+
+  return {
+    async read(page) {
+      const retry = overrides.retry ?? READING_OPTIONS.retry
+      const tileSize = overrides.tileSize ?? READING_OPTIONS.tileSize ?? 0
+      const first = await readOnce(page, 0, 1)
+      if (retry !== true) return first
+      let best = { boxes: first, gap: gapOf(first) }
+      if (best.gap === 0) return first
+      // The reading did not add up: other ways to read the same page.
+      const tries: [number, number][] = []
+      if (
+        tileSize > 0 &&
+        tileRanges(page.width, page.height, tileSize).length > 1
+      ) {
+        tries.push([tileSize, 1])
+      }
+      tries.push([0, 1.3], [0, 0.8])
+      for (const [tile, scale] of tries) {
+        const boxes = await readOnce(page, tile, scale)
+        const gap = gapOf(boxes)
+        if (isBetter(gap, best.gap)) best = { boxes, gap }
+        if (best.gap === 0) break
+      }
+      return best.boxes
     },
     async detect(page) {
       // Detection never reads or writes the library's result cache.
@@ -572,4 +686,49 @@ export function lowConfidenceBands(
       top: band.top - median * 0.5,
       bottom: band.bottom + median * 0.5,
     }))
+}
+
+/** The overlap between two tiles of a tall page: a few lines of text. */
+const TILE_OVERLAP = 160
+
+/**
+ * The tiles a page is read in: one for a page that is not tall, else
+ * overlapping bands about as tall as the detector reads at full size. A box
+ * whose centre is within `keepFrom` and `keepTo` belongs to that tile; the two
+ * bounds of neighbouring tiles meet in the middle of their overlap.
+ */
+export function tileRanges(
+  width: number,
+  height: number,
+  tileSize?: number,
+): { top: number; bottom: number; keepFrom: number; keepTo: number }[] {
+  const size = tileSize ?? Math.max(960, Math.min(width, 1600))
+  if (size <= 0) {
+    return [{ top: 0, bottom: height, keepFrom: -Infinity, keepTo: Infinity }]
+  }
+  // The detector reads at 3/4 of the page's size up to 2560 pixels and at less
+  // above it (half at 3840): tile only a page it would shrink past that.
+  if (height <= 2600 || height < width * 1.5) {
+    return [{ top: 0, bottom: height, keepFrom: -Infinity, keepTo: Infinity }]
+  }
+  const tiles: {
+    top: number
+    bottom: number
+    keepFrom: number
+    keepTo: number
+  }[] = []
+  const step = size - TILE_OVERLAP
+  for (let top = 0; ; top += step) {
+    const bottom = Math.min(height, top + size)
+    const first = tiles.length === 0
+    const last = bottom >= height
+    tiles.push({
+      top,
+      bottom,
+      keepFrom: first ? -Infinity : top + TILE_OVERLAP / 2,
+      keepTo: last ? Infinity : bottom - TILE_OVERLAP / 2,
+    })
+    if (last) break
+  }
+  return tiles
 }
