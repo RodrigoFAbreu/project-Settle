@@ -1365,6 +1365,21 @@ function repairByTotal(
  * (`69`, `1`). Each is tried against the printed total by the caller.
  */
 function mendedPrices(text: string): string[] {
+  // `unit quantity ?`: the total is unreadable, the arithmetic gives it.
+  const product =
+    /^(.*?\s)(\d{1,4}[,.]\d{2})(\s+(?:[x×*]\s*)?)(\d{1,2})\s+[^\s,.]{1,3}(\s*[A-Za-z]?)$/.exec(
+      text,
+    )
+  if (product !== null) {
+    const [, head = '', unit = '', between = '', quantity = '', code = ''] =
+      product
+    const cents = Math.round(Number(unit.replace(',', '.')) * 100)
+    const total = cents * Number(quantity)
+    const digits = String(total).padStart(3, '0')
+    return [
+      `${head}${unit}${between}${quantity} ${digits.slice(0, -2)},${digits.slice(-2)}${code}`,
+    ]
+  }
   const tail = /^(.*?)(^|\s)([\dOo,.]{1,6})(\s*[A-Za-z]?)$/.exec(text)
   if (tail === null) return []
   const [, head = '', space = '', price = '', code = ''] = tail
